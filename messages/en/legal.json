@@ -1,0 +1,9 @@
+{
+  "paperLabel": "Verified digital copy",
+  "paperSubline": "A verified digital copy of the paper CMR. It is not an eCMR.",
+  "digitalLabel": "Digital CMR (eCMR-ready)",
+  "digitalSubline": "Created in CMR Flow and ready for electronic use.",
+  "integrityPassed": "Integrity check passed: this record has not changed since it was received",
+  "integrityFailed": "Integrity check failed: this record does not match what was received. Contact the office.",
+  "tamperNote": "Tamper-evident: any later change to the history would be detected."
+}

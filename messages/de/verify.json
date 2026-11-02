@@ -1,0 +1,33 @@
+{
+  "pageTitle": "Datensatzprüfung",
+  "invalidLink": "Dieser Prüflink ist nicht gültig. Bitten Sie um einen neuen.",
+  "keyDetails": "Wichtige Angaben",
+  "fingerprints": "Fingerabdrücke",
+  "pages": "Seiten",
+  "receiptNumber": "Belegnummer",
+  "capturedAt": "Erfasst am",
+  "moment": "Erfassungszeitpunkt",
+  "orderRef": "Auftragsreferenz",
+  "consignee": "Empfänger",
+  "deliveryCity": "Lieferort",
+  "status": "Status",
+  "headHash": "Fingerabdruck des Datensatzes (Head-Hash)",
+  "pageFingerprint": "Fingerabdruck Seite {n}",
+  "entriesChecked": "Geprüfte Einträge",
+  "pageAlt": "Seite {n} wie empfangen",
+  "copy": "Kopieren",
+  "copied": "Kopiert",
+  "showFull": "Vollständigen Wert anzeigen",
+  "momentValue": {
+    "DELIVERY_POD": "Zustellung (vom Empfänger unterschrieben)",
+    "PICKUP": "Abholung / erster Kontakt",
+    "TERMINAL_ARRIVAL": "Ankunft am Terminal"
+  },
+  "statusValue": {
+    "NONE": "Keiner",
+    "PROCESSING": "In Bearbeitung",
+    "NEEDS_REVIEW": "Prüfung nötig",
+    "APPROVED": "Freigegeben",
+    "REJECTED": "Abgelehnt"
+  }
+}

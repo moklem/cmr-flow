@@ -1,0 +1,21 @@
+{
+  "takePhoto": "Foto aufnehmen",
+  "addPage": "Weitere Seite hinzufügen",
+  "maxPages": "Höchstens 4 Seiten",
+  "removePage": "Seite {n} entfernen",
+  "emptyHeading": "Noch keine Fotos",
+  "emptyBody": "Legen Sie das CMR flach bei gutem Licht hin. Die ganze Seite muss sichtbar sein. Tippen Sie auf Foto aufnehmen.",
+  "pageOf": "Seite {n} von {total}",
+  "sendCmr": "CMR senden, {n, plural, one {# Seite} other {# Seiten}}",
+  "sending": "Ihre Fotos werden gesendet...",
+  "sentHeading": "Gesendet. Danke.",
+  "receiptLabel": "Ihre Belegnummer",
+  "receiptBody": "Bewahren Sie diese Nummer als Nachweis auf, dass Sie das CMR übermittelt haben.",
+  "checkRecord": "Datensatz prüfen",
+  "checkingLink": "Link wird geprüft...",
+  "linkInvalid": "Dieser Link funktioniert nicht mehr. Bitten Sie das Büro um einen neuen QR-Code.",
+  "networkError": "Der Server ist nicht erreichbar. Ihre Fotos sind weiterhin auf diesem Bildschirm. Versuchen Sie es erneut.",
+  "serverError": "Auf unserer Seite ist etwas schiefgelaufen. Ihre Fotos sind weiterhin auf diesem Bildschirm. Versuchen Sie es erneut.",
+  "uploadRejected": "Diese Datei kann nicht verwendet werden. Machen Sie ein neues Foto der Seite.",
+  "defaultName": "Fahrer"
+}

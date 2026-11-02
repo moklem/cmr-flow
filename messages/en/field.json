@@ -1,0 +1,21 @@
+{
+  "takePhoto": "Take photo",
+  "addPage": "Add another page",
+  "maxPages": "Maximum 4 pages",
+  "removePage": "Remove page {n}",
+  "emptyHeading": "No photos yet",
+  "emptyBody": "Lay the CMR flat in good light. Include the whole page. Tap Take photo.",
+  "pageOf": "Page {n} of {total}",
+  "sendCmr": "Send CMR, {n, plural, one {# page} other {# pages}}",
+  "sending": "Sending your photos...",
+  "sentHeading": "Sent. Thank you.",
+  "receiptLabel": "Your receipt number",
+  "receiptBody": "Keep this number as proof that you submitted the CMR.",
+  "checkRecord": "Check this record",
+  "checkingLink": "Checking the link...",
+  "linkInvalid": "This link no longer works. Ask the office for a new QR code.",
+  "networkError": "Could not reach the server. Your photos are still on this screen. Try again.",
+  "serverError": "Something went wrong on our side. Your photos are still on this screen. Try again.",
+  "uploadRejected": "This file cannot be used. Take a new photo of the page.",
+  "defaultName": "Driver"
+}

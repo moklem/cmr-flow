@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ApiError } from '@/lib/api/errors';
 import { defineRoute } from '@/lib/api/define-route';
+import { resolveViewLink } from '@/lib/cmr/share-links';
 import { prisma } from '@/lib/db';
 import { storage } from '@/lib/storage';
 
@@ -15,15 +16,8 @@ export const GET = defineRoute(
     params: z.object({ token: z.string().min(1).max(200), fileId: z.string().min(1).max(100) }),
   },
   async ({ params }) => {
-    const link = await prisma.shareLink.findUnique({ where: { token: params.token } });
-    if (
-      !link ||
-      link.scope !== 'VIEW' ||
-      link.revokedAt !== null ||
-      link.expiresAt.getTime() <= Date.now()
-    ) {
-      throw notFound();
-    }
+    const link = await resolveViewLink(params.token);
+    if (!link) throw notFound();
     const file = await prisma.fileRef.findFirst({
       where: { id: params.fileId, cmrId: link.cmrId },
       select: { blobId: true, mime: true },

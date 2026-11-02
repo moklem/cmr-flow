@@ -1,0 +1,33 @@
+{
+  "pageTitle": "Record check",
+  "invalidLink": "This check link is not valid. Ask for a new one.",
+  "keyDetails": "Key details",
+  "fingerprints": "Fingerprints",
+  "pages": "Pages",
+  "receiptNumber": "Receipt number",
+  "capturedAt": "Captured at",
+  "moment": "Capture moment",
+  "orderRef": "Order reference",
+  "consignee": "Consignee",
+  "deliveryCity": "Delivery city",
+  "status": "Status",
+  "headHash": "Record fingerprint (head hash)",
+  "pageFingerprint": "Page {n} fingerprint",
+  "entriesChecked": "Entries checked",
+  "pageAlt": "Page {n} as received",
+  "copy": "Copy",
+  "copied": "Copied",
+  "showFull": "Show full value",
+  "momentValue": {
+    "DELIVERY_POD": "Delivery (signed by receiver)",
+    "PICKUP": "Pickup / first contact",
+    "TERMINAL_ARRIVAL": "Arrival at terminal"
+  },
+  "statusValue": {
+    "NONE": "None",
+    "PROCESSING": "Processing",
+    "NEEDS_REVIEW": "Needs review",
+    "APPROVED": "Approved",
+    "REJECTED": "Rejected"
+  }
+}

@@ -1,0 +1,34 @@
+/**
+ * The only source of legal and status wording (D-12, CLAUDE.md principle 5). Components ask for a
+ * message KEY here and never write status text themselves. A scanned paper CMR is a "verified
+ * digital copy"; digital output is "digital CMR (eCMR-ready)". The unit test fails the build if
+ * any source or message file contains one of the forbidden claims below.
+ */
+export type LegalOrigin = 'PAPER' | 'DIGITAL';
+
+export function legalLabelKey(origin: LegalOrigin): 'legal.paperLabel' | 'legal.digitalLabel' {
+  return origin === 'PAPER' ? 'legal.paperLabel' : 'legal.digitalLabel';
+}
+
+export function legalSublineKey(origin: LegalOrigin): 'legal.paperSubline' | 'legal.digitalSubline' {
+  return origin === 'PAPER' ? 'legal.paperSubline' : 'legal.digitalSubline';
+}
+
+export function integrityKey(valid: boolean): 'legal.integrityPassed' | 'legal.integrityFailed' {
+  return valid ? 'legal.integrityPassed' : 'legal.integrityFailed';
+}
+
+export const TAMPER_NOTE_KEY = 'legal.tamperNote' as const;
+
+/** Phrases that must never appear in code or message files (case-insensitive). */
+export const FORBIDDEN_PHRASES = [
+  'legally equivalent',
+  'legally valid',
+  'legally binding eCMR',
+  'certified eFTI',
+  'eFTI certified',
+  'eFTI platform certified',
+  'rechtlich gleichwertig',
+  'rechtsgültig',
+  'zertifizierte eFTI',
+] as const;
