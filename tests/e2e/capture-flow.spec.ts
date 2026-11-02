@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { addPhoto, captureToken, pageOrder } from './helpers';
+import sharp from 'sharp';
+import { addPhoto, captureToken, pageOrder, reachPages, withDb } from './helpers';
 
 test.describe('capture flow', () => {
   test('moment is preselected, pages can be reordered, removed and restored', async ({ page }) => {
@@ -69,5 +72,64 @@ test.describe('capture flow', () => {
     await expect(page.getByText('Please enter your name so we know who sent this.')).toBeVisible();
     await expect(page.getByLabel('Your name')).toBeFocused();
   });
-});
+  test('a blurry photo asks for a retake and Use anyway is recorded as an override', async ({ page }) => {
+    await reachPages(page);
+    const blurred = readFileSync(path.resolve('fixtures/cmr-images/skeleton-blurred.jpg'));
+    await page.locator('input[type=file]').setInputFiles({ name: 'blurred.jpg', mimeType: 'image/jpeg', buffer: blurred });
 
+    const sheet = page.getByRole('dialog', { name: 'Photo is blurry. Take it again?' });
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole('button', { name: 'Retake photo' })).toBeVisible();
+    await expect(page.locator('li[data-file-name]')).toHaveCount(0);
+
+    await sheet.getByRole('button', { name: 'Use anyway' }).click();
+    await expect(page.locator('li[data-file-name="blurred.jpg"]')).toHaveCount(1);
+    await page.getByRole('button', { name: /Send CMR/ }).click();
+    const receipt = page.getByText(/CMR-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}/).first();
+    await expect(receipt).toBeVisible({ timeout: 30_000 });
+    const publicId = (await receipt.textContent())!.trim();
+
+    const payload = await withDb(async (db) => {
+      const res = await db.query<{ payload: { qualityOverrides: { page: number; reason: string; metric?: number }[] } }>(
+        `SELECT e.payload FROM "AuditEvent" e JOIN "CmrRecord" r ON r.id = e."cmrId"
+         WHERE r."publicId" = $1 AND e.type = 'captured'`,
+        [publicId],
+      );
+      return res.rows[0]!.payload;
+    });
+    expect(payload.qualityOverrides).toEqual([
+      { page: 1, reason: 'blurry', metric: expect.any(Number) },
+    ]);
+  });
+
+  test('a large rotated photo is orientation-fixed, resized to 2400 px and re-encoded as JPEG', async ({ page }) => {
+    // 4243x3000 pixels with EXIF orientation 6: shown upright it is 3000 wide and 4243 high.
+    const big = await sharp(readFileSync(path.resolve('fixtures/cmr-images/skeleton-sample.jpg')))
+      .resize(4243, 3000, { fit: 'fill' })
+      .jpeg({ quality: 85 })
+      .withMetadata({ orientation: 6 })
+      .toBuffer();
+
+    await reachPages(page);
+    await addPhoto(page, 'IMG_0001.jpg', big);
+    await page.getByRole('button', { name: /Send CMR/ }).click();
+    const receipt = page.getByText(/CMR-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}/).first();
+    await expect(receipt).toBeVisible({ timeout: 30_000 });
+    const publicId = (await receipt.textContent())!.trim();
+
+    const stored = await withDb(async (db) => {
+      const res = await db.query<{ data: Buffer; mime: string }>(
+        `SELECT b.data, f.mime FROM "FileRef" f JOIN "Blob" b ON b.id = f."blobId"
+         JOIN "CmrRecord" r ON r.id = f."cmrId" WHERE r."publicId" = $1`,
+        [publicId],
+      );
+      return res.rows[0]!;
+    });
+    expect(stored.mime).toBe('image/jpeg');
+    const meta = await sharp(stored.data).metadata();
+    expect(Math.max(meta.width!, meta.height!)).toBeLessThanOrEqual(2400);
+    // Portrait after the orientation fix, and the EXIF tag is gone (pixels are already upright).
+    expect(meta.height!).toBeGreaterThan(meta.width!);
+    expect(meta.orientation ?? 1).toBe(1);
+  });
+});

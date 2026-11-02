@@ -41,3 +41,9 @@ const out = path.resolve('fixtures/cmr-images/skeleton-sample.jpg');
 await mkdir(path.dirname(out), { recursive: true });
 await sharp(Buffer.from(svg)).jpeg({ quality: 85 }).toFile(out);
 console.log(`wrote ${out}`);
+
+// Blurred twin of the same page for the on-device quality check (FR-B-06). Heavy blur so the
+// Laplacian variance is far below the threshold even after the 1024 px downscale.
+const blurredOut = path.resolve('fixtures/cmr-images/skeleton-blurred.jpg');
+await sharp(out).blur(8).jpeg({ quality: 85 }).toFile(blurredOut);
+console.log(`wrote ${blurredOut}`);

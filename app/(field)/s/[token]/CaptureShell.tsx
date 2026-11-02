@@ -97,7 +97,11 @@ export function CaptureShell() {
       form.set('actorName', storedName || t('defaultName'));
       form.set('deviceId', getDeviceId());
       form.set('locale', narrowLocale(locale));
-      form.set('qualityOverrides', '[]');
+      // Page numbers are taken at send time, so reordering and removing pages cannot make them stale.
+      const overrides = pages.flatMap((item, i) =>
+        item.findings.map((f) => ({ page: i + 1, reason: f.reason, metric: f.metric })),
+      );
+      form.set('qualityOverrides', JSON.stringify(overrides));
       if (orderRef) form.set('orderHint', orderRef);
       if (mockScenario) form.set('mockScenario', mockScenario);
       for (const item of pages) {

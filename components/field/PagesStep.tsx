@@ -1,12 +1,15 @@
 'use client';
 
-import { Camera, ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
+import { Camera, ChevronDown, ChevronUp, LoaderCircle, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { Button } from '@/components/ui/Button';
+import { QualitySheet } from '@/components/field/QualitySheet';
 import { ZoomViewer } from '@/components/ui/ZoomViewer';
 import { newUuid } from '@/lib/client/device';
-import { MAX_PAGES, type PageItem } from '@/lib/client/types';
+import { preprocessImage, type PreprocessResult } from '@/lib/client/preprocess';
+import { assessQuality, type QualityReason, type QualityResult } from '@/lib/client/quality';
+import { MAX_PAGES, type PageItem, type QualityFinding } from '@/lib/client/types';
 
 const UNDO_MS = 6000;
 
@@ -21,6 +24,12 @@ type Props = {
 };
 
 type Removed = { item: PageItem; index: number };
+type Pending = { processed: PreprocessResult; quality: QualityResult };
+
+function findingFor(reason: QualityReason, q: QualityResult): QualityFinding {
+  const metric = reason === 'blurry' ? q.metrics.variance : reason === 'small' ? q.metrics.shortSide : q.metrics.luminance;
+  return { reason, metric: Math.round(metric * 10) / 10 };
+}
 
 /** F3: take 1-4 photos, reorder with buttons, remove with a 6 second undo, zoom a thumbnail. */
 export function PagesStep({ pages, setPages, onSend, sending, errorKey, linkReady }: Props) {
@@ -30,6 +39,9 @@ export function PagesStep({ pages, setPages, onSend, sending, errorKey, linkRead
   const removedRef = useRef<Removed | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [zoomId, setZoomId] = useState<string | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [pending, setPending] = useState<Pending | null>(null);
 
   useEffect(() => {
     return () => {
@@ -45,12 +57,48 @@ export function PagesStep({ pages, setPages, onSend, sending, errorKey, linkRead
     setRemoved(null);
   }
 
-  function onPick(e: React.ChangeEvent<HTMLInputElement>) {
+  function addItem(file: File, findings: QualityFinding[]) {
+    const item: PageItem = { id: newUuid(), file, url: URL.createObjectURL(file), findings };
+    setPages((prev) => (prev.length >= MAX_PAGES ? prev : [...prev, item]));
+  }
+
+  async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = '';
-    if (!file || pages.length >= MAX_PAGES) return;
-    const item: PageItem = { id: newUuid(), file, url: URL.createObjectURL(file), findings: [] };
-    setPages((prev) => (prev.length >= MAX_PAGES ? prev : [...prev, item]));
+    if (!file || pages.length >= MAX_PAGES || preparing) return;
+    setFailed(false);
+    setPreparing(true);
+    try {
+      const processed = await preprocessImage(file);
+      const quality = assessQuality({
+        gray: processed.gray,
+        w: processed.grayW,
+        h: processed.grayH,
+        originalWidth: processed.originalWidth,
+        originalHeight: processed.originalHeight,
+      });
+      if (quality.ok) addItem(processed.file, []);
+      else setPending({ processed, quality });
+    } catch {
+      setFailed(true);
+    } finally {
+      setPreparing(false);
+    }
+  }
+
+  function retake() {
+    setPending(null);
+    inputRef.current?.click();
+  }
+
+  function useAnyway() {
+    if (pending) {
+      addItem(
+        pending.processed.file,
+        pending.quality.reasons.map((r) => findingFor(r, pending.quality)),
+      );
+    }
+    setPending(null);
   }
 
   function move(index: number, delta: -1 | 1) {
@@ -101,7 +149,7 @@ export function PagesStep({ pages, setPages, onSend, sending, errorKey, linkRead
         type="file"
         accept="image/*"
         capture="environment"
-        onChange={onPick}
+        onChange={(e) => void onPick(e)}
         className="sr-only"
         tabIndex={-1}
         aria-hidden="true"
@@ -113,7 +161,7 @@ export function PagesStep({ pages, setPages, onSend, sending, errorKey, linkRead
             <h1 className="text-2xl font-semibold">{t('emptyHeading')}</h1>
             <p className="mt-2 text-lg">{t('emptyBody')}</p>
           </div>
-          <Button onClick={() => inputRef.current?.click()} disabled={!linkReady}>
+          <Button onClick={() => inputRef.current?.click()} disabled={!linkReady || preparing}>
             <Camera aria-hidden="true" size={24} />
             {t('takePhoto')}
           </Button>
@@ -176,7 +224,7 @@ export function PagesStep({ pages, setPages, onSend, sending, errorKey, linkRead
           </ul>
 
           <div className="flex flex-col gap-2">
-            <Button variant="secondary" onClick={() => inputRef.current?.click()} disabled={full || sending}>
+            <Button variant="secondary" onClick={() => inputRef.current?.click()} disabled={full || sending || preparing}>
               <Camera aria-hidden="true" size={24} />
               {t('addPage')}
             </Button>
@@ -189,11 +237,26 @@ export function PagesStep({ pages, setPages, onSend, sending, errorKey, linkRead
             </p>
           ) : null}
 
-          <Button onClick={onSend} disabled={sending}>
+          <Button onClick={onSend} disabled={sending || preparing}>
             {t('sendCmr', { n: pages.length })}
           </Button>
         </>
       )}
+
+      {failed ? (
+        <p role="alert" className="rounded-lg bg-bad-bg p-4 text-lg text-bad">
+          {t('photoFailed')}
+        </p>
+      ) : null}
+
+      {preparing ? (
+        <p role="status" className="flex items-center gap-2 text-lg">
+          <LoaderCircle aria-hidden="true" size={24} className="animate-spin" />
+          {t('preparingPhoto')}
+        </p>
+      ) : null}
+
+      <QualitySheet reasons={pending?.quality.reasons ?? null} onRetake={retake} onUseAnyway={useAnyway} />
 
       {removed ? (
         <div

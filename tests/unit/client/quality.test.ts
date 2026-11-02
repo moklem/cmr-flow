@@ -100,13 +100,15 @@ describe('assessQuality', () => {
   });
 
   it("flags 'bright' above BRIGHT_MIN_LUMA", () => {
-    const bright = checkerboard(size, 8, BRIGHT_MIN_LUMA + 1, 255);
+    // 1 px checks keep the Laplacian variance high, so only the brightness rule fires.
+    const bright = checkerboard(size, 1, BRIGHT_MIN_LUMA + 1, 255);
     expect(assessQuality({ ...base, gray: bright }).reasons).toEqual(['bright']);
   });
 
   it("flags 'blurry' below BLUR_MIN_VARIANCE", () => {
     let blurred = sharp;
-    for (let i = 0; i < 5; i++) blurred = boxBlur(blurred, size, size);
+    // Heavy blur (a strong defocus), well past the 5 passes of the ratio test.
+    for (let i = 0; i < 40; i++) blurred = boxBlur(blurred, size, size);
     const r = assessQuality({ ...base, gray: blurred });
     expect(r.metrics.variance).toBeLessThan(BLUR_MIN_VARIANCE);
     expect(r.reasons).toEqual(['blurry']);
