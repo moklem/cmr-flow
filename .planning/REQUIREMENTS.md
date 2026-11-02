@@ -10,7 +10,7 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 ### Foundation (FND)
 - [x] **FND-01**: Repo scaffold: Next.js App Router, TS strict, Tailwind PWA, Prisma 7.10.1 + Postgres (Docker Compose), pg-boss, next-intl skeleton, ESLint/Prettier, Vitest, Playwright, CI, `.env.example`, `.gitattributes`, `docs/PROGRESS.md`, all `pnpm` commands from CLAUDE.md
 - [ ] **FND-02**: Single mutation kernel (`mutate()`) is the only writer of versions, audit events, projection columns, webhook delivery rows and jobs, in one transaction (SPEC §24.1)
-- [ ] **FND-03**: `Storage` interface with Postgres `bytea` implementation; originals stored as exact received bytes with sha256 (NFR-06 reworded)
+- [x] **FND-03**: `Storage` interface with Postgres `bytea` implementation; originals stored as exact received bytes with sha256 (NFR-06 reworded)
 - [x] **FND-04**: pg-boss worker bootstrap via `instrumentation.ts` (nodejs only, `globalThis` singleton), queues `extract`, `route`, `webhook`, `email`, short job expiry, stuck-`PROCESSING` sweeper
 - [ ] **FND-05**: Data files `data/ecmr-parties.json`, `eu-members.json`, `route-rules-meta.json`, Natural Earth borders, each with `checkedOn` and sources
 - [ ] **FND-06**: Seed of the 10 mock DSV orders (SPEC §19), an API key and back-office users
@@ -22,12 +22,12 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [x] **FR-T-01**: Canonical JSON (RFC 8785) and `dataHash = sha256(canonical(data))`
 - [ ] **FR-T-02**: `appendEvent` with parent-row lock, app-generated ms timestamps, hash over `{v, cmrId, seq, type, actor, payload, at, prevHash}`; 20-way concurrency test
 - [x] **FR-T-03**: `verifyChain` rechecks event hashes, version `dataHash` and file sha256
-- [ ] **FR-T-04**: Public verify page `/v/{token}` with key data, hashes, chain status and the correct legal label
+- [x] **FR-T-04**: Public verify page `/v/{token}` with key data, hashes, chain status and the correct legal label
 - [x] **FR-T-05**: DB triggers reject UPDATE/DELETE/TRUNCATE on `AuditEvent`, `CmrVersion`, `FileRef`
 - [ ] **FR-T-06**: `scripts/tamper-demo.ts` modifies an event so `/verify` fails
 
 ### Module B: digitize a paper CMR (B)
-- [ ] **FR-B-01**: `/s/{captureToken}` scan flow without login; capture QR codes
+- [x] **FR-B-01**: `/s/{captureToken}` scan flow without login; capture QR codes
 - [ ] **FR-B-02**: Language pick and one-time name, `deviceId`
 - [ ] **FR-B-03**: Capture-moment buttons (delivery default)
 - [ ] **FR-B-04**: Baseline `<input capture="environment">` capture
@@ -35,7 +35,7 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [ ] **FR-B-06**: Client quality check (blur, light, size) with Retake / Use anyway (logged)
 - [ ] **FR-B-07**: Client preprocessing: EXIF orientation, resize ≤ 2400 px, JPEG 0.85
 - [ ] **FR-B-08**: Offline queue in IndexedDB with retry on open / `online` / backoff, idempotent via `captureKey`
-- [ ] **FR-B-09**: `POST /api/internal/captures` stores files, creates record, audit event `captured`, enqueues `extract`, returns receipt
+- [x] **FR-B-09**: `POST /api/internal/captures` stores files, creates record, audit event `captured`, enqueues `extract`, returns receipt
 - [ ] **FR-B-10**: Extraction worker via OpenRouter with tool-call schema and the prompt rules
 - [ ] **FR-B-11**: Raw output, model id, usage and latency stored; version 1 and event `extracted`
 - [ ] **FR-B-13**: Field validation rules lower confidence
@@ -136,7 +136,7 @@ Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped
 |-------------|-------|--------|
 | FND-01 | Phase 1 | Complete |
 | FND-02 | Phase 1 | Pending |
-| FND-03 | Phase 1 | Pending |
+| FND-03 | Phase 1 | Complete |
 | FND-04 | Phase 1 | Complete |
 | FND-05 | Phase 1 | Pending |
 | FND-06 | Phase 1 | Pending |
@@ -146,10 +146,10 @@ Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped
 | FR-T-01 | Phase 1 | Complete |
 | FR-T-02 | Phase 1 | Pending |
 | FR-T-03 | Phase 1 | Complete |
-| FR-T-04 | Phase 1 | Pending |
+| FR-T-04 | Phase 1 | Complete |
 | FR-T-05 | Phase 1 | Complete |
 | FR-T-06 | Phase 1 | Pending |
-| FR-B-01 | Phase 1 | Pending |
+| FR-B-01 | Phase 1 | Complete |
 | FR-B-02 | Phase 1 | Pending |
 | FR-B-03 | Phase 1 | Pending |
 | FR-B-04 | Phase 1 | Pending |
@@ -157,7 +157,7 @@ Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped
 | FR-B-06 | Phase 1 | Pending |
 | FR-B-07 | Phase 1 | Pending |
 | FR-B-08 | Phase 1 | Pending |
-| FR-B-09 | Phase 1 | Pending |
+| FR-B-09 | Phase 1 | Complete |
 | FR-B-10 | Phase 1 | Pending |
 | FR-B-11 | Phase 1 | Pending |
 | FR-B-13 | Phase 1 | Pending |

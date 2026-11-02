@@ -30,7 +30,7 @@ Deliver a demo-ready CMR digitalization prototype for DSV in about two weeks. Th
   4. A clerk logs in, opens a record, sees the images, colour-coded fields, order match panel, versions and audit trail, edits a field (creating a new version) and approves or rejects it.
   5. `/v/{token}` shows key data, hashes, chain status and the correct "verified digital copy" label, and `scripts/tamper-demo.ts` makes the verification fail; the 20-way concurrent write test and a real DB round-trip hash test pass, and the whole skeleton runs on the deployed Render (Frankfurt) URL.
 
-**Plans:** 2/12 plans executed
+**Plans:** 3/12 plans executed
 
 Plans:
 **Wave 1**
@@ -43,7 +43,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 01-03-PLAN.md — Storage, createCmr kernel, capture endpoint, thin capture page, verify page (skeleton green)
+- [x] 01-03-PLAN.md — Storage, createCmr kernel, capture endpoint, thin capture page, verify page (skeleton green)
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -125,7 +125,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Kernel and Module B walking skeleton (deployed) | 2/12 | In Progress|  |
+| 1. Kernel and Module B walking skeleton (deployed) | 3/12 | In Progress|  |
 | 2. Office completeness, route checker and external API | 0/1 | Not started | - |
 | 3. Module A, create and deliver a digital CMR | 0/1 | Not started | - |
 | 4. Live extraction, hardening and demo | 0/1 | Not started | - |
