@@ -28,13 +28,13 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 
 ### Module B: digitize a paper CMR (B)
 - [x] **FR-B-01**: `/s/{captureToken}` scan flow without login; capture QR codes
-- [ ] **FR-B-02**: Language pick and one-time name, `deviceId`
-- [ ] **FR-B-03**: Capture-moment buttons (delivery default)
-- [ ] **FR-B-04**: Baseline `<input capture="environment">` capture
-- [ ] **FR-B-05**: 1-4 pages, reorder, delete
-- [ ] **FR-B-06**: Client quality check (blur, light, size) with Retake / Use anyway (logged)
-- [ ] **FR-B-07**: Client preprocessing: EXIF orientation, resize ≤ 2400 px, JPEG 0.85
-- [ ] **FR-B-08**: Offline queue in IndexedDB with retry on open / `online` / backoff, idempotent via `captureKey`
+- [x] **FR-B-02**: Language pick and one-time name, `deviceId`
+- [x] **FR-B-03**: Capture-moment buttons (delivery default)
+- [x] **FR-B-04**: Baseline `<input capture="environment">` capture
+- [x] **FR-B-05**: 1-4 pages, reorder, delete
+- [x] **FR-B-06**: Client quality check (blur, light, size) with Retake / Use anyway (logged)
+- [x] **FR-B-07**: Client preprocessing: EXIF orientation, resize ≤ 2400 px, JPEG 0.85
+- [x] **FR-B-08**: Offline queue in IndexedDB with retry on open / `online` / backoff, idempotent via `captureKey`
 - [x] **FR-B-09**: `POST /api/internal/captures` stores files, creates record, audit event `captured`, enqueues `extract`, returns receipt
 - [ ] **FR-B-10**: Extraction worker via OpenRouter with tool-call schema and the prompt rules
 - [ ] **FR-B-11**: Raw output, model id, usage and latency stored; version 1 and event `extracted`
@@ -150,13 +150,13 @@ Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped
 | FR-T-05 | Phase 1 | Complete |
 | FR-T-06 | Phase 1 | Complete |
 | FR-B-01 | Phase 1 | Complete |
-| FR-B-02 | Phase 1 | Pending |
-| FR-B-03 | Phase 1 | Pending |
-| FR-B-04 | Phase 1 | Pending |
-| FR-B-05 | Phase 1 | Pending |
-| FR-B-06 | Phase 1 | Pending |
-| FR-B-07 | Phase 1 | Pending |
-| FR-B-08 | Phase 1 | Pending |
+| FR-B-02 | Phase 1 | Complete |
+| FR-B-03 | Phase 1 | Complete |
+| FR-B-04 | Phase 1 | Complete |
+| FR-B-05 | Phase 1 | Complete |
+| FR-B-06 | Phase 1 | Complete |
+| FR-B-07 | Phase 1 | Complete |
+| FR-B-08 | Phase 1 | Complete |
 | FR-B-09 | Phase 1 | Complete |
 | FR-B-10 | Phase 1 | Pending |
 | FR-B-11 | Phase 1 | Pending |
