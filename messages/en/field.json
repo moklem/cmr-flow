@@ -54,5 +54,6 @@
   "networkError": "Could not reach the server. Your photos are saved on this phone and will be sent when the signal is back.",
   "serverError": "Something went wrong on our side. We will try again in a moment. Your photos are safe.",
   "uploadRejected": "This file cannot be used. Take a new photo of the page.",
-  "defaultName": "Driver"
+  "defaultName": "Driver",
+  "sendPrepFailed": "Could not prepare the photos for sending. Try again."
 }

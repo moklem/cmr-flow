@@ -54,5 +54,6 @@
   "networkError": "Der Server ist nicht erreichbar. Ihre Fotos sind auf diesem Telefon gespeichert und werden gesendet, sobald wieder Netz da ist.",
   "serverError": "Auf unserer Seite ist etwas schiefgelaufen. Wir versuchen es gleich erneut. Ihre Fotos sind sicher.",
   "uploadRejected": "Diese Datei kann nicht verwendet werden. Machen Sie ein neues Foto der Seite.",
-  "defaultName": "Fahrer"
+  "defaultName": "Fahrer",
+  "sendPrepFailed": "Die Fotos konnten nicht zum Senden vorbereitet werden. Versuchen Sie es erneut."
 }

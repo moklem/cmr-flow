@@ -19,7 +19,7 @@ type Props = {
   onSend: () => void;
   sending: boolean;
   /** Message key of a failed send, shown above the Send button. */
-  errorKey?: 'networkError' | 'serverError' | 'uploadRejected' | 'linkInvalid';
+  errorKey?: 'sendPrepFailed';
   linkReady: boolean;
 };
 
