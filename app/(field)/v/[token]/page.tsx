@@ -3,6 +3,8 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { HashValue } from '@/components/ui/HashValue';
 import { Chip } from '@/components/ui/Chip';
 import { verifyRecord } from '@/lib/cmr/chain-loader';
+import { loadHistory } from '@/lib/cmr/history';
+import { History } from './History';
 import { resolveViewLink } from '@/lib/cmr/share-links';
 import { prisma } from '@/lib/db';
 import { integrityKey, legalLabelKey, legalSublineKey, TAMPER_NOTE_KEY } from '@/lib/legal/labels';
@@ -32,6 +34,7 @@ export default async function VerifyPage({ params }: { params: Promise<{ token: 
           consigneeName: true,
           deliveryCity: true,
           reviewStatus: true,
+          currentVersion: true,
           files: {
             where: { kind: 'ORIGINAL_PAGE' },
             orderBy: { page: 'asc' },
@@ -50,7 +53,16 @@ export default async function VerifyPage({ params }: { params: Promise<{ token: 
     );
   }
 
-  const verdict = await verifyRecord(record.id);
+  const [verdict, history, version] = await Promise.all([
+    verifyRecord(record.id),
+    loadHistory(record.id),
+    record.currentVersion > 0
+      ? prisma.cmrVersion.findUnique({
+          where: { cmrId_versionNo: { cmrId: record.id, versionNo: record.currentVersion } },
+          select: { versionNo: true, dataHash: true },
+        })
+      : null,
+  ]);
   const hashProps = {
     copyLabel: t('verify.copy'),
     copiedLabel: t('verify.copied'),
@@ -115,6 +127,18 @@ export default async function VerifyPage({ params }: { params: Promise<{ token: 
               <p className="text-lg">{NONE}</p>
             )}
           </div>
+          {version ? (
+            <div>
+              <p className="text-base font-semibold text-ink-muted">
+                {t('verify.versionFingerprint', { n: version.versionNo })}
+              </p>
+              <HashValue
+                value={version.dataHash}
+                label={t('verify.versionFingerprint', { n: version.versionNo })}
+                {...hashProps}
+              />
+            </div>
+          ) : null}
           {record.files.map((f) => (
             <div key={f.id}>
               <p className="text-base font-semibold text-ink-muted">
@@ -150,6 +174,11 @@ export default async function VerifyPage({ params }: { params: Promise<{ token: 
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="mt-12">
+        <h2 className="text-2xl font-semibold">{t('verify.history')}</h2>
+        <History entries={history} />
       </section>
 
       <p className="mt-12 text-base text-ink-muted">{t(TAMPER_NOTE_KEY)}</p>

@@ -15,6 +15,25 @@
   "pageFingerprint": "Fingerabdruck Seite {n}",
   "entriesChecked": "Geprüfte Einträge",
   "pageAlt": "Seite {n} wie empfangen",
+  "history": "Verlauf",
+  "nameRemoved": "Name entfernt",
+  "versionFingerprint": "Fingerabdruck Datenversion {n}",
+  "roles": {
+    "field_user": "Fahrer / Nutzer vor Ort",
+    "office_user": "Backoffice",
+    "system": "System",
+    "api_client": "API-Client"
+  },
+  "eventTypes": {
+    "captured": "Foto empfangen",
+    "extracted": "Text per KI gelesen",
+    "confirmed": "Am Telefon bestätigt",
+    "office_edit": "Im Backoffice bearbeitet",
+    "matched": "Auftrag zugeordnet",
+    "approved": "Freigegeben",
+    "rejected": "Abgelehnt",
+    "flag_added": "Hinweis hinzugefügt"
+  },
   "copy": "Kopieren",
   "copied": "Kopiert",
   "showFull": "Vollständigen Wert anzeigen",

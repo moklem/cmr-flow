@@ -15,6 +15,25 @@
   "pageFingerprint": "Page {n} fingerprint",
   "entriesChecked": "Entries checked",
   "pageAlt": "Page {n} as received",
+  "history": "History",
+  "nameRemoved": "Name removed",
+  "versionFingerprint": "Data version {n} fingerprint",
+  "roles": {
+    "field_user": "Field user",
+    "office_user": "Back office",
+    "system": "System",
+    "api_client": "API client"
+  },
+  "eventTypes": {
+    "captured": "Photo received",
+    "extracted": "Text read by AI",
+    "confirmed": "Confirmed on phone",
+    "office_edit": "Edited in back office",
+    "matched": "Matched to order",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "flag_added": "Flag added"
+  },
   "copy": "Copy",
   "copied": "Copied",
   "showFull": "Show full value",
