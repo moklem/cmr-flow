@@ -51,7 +51,8 @@ export type RouteRulesMeta = z.infer<typeof routeRulesMetaSchema>;
 export const BORDERS_FILE = 'data/borders/ne_50m_admin_0_countries.geojson';
 
 function readJson(rel: string): unknown {
-  return JSON.parse(readFileSync(path.join(process.cwd(), rel), 'utf8'));
+  // Scoped to data/ so the Turbopack tracer does not pull in the whole project.
+  return JSON.parse(readFileSync(path.join(process.cwd(), 'data', rel.replace(/^data[\/]/, '')), 'utf8'));
 }
 
 function cached<T>(load: () => T): () => T {
