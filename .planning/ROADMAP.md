@@ -27,7 +27,21 @@ Deliver a demo-ready CMR digitalization prototype for DSV in about two weeks. Th
   3. A clean signed POD is auto-approved on independent signals, while a POD with reservations, mismatches, a non-CMR photo or a duplicate lands in the "Needs review" inbox; a rejected capture shows its reason and a re-scan option on the driver status page.
   4. A clerk logs in, opens a record, sees the images, colour-coded fields, order match panel, versions and audit trail, edits a field (creating a new version) and approves or rejects it.
   5. `/v/{token}` shows key data, hashes, chain status and the correct "verified digital copy" label, and `scripts/tamper-demo.ts` makes the verification fail; the 20-way concurrent write test and a real DB round-trip hash test pass, and the whole skeleton runs on the deployed Render (Frankfurt) URL.
-**Plans**: TBD
+**Plans:** 12 plans in 8 waves (walking skeleton = 01-01..01-03; see SKELETON.md)
+
+Plans:
+- [ ] 01-01-PLAN.md — Machine prep, scaffold, pinned deps, runtime spike (Next 16 + Prisma 7 + pg-boss in instrumentation)
+- [ ] 01-02-PLAN.md — Failing skeleton e2e, pure hash chain, full Phase 1 schema + immutability triggers
+- [ ] 01-03-PLAN.md — Storage, createCmr kernel, capture endpoint, thin capture page, verify page (skeleton green)
+- [ ] 01-04-PLAN.md — mutate() kernel, 20-way and round-trip tests, guard test, verify history, tamper demo
+- [ ] 01-05-PLAN.md — §8 field schema, registry, wire mapper, field validators, data files, seed
+- [ ] 01-06-PLAN.md — Field capture flow: language/name, moment, pages, quality check, preprocessing, offline queue
+- [ ] 01-07-PLAN.md — Extraction: client (mock/live/boot check), parser, worker pipeline, sweeper, status API, fixtures, eval
+- [ ] 01-08-PLAN.md — Matching, comparison, flags, auto-approval, duplicates, wired into the kernel
+- [ ] 01-09-PLAN.md — Office login, review inbox, record page with approve/reject
+- [ ] 01-10-PLAN.md — Office field grid with edits, order panel, Flags/Versions/Audit tabs
+- [ ] 01-11-PLAN.md — Processing, confirm, POD hint, done QR, driver status page; e2e scenarios 1 and 2
+- [ ] 01-12-PLAN.md — Render Free deploy (Frankfurt), keep-alive, demo reset, Mailer, hosted smoke + phone check
 **UI hint**: yes
 
 ### Phase 2: Office completeness, route checker and external API
@@ -75,7 +89,7 @@ Deliver a demo-ready CMR digitalization prototype for DSV in about two weeks. Th
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Kernel and Module B walking skeleton (deployed) | 0/1 | Not started | - |
+| 1. Kernel and Module B walking skeleton (deployed) | 0/12 | Planned | - |
 | 2. Office completeness, route checker and external API | 0/1 | Not started | - |
 | 3. Module A, create and deliver a digital CMR | 0/1 | Not started | - |
 | 4. Live extraction, hardening and demo | 0/1 | Not started | - |
