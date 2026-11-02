@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-08-PLAN.md
-last_updated: "2026-11-02T22:16:07.912Z"
+stopped_at: Completed 01-10-PLAN.md
+last_updated: "2026-11-02T22:43:13.190Z"
 last_activity: 2026-11-02
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 12
-  completed_plans: 9
+  completed_plans: 10
   percent: 0
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-11-02)
 ## Current Position
 
 Phase: 01 (kernel-and-module-b-walking-skeleton-deployed) — EXECUTING
-Plan: 10 of 12
+Plan: 11 of 12
 Status: Ready to execute
 Last activity: 2026-11-02
 
-Progress: [████████░░] 75%
+Progress: [████████░░] 83%
 
 ## Performance Metrics
 
@@ -61,6 +61,7 @@ Progress: [████████░░] 75%
 | Phase 01 P07 | 35min | 3 tasks | 38 files |
 | Phase 01 P09 | 50min | 3 tasks | 39 files |
 | Phase 01 P08 | 70min | 3 tasks | 20 files |
+| Phase 01 P10 | 70min | 2 tasks | 27 files |
 
 ## Accumulated Context
 
@@ -87,6 +88,8 @@ Recent decisions affecting current work:
 - [Phase 01]: 01-07: kernel mutate() accepts projection-only plans (events []) for transient pipeline states; rawSha256 is the sha256 of the canonical JSON of the raw model body
 - [Phase 01]: 01-09: office session is a stateless HS256 JWT cookie; CSRF via Origin == APP_BASE_URL; approve blocked by block flags; no proxy.ts
 - [Phase 01]: Auto-approval needs exact printed order ref, clean validators/comparison and document box-24 evidence; user-typed box-24 is a claim; one of signature/stamp suffices; clerk decisions sticky
+- [Phase 01]: 01-10: a clerk edit or hand-linked order never promotes a record to APPROVED; approval stays an explicit clerk action (T-01-55)
+- [Phase 01]: 01-10: hand-linked order survives later edits via the last matched event (by office) passed as manualOrderId
 
 ### Pending Todos
 
@@ -109,6 +112,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-02T22:16:07.862Z
-Stopped at: Completed 01-08-PLAN.md
+Last session: 2026-11-02T22:43:13.157Z
+Stopped at: Completed 01-10-PLAN.md
 Resume file: None
