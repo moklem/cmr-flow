@@ -1,0 +1,14 @@
+import { useTranslations } from 'next-intl';
+import { Chip, type Tone } from '@/components/ui/Chip';
+import { FLAG_SEVERITY, type FlagCode, type Severity } from '@/lib/validation/types';
+
+const TONE: Record<Severity, Tone> = { block: 'bad', warn: 'warn', info: 'info' };
+
+/** Flag chip: icon + short label, colour by severity (block red, warn amber, info blue). */
+export function FlagChip({ code }: { code: string }) {
+  const t = useTranslations('flags');
+  const severity = FLAG_SEVERITY[code as FlagCode];
+  // An unknown code (older data) still renders as plain text instead of throwing.
+  if (!severity) return <Chip tone="info">{code}</Chip>;
+  return <Chip tone={TONE[severity]}>{t(`${code as FlagCode}.short`)}</Chip>;
+}
