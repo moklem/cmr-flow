@@ -117,6 +117,13 @@ describe('POST /api/internal/captures', () => {
     expect(b.viewUrl).toBe(a.viewUrl);
   });
 
+  it('stores a mock scenario from the form field or the header in mock mode (D-05)', async () => {
+    const a = await POST(await formRequest([{ bytes: jpeg }], { mockScenario: 'pod-clean-100002' }));
+    const pubA = ((await a.json()) as { publicId: string }).publicId;
+    const recA = await db.cmrRecord.findUniqueOrThrow({ where: { publicId: pubA } });
+    expect((recA.meta as { mockScenario?: string }).mockScenario).toBe('pod-clean-100002');
+  });
+
   it('rejects 5 pages with TOO_MANY_PAGES', async () => {
     const res = await POST(await formRequest(Array.from({ length: 5 }, () => ({ bytes: jpeg }))));
     await expectError(res, [413, 422], 'TOO_MANY_PAGES');

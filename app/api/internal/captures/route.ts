@@ -3,6 +3,7 @@ import { sha256Hex } from '@/lib/audit/canonical';
 import { ApiError } from '@/lib/api/errors';
 import { defineRoute } from '@/lib/api/define-route';
 import { createCmr } from '@/lib/cmr/service';
+import { acceptMockScenario } from '@/lib/extraction';
 import { prisma } from '@/lib/db';
 import { MAX_PAGES, MAX_PAGE_BYTES, MAX_REQUEST_BYTES, readCappedBody, validatePage } from '@/lib/uploads/validate';
 import type { CaptureMoment } from '@/generated/prisma/enums';
@@ -134,7 +135,8 @@ export const POST = defineRoute({ auth: 'none' }, async ({ request }) => {
     pages: validated,
     meta: {
       qualityOverrides: parsed.qualityOverrides,
-      mockScenario: parsed.mockScenario,
+      // Only meaningful in mock mode; dropped (not stored) in live mode (T-01-32).
+      mockScenario: acceptMockScenario(parsed.mockScenario),
       orderHint: parsed.orderHint ?? link.orderHint ?? undefined,
     },
   });

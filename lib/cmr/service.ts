@@ -329,7 +329,14 @@ export async function mutate(
             versionNo: record.currentVersion,
           };
         }
-        if (plan.events.length === 0) throw new Error('a mutation must append at least one event');
+        // A projection-only plan (events: []) is allowed for transient operational states such as
+        // the pipeline progress; anything that changes data, notifies or enqueues needs an event.
+        if (
+          plan.events.length === 0 &&
+          (plan.version || (plan.webhooks?.length ?? 0) > 0 || (plan.jobs?.length ?? 0) > 0)
+        ) {
+          throw new Error('a mutation must append at least one event');
+        }
 
         const actor = await resolveActorRef(tx, actorInput);
         const patch: Prisma.CmrRecordUncheckedUpdateInput = projectionData(plan.projection);

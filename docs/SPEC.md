@@ -328,7 +328,7 @@ Box 20 (the CMR statement) is pre-printed. The PDF always prints it; it is not a
 - **FR-B-15 (must)** After a match, compare the extracted data with the order: consignee, delivery city, packages and weight (±5 %). Mismatches become issues on those fields.
 
 ### 9.5 Confirmation on the phone
-- **FR-B-16 (must)** While processing, poll `GET /api/internal/captures/{publicId}` every 2 s and show a progress state. After 90 s, say "We'll finish this in the background. You can close the app" and show the receipt number.
+- **FR-B-16 (must)** While processing, poll `GET /api/internal/captures/{statusToken}` every 2 s (the unguessable statusToken is the poll key, never the publicId; SPEC §24.1) and show a progress state. After 90 s, say "We'll finish this in the background. You can close the app" and show the receipt number.
 - **FR-B-17 (must)** The confirm screen shows only the key fields (§8). Fields below the threshold (`CONFIRM_THRESHOLD`, default 0.85) are highlighted amber with an edit control. The page thumbnail is zoomable. The user taps **Confirm** → version 2 (reason `user_confirmed`, edited fields get `source: "user"`, confidence 1.0) and the audit event `confirmed`.
 - **FR-B-18 (must)** Done screen: the big receipt number `publicId`, a QR code of the verify link and the text "Keep this number as proof that you submitted the CMR".
 - **FR-B-19 (must)** Delivery moment with `consigneeReceipt.present == false` and `stampPresent == false`: show a blocking hint, "Receiver signature not found in box 24. Is the receiver's signature on this page?", with the choices *Retake*, *It is there* (adds the flag `POD_SIGNATURE_DISPUTED`) and *Not signed* (adds the flag `POD_INCOMPLETE`).

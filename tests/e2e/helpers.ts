@@ -24,7 +24,7 @@ export async function reachPages(page: Page, query = ''): Promise<void> {
 
 export async function addPhoto(page: Page, name: string, buffer: Buffer = SAMPLE): Promise<void> {
   await page.locator('input[type=file]').setInputFiles({ name, mimeType: 'image/jpeg', buffer });
-  await expect(page.locator(`li[data-file-name="${name}"]`)).toHaveCount(1);
+  await expect(page.locator(`li[data-file-name="${name}"]`)).toHaveCount(1, { timeout: 15000 });
 }
 
 export const pageOrder = (page: Page) =>

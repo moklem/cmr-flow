@@ -1,13 +1,19 @@
 import type { Job } from 'pg-boss';
 import { env } from '@/lib/env';
+import { checkModel } from '@/lib/extraction/bootcheck';
 import { log } from '@/lib/log';
 import { getBoss } from '@/lib/jobs/boss';
-import type { QueueName } from '@/lib/jobs/queues';
+import { extractHandler } from '@/lib/jobs/handlers/extract';
+import { sweepHandler, sweepStuck } from '@/lib/jobs/handlers/sweep';
+import { QUEUES, type QueueName } from '@/lib/jobs/queues';
 
 export type Handler = (jobs: Job<object>[]) => Promise<void>;
 
-/** Plan 01-07 registers the extract and sweep handlers here. */
-export const handlers: Partial<Record<QueueName, Handler>> = {};
+/** Queues that have a real handler in Phase 1; route, webhook and email arrive later. */
+export const handlers: Partial<Record<QueueName, Handler>> = {
+  [QUEUES.extract]: extractHandler,
+  [QUEUES.sweep]: sweepHandler,
+};
 
 export async function startWorkers(): Promise<void> {
   if (globalThis.__workersStarted) return;
@@ -19,12 +25,30 @@ export async function startWorkers(): Promise<void> {
   try {
     const boss = await getBoss();
     for (const [name, handler] of Object.entries(handlers) as [QueueName, Handler][]) {
-      await boss.work<object>(name, { localConcurrency: 1 }, handler);
+      await boss.work<object>(name, { localConcurrency: 1, pollingIntervalSeconds: 1 }, handler);
     }
+    // Every minute, and once now: recovers records left PROCESSING while the instance slept (D-06).
+    await boss.schedule(QUEUES.sweep, '* * * * *');
+    await sweepStuck().catch((err: unknown) => log.error({ err }, 'initial sweep failed'));
+
     process.once('SIGTERM', () => {
       void boss.stop({ graceful: true });
     });
-    log.info({ queues: Object.keys(handlers) }, 'workers started');
+    log.info({ queues: Object.keys(handlers), extractionMode: env.EXTRACTION_MODE }, 'workers started');
+
+    if (env.EXTRACTION_MODE === 'live' && env.EXTRACTION_MODEL) {
+      // Logged, never fatal: the web app must keep serving even with a bad model choice.
+      void checkModel(env.EXTRACTION_MODEL, env.EXTRACTION_TOOL_CHOICE, {
+        dataCollectionSetting: env.OPENROUTER_DATA_COLLECTION,
+      })
+        .then((r) => {
+          log.info({ model: env.EXTRACTION_MODEL, table: r.table }, 'model check passed');
+          for (const w of r.warnings) log.warn({ model: env.EXTRACTION_MODEL }, w);
+        })
+        .catch((err: unknown) =>
+          log.error({ model: env.EXTRACTION_MODEL, message: err instanceof Error ? err.message : String(err) }, 'model check FAILED'),
+        );
+    }
   } catch (err) {
     globalThis.__workersStarted = false;
     throw err;
