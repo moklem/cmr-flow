@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-02-PLAN.md
-last_updated: "2026-11-02T19:20:32.552Z"
+stopped_at: Completed 01-03-PLAN.md
+last_updated: "2026-11-02T19:20:58.983Z"
 last_activity: 2026-11-02
 progress:
   total_phases: 4
@@ -72,6 +72,8 @@ Recent decisions affecting current work:
 - [Phase 01]: Plan 01-01: env and prisma are lazy Proxies; package.json type=module; pino-pretty is a runtime dependency
 - [Phase 01]: 01-02: Added PodStatus enum and Order.podStatus (FR-X-02) to init schema
 - [Phase 01]: 01-02: e2e global setup resets only public schema of cmr_e2e (webServer starts before globalSetup)
+- [Phase 01]: createCmr inserts CmrRecord first and retries the tx on P2002/P2034/40001/40P01 so a captureKey race returns the existing record — 20-way same-key test: 1 created, 19 replays
+- [Phase 01]: ActorProfile upsert uses a non-empty no-op update ({identityKey}) to stay on native ON CONFLICT — empty update falls back to find-then-create and races
 
 ### Pending Todos
 
@@ -94,6 +96,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-02T19:20:18.704Z
-Stopped at: Completed 01-02-PLAN.md
+Last session: 2026-11-02T19:20:58.857Z
+Stopped at: Completed 01-03-PLAN.md
 Resume file: None
