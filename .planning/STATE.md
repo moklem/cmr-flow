@@ -4,13 +4,13 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Completed 01-03-PLAN.md
-last_updated: "2026-11-02T19:20:58.983Z"
+last_updated: "2026-11-02T19:44:15.424Z"
 last_activity: 2026-11-02
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 12
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-11-02)
 ## Current Position
 
 Phase: 01 (kernel-and-module-b-walking-skeleton-deployed) — EXECUTING
-Plan: 4 of 12
+Plan: 5 of 12
 Status: Ready to execute
 Last activity: 2026-11-02
 
-Progress: [███░░░░░░░] 25%
+Progress: [███░░░░░░░] 33%
 
 ## Performance Metrics
 
@@ -55,6 +55,7 @@ Progress: [███░░░░░░░] 25%
 | Phase 01 P01 | 45min | 3 tasks | 40 files |
 | Phase 01 P02 | 50min | 3 tasks | 17 files |
 | Phase 01 P03 | 75min | 3 tasks | 40 files |
+| Phase 01 P04 | 70min | 2 tasks | 17 files |
 
 ## Accumulated Context
 
@@ -74,6 +75,7 @@ Recent decisions affecting current work:
 - [Phase 01]: 01-02: e2e global setup resets only public schema of cmr_e2e (webServer starts before globalSetup)
 - [Phase 01]: createCmr inserts CmrRecord first and retries the tx on P2002/P2034/40001/40P01 so a captureKey race returns the existing record — 20-way same-key test: 1 created, 19 replays
 - [Phase 01]: ActorProfile upsert uses a non-empty no-op update ({identityKey}) to stay on native ON CONFLICT — empty update falls back to find-then-create and races
+- [Phase 01]: 01-04: mutate() locks the CmrRecord row before the eventKey check; tamper script runs in a transaction and always re-enables triggers
 
 ### Pending Todos
 
@@ -96,6 +98,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-02T19:20:58.857Z
+Last session: 2026-11-02T19:43:56.872Z
 Stopped at: Completed 01-03-PLAN.md
 Resume file: None
