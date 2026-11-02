@@ -3,14 +3,16 @@
  * Blob rows, or to update CmrRecord (Pattern 1). Route handlers and workers call into here.
  */
 import { fromPrisma } from 'pg-boss';
-import { sha256Hex, toPlainJson } from '@/lib/audit/canonical';
+import { canonicalJson, dataHash, sha256Hex, toPlainJson } from '@/lib/audit/canonical';
 import { GENESIS, hashEvent } from '@/lib/audit/hash';
 import type { ChainActor, JsonValue } from '@/lib/audit/types';
 import { resolveActorRef, type ActorInput } from '@/lib/cmr/actors';
 import { newPublicId, newToken, nowIso } from '@/lib/cmr/ids';
 import { prisma } from '@/lib/db';
 import type { CaptureMoment } from '@/generated/prisma/enums';
-import type { PrismaClient } from '@/generated/prisma/client';
+import { Prisma, type PrismaClient } from '@/generated/prisma/client';
+import { ApiError } from '@/lib/api/errors';
+import type { MutateCtx, MutateResult, MutationPlan, ProjectionPatch } from '@/lib/cmr/kernel-types';
 import { getBoss } from '@/lib/jobs/boss';
 import { QUEUES } from '@/lib/jobs/queues';
 import { storage, type TxClient } from '@/lib/storage';
@@ -48,6 +50,7 @@ export async function appendEventsTx(
   rec: HeadRef,
   actor: ChainActor,
   events: { type: string; payload: unknown; eventKey?: string }[],
+  recordPatch: Prisma.CmrRecordUncheckedUpdateInput = {},
 ): Promise<{ headSeq: number; headHash: string }> {
   let seq = rec.headSeq;
   let prevHash = rec.headHash;
@@ -81,7 +84,10 @@ export async function appendEventsTx(
     });
     prevHash = hash;
   }
-  await tx.cmrRecord.update({ where: { id: rec.id }, data: { headSeq: seq, headHash: prevHash } });
+  await tx.cmrRecord.update({
+    where: { id: rec.id },
+    data: { ...recordPatch, headSeq: seq, headHash: prevHash },
+  });
   return { headSeq: seq, headHash: prevHash };
 }
 
@@ -215,6 +221,190 @@ export async function createCmr(
         await boss.send(QUEUES.extract, { cmrId: rec.id }, { db: fromPrisma(tx), singletonKey: rec.id });
 
         return { created: true, record: { id: rec.id, publicId, statusToken, viewToken } };
+      }, TX_OPTIONS);
+    } catch (err) {
+      lastErr = err;
+      if (!isRetryable(err) || attempt === MAX_ATTEMPTS - 1) throw err;
+    }
+  }
+  throw lastErr;
+}
+
+// ---------------------------------------------------------------------------
+// mutate(): the general write path (D-13, FND-02)
+// ---------------------------------------------------------------------------
+
+/** Nullable JSON column: null clears it (SQL NULL), anything else is stored as plain JSON. */
+function nullableJson(v: unknown): Prisma.InputJsonValue | typeof Prisma.JsonNull {
+  return v === null || v === undefined ? Prisma.JsonNull : (toPlainJson(v) as Prisma.InputJsonValue);
+}
+
+function projectionData(p: ProjectionPatch | undefined): Prisma.CmrRecordUncheckedUpdateInput {
+  if (!p) return {};
+  const out: Prisma.CmrRecordUncheckedUpdateInput = {};
+  if (p.reviewStatus !== undefined) out.reviewStatus = p.reviewStatus;
+  if (p.pipelineState !== undefined) out.pipelineState = p.pipelineState;
+  if (p.stage !== undefined) out.stage = p.stage;
+  if (p.orderId !== undefined) out.orderId = p.orderId;
+  if (p.matchStatus !== undefined) out.matchStatus = p.matchStatus;
+  if (p.matchScore !== undefined) out.matchScore = p.matchScore;
+  if (p.matchCandidates !== undefined) out.matchCandidates = nullableJson(p.matchCandidates);
+  // flags is NOT NULL: clearing means an empty array
+  if (p.flags !== undefined) out.flags = toPlainJson(p.flags ?? []) as Prisma.InputJsonValue;
+  if (p.flagCodes !== undefined) out.flagCodes = p.flagCodes;
+  if (p.consigneeName !== undefined) out.consigneeName = p.consigneeName;
+  if (p.deliveryCity !== undefined) out.deliveryCity = p.deliveryCity;
+  if (p.orderRef !== undefined) out.orderRef = p.orderRef;
+  if (p.decidedAt !== undefined) out.decidedAt = p.decidedAt;
+  if (p.decidedBy !== undefined) out.decidedBy = p.decidedBy;
+  if (p.rejectReason !== undefined) out.rejectReason = p.rejectReason;
+  if (p.extraction !== undefined) out.extraction = nullableJson(p.extraction);
+  return out;
+}
+
+/**
+ * Every write after creation goes through here. In one transaction it
+ *  1. locks the CmrRecord row (SELECT ... FOR UPDATE), which serializes all writers of one CMR so
+ *     the hash chain cannot fork (@@unique([cmrId, seq]) is only the backstop),
+ *  2. lets `fn` decide (pure decision code; it may read through ctx.tx but must not write),
+ *  3. appends the version, the hash-chained events and the projection columns,
+ *  4. writes webhook outbox rows and enqueues jobs (pg-boss shares the transaction).
+ * No network I/O may happen inside `fn`: do model calls, mail and fetch before calling mutate().
+ * With `opts.eventKey` a repeat call is a no-op that returns `replayed: true` (job retries).
+ */
+export async function mutate(
+  cmrId: string,
+  actorInput: ActorInput,
+  fn: (ctx: MutateCtx) => Promise<MutationPlan | null> | MutationPlan | null,
+  opts: { eventKey?: string; db?: PrismaClient } = {},
+): Promise<MutateResult> {
+  const db = opts.db ?? prisma;
+  const boss = await getBoss(); // resolved before the tx so no connection is held while booting
+
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    try {
+      return await db.$transaction(async (tx): Promise<MutateResult> => {
+        // Row lock first. After the lock is granted, reads below see the latest committed state.
+        const locked = await tx.$queryRaw<{ id: string }[]>`
+          SELECT id FROM "CmrRecord" WHERE id = ${cmrId} FOR UPDATE`;
+        if (locked.length === 0) throw new ApiError(404, 'NOT_FOUND', 'Record not found');
+
+        const record = await tx.cmrRecord.findUniqueOrThrow({ where: { id: cmrId } });
+
+        // Idempotency check under the lock so two concurrent retries cannot both pass it.
+        if (opts.eventKey) {
+          const seen = await tx.auditEvent.findUnique({
+            where: { eventKey: opts.eventKey },
+            select: { id: true },
+          });
+          if (seen) {
+            return {
+              replayed: true,
+              headSeq: record.headSeq,
+              headHash: record.headHash,
+              versionNo: record.currentVersion,
+            };
+          }
+        }
+
+        const currentRow =
+          record.currentVersion > 0
+            ? await tx.cmrVersion.findUnique({
+                where: { cmrId_versionNo: { cmrId, versionNo: record.currentVersion } },
+                select: { versionNo: true, data: true },
+              })
+            : null;
+        const current = currentRow
+          ? { versionNo: currentRow.versionNo, data: currentRow.data as JsonValue }
+          : null;
+
+        const plan = await fn({ tx, record, current, now: new Date() });
+        if (!plan) {
+          return {
+            replayed: false,
+            noop: true,
+            headSeq: record.headSeq,
+            headHash: record.headHash,
+            versionNo: record.currentVersion,
+          };
+        }
+        if (plan.events.length === 0) throw new Error('a mutation must append at least one event');
+
+        const actor = await resolveActorRef(tx, actorInput);
+        const patch: Prisma.CmrRecordUncheckedUpdateInput = projectionData(plan.projection);
+
+        let versionInfo: { versionNo: number; dataHash: string } | null = null;
+        if (plan.version) {
+          const versionNo = record.currentVersion + 1;
+          const canonical = canonicalJson(plan.version.data);
+          const hash = dataHash(plan.version.data);
+          await tx.cmrVersion.create({
+            data: {
+              cmrId,
+              versionNo,
+              data: toPlainJson(plan.version.data) as Prisma.InputJsonValue,
+              canonical,
+              dataHash: hash,
+              reason: plan.version.reason,
+              actorRef: actor.ref,
+              actorKind: actor.kind,
+              at: new Date(nowIso()),
+            },
+          });
+          versionInfo = { versionNo, dataHash: hash };
+          patch.currentVersion = versionNo;
+        }
+
+        // The first event carries the version fingerprint and the idempotency key.
+        const events = plan.events.map((e, i) => {
+          let payload: unknown = e.payload;
+          if (i === 0 && versionInfo) {
+            const isObject = typeof payload === 'object' && payload !== null && !Array.isArray(payload);
+            payload = isObject
+              ? { ...(payload as object), version: versionInfo }
+              : { value: payload, version: versionInfo };
+          }
+          return { type: e.type, payload, eventKey: i === 0 ? opts.eventKey : undefined };
+        });
+        // Head and projection move in one update.
+        const head = await appendEventsTx(tx, record, actor, events, patch);
+
+        // Webhook outbox rows: one per active subscription listening to the event.
+        for (const w of plan.webhooks ?? []) {
+          const subs = await tx.webhookSubscription.findMany({
+            where: { active: true, events: { has: w.event } },
+            select: { id: true },
+          });
+          if (subs.length === 0) continue;
+          const data = toPlainJson(w.data);
+          for (const sub of subs) {
+            const body = JSON.stringify({ id: newToken(), type: w.event, occurredAt: nowIso(), data });
+            await tx.webhookDelivery.create({
+              data: {
+                subscriptionId: sub.id,
+                event: w.event,
+                cmrId,
+                payload: data as Prisma.InputJsonValue,
+                body,
+                attempts: 0,
+                nextAttemptAt: new Date(nowIso()),
+              },
+            });
+          }
+        }
+
+        // Jobs commit or roll back together with everything above.
+        for (const j of plan.jobs ?? []) {
+          await boss.send(j.queue, j.data, { ...j.options, db: fromPrisma(tx) });
+        }
+
+        return {
+          replayed: false,
+          headSeq: head.headSeq,
+          headHash: head.headHash,
+          versionNo: versionInfo?.versionNo ?? record.currentVersion,
+        };
       }, TX_OPTIONS);
     } catch (err) {
       lastErr = err;
