@@ -19,11 +19,11 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [ ] **FND-09**: `ExtractionClient` interface with `EXTRACTION_MODE=mock` (OpenRouter-shaped responses from `*.expected.json`) and live OpenRouter client (model, tool-choice mode from env, boot-time model check)
 
 ### Trust and audit (T)
-- [ ] **FR-T-01**: Canonical JSON (RFC 8785) and `dataHash = sha256(canonical(data))`
+- [x] **FR-T-01**: Canonical JSON (RFC 8785) and `dataHash = sha256(canonical(data))`
 - [ ] **FR-T-02**: `appendEvent` with parent-row lock, app-generated ms timestamps, hash over `{v, cmrId, seq, type, actor, payload, at, prevHash}`; 20-way concurrency test
-- [ ] **FR-T-03**: `verifyChain` rechecks event hashes, version `dataHash` and file sha256
+- [x] **FR-T-03**: `verifyChain` rechecks event hashes, version `dataHash` and file sha256
 - [ ] **FR-T-04**: Public verify page `/v/{token}` with key data, hashes, chain status and the correct legal label
-- [ ] **FR-T-05**: DB triggers reject UPDATE/DELETE/TRUNCATE on `AuditEvent`, `CmrVersion`, `FileRef`
+- [x] **FR-T-05**: DB triggers reject UPDATE/DELETE/TRUNCATE on `AuditEvent`, `CmrVersion`, `FileRef`
 - [ ] **FR-T-06**: `scripts/tamper-demo.ts` modifies an event so `/verify` fails
 
 ### Module B: digitize a paper CMR (B)
@@ -143,11 +143,11 @@ Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped
 | FND-07 | Phase 1 | Pending |
 | FND-08 | Phase 1 | Pending |
 | FND-09 | Phase 1 | Pending |
-| FR-T-01 | Phase 1 | Pending |
+| FR-T-01 | Phase 1 | Complete |
 | FR-T-02 | Phase 1 | Pending |
-| FR-T-03 | Phase 1 | Pending |
+| FR-T-03 | Phase 1 | Complete |
 | FR-T-04 | Phase 1 | Pending |
-| FR-T-05 | Phase 1 | Pending |
+| FR-T-05 | Phase 1 | Complete |
 | FR-T-06 | Phase 1 | Pending |
 | FR-B-01 | Phase 1 | Pending |
 | FR-B-02 | Phase 1 | Pending |
