@@ -45,3 +45,11 @@
 - `tests/unit/kernel-guard.test.ts` fails when anything outside `lib/cmr/service.ts` (plus `lib/storage/postgres.ts`, the tamper/reset scripts and `prisma/seed.ts`) creates history rows or writes CmrRecord, or calls `storage.put`.
 - Verify page now has a History section (role plus name from ActorProfile, "Name removed" after redaction) and the data-version fingerprint.
 - `pnpm tamper:demo -- <publicId|cmrId> [--seq N]` edits an AuditEvent payload inside one transaction with `DISABLE TRIGGER USER` and always runs `ENABLE TRIGGER USER` afterwards. It refuses non-local databases unless `ALLOW_DEMO_RESET=true`. E2E scenario 6 is `tests/e2e/tamper.spec.ts`.
+
+### 01-05 notes
+
+- `lib/cmr/schema.ts` is the SPEC §8 model (`Field<T>` leaves, plus plain `assertions` that are hashed inside version data). `lib/cmr/fields.ts` holds `FIELD_REGISTRY` (IRU box, legacy box, article, group, key flag, editable) and `keyValues`; the 11 key fields are exactly the SPEC list. `labelKey` is `fields.<path>`; the `fields` message namespace is added by the first UI plan that renders labels.
+- `lib/cmr/wire.ts` is the flat schema the vision model fills (`documentType` cmr|other|unknown, key fields as `{v,c}`). One `FLAT` table drives the zod schema, `toCmrFields` and `toWire`, so the round trip cannot drift. `wireShape` is exported for per-key salvage (D-04).
+- `lib/validation/rules.ts` (FR-B-13) takes `{ now, captureDate, isoCountries? }`; no clock reads inside. It only lowers confidence to 0.3 or re-parses a weight from its verbatim text (`WEIGHT_REPARSED`); it never sets a null. `parseEuropeanNumber` handles "1.250,5", "1 250", "12,500 kg", "0,85".
+- Rules as data: `data/eu-members.json`, `data/route-rules-meta.json` (version, checkedOn, staleAfterDays, sources incl. Natural Earth), `data/borders/ne_50m_admin_0_countries.geojson` (3.08 MB, 242 features, fetched with `pnpm tsx scripts/fetch-borders.ts`). `loadIsoCountries()` reads `ISO_A2_EH`.
+- `pnpm db:seed` is idempotent (upserts only): 10 invented orders, API key "demo" (sha256 of the key; generated key printed once, or `SEED_API_KEY`), office users from `BACKOFFICE_USERS` (scrypt `scrypt$16384$salt$hash`, re-hashed only when the password changed), and the "Demo dock" capture link URL.
