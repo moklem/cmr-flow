@@ -5,6 +5,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import pg from 'pg';
+import { E2E_BACKOFFICE_USERS } from './office-users';
 
 const E2E_DATABASE_URL =
   process.env.E2E_DATABASE_URL ?? 'postgresql://cmr:cmr@localhost:5433/cmr_e2e';
@@ -31,7 +32,8 @@ export default async function globalSetup(): Promise<void> {
     await admin.end();
   }
 
-  const env = { ...process.env, DATABASE_URL: E2E_DATABASE_URL };
+  // The seed hashes BACKOFFICE_USERS into OfficeUser; the e2e specs log in with these accounts.
+  const env = { ...process.env, DATABASE_URL: E2E_DATABASE_URL, BACKOFFICE_USERS: E2E_BACKOFFICE_USERS };
   const prismaCli = createRequire(import.meta.url).resolve('prisma/build/index.js');
   execFileSync(process.execPath, [prismaCli, 'migrate', 'deploy'], { env, stdio: 'inherit' });
 
