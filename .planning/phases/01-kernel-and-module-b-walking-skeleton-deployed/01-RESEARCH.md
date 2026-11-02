@@ -495,19 +495,25 @@ expect(verifyChain(loaded)).toEqual({ valid: true, versionsValid: true, filesVal
 | A8 | UptimeRobot/cron-job.org free tiers allow a <= 10 min interval | Pitfall 3 | Low; any pinger works, GitHub Actions cron is the fallback |
 | A9 | slopcheck was not run; legitimacy rests on registry facts (downloads, repos, no install scripts) plus the CLAUDE.md STACK research | Package audit | Low; mainstream packages, covered by one human checkpoint |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Node major: 22 or 24?**
    - What we know: `CLAUDE.md` pins Node 24 (a "fixed decision"). This machine has Node 22.17.0 (nvm for Windows is installed, so 24 is installable). Every pinned package accepts >= 22.12 (`canonicalize` >= 22, `pg-boss` >= 22.12, `vitest` ^22.12). Local and Render should match.
    - What's unclear: whether the user wants to install Node 24 locally.
    - Recommendation: ask once; default to "develop and deploy on the same major". If no answer, use 22 locally, set `NODE_VERSION` on Render to the same major, and set `engines: ">=22.12"`.
+   - RESOLVED: Node 24 (CLAUDE.md fixed decision) is installed in plan 01-01 Task 1 (human checkpoint); falling back to 22 needs the user's explicit OK there.
 2. **Auto-approve before the phone confirm?** (Pitfall 8)
    - Recommendation: approve on independent signals right after extraction; confirm re-evaluates; clerk decisions are sticky. This reads criteria 2 and 3 together. Needs a quick confirmation because it affects when `cmr.approved` fires.
+   - RESOLVED: approve on independent signals right after extraction via `decideInTx` (plan 01-08 Task 3); phone confirm (01-11) and office edits (01-10) re-run `decideInTx`; clerk decisions are sticky.
 3. **Early smoke deploy vs D-09 timing.**
    - D-09 says deploy near the end. ARCHITECTURE strongly advises an earlier skeleton deploy (triggers, pg-boss schema, bytea, migration ordering on Render). Recommendation: do a throwaway smoke deploy of the scaffold plus kernel after the integration tests pass (Wave 2), keep the official deploy as the last wave. Planner/user to confirm this is acceptable.
+   - RESOLVED: D-09 is a locked user decision; the deploy stays in plan 01-12 (last wave). No throwaway smoke deploy; the risks are covered by local integration tests and the 01-12 smoke script.
 4. **Seed order data.** SPEC §19 gives routes and special flags only. The planner must define invented parties, goods, plates and relative `plannedPickupDate`s (fixed dates for 100006/100007), including enough variation for the SUGGESTED and UNMATCHED scenarios.
+   - RESOLVED: invented seed orders with parties, goods, plates and relative/fixed pickup dates are defined in plan 01-05 Task 3.
 5. **Mock scenario hook for the hosted demo.** Header/filename covers tests; a `?mock=` query on the capture URL is the only no-UI way to choose a scenario on a phone with the camera input. Include or not (discretion).
+   - RESOLVED: included (Claude's discretion under D-05): plan 01-06 Task 1 forwards `?mock=` from the capture URL; the server honours it only when `EXTRACTION_MODE=mock` (01-07).
 6. **Free-model reliability.** PITFALLS C4 says never use `:free` on the demo path; D-01 chooses it. Not a Phase 1 issue (mock), but record it for Phase 4: 20 req/min, 50 req/day under 10 credits, 1000/day at or above [CITED: openrouter.ai/docs/api-reference/limits], and free endpoints may log prompts.
+   - RESOLVED: deferred to Phase 4 (live-model tuning); Phase 1 runs mock mode. D-03 warnings go into `docs/PRIVACY.md` and `.env.example` (plan 01-07).
 
 ## Environment Availability
 
