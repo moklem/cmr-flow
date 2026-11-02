@@ -1,0 +1,84 @@
+import { z } from 'zod';
+
+/** "true"/"false"/"1"/"0" (case-insensitive) to boolean. z.coerce.boolean would treat "false" as true. */
+const bool = (fallback: boolean) =>
+  z
+    .string()
+    .optional()
+    .transform((v, ctx) => {
+      if (v === undefined || v === '') return fallback;
+      const s = v.trim().toLowerCase();
+      if (s === 'true' || s === '1') return true;
+      if (s === 'false' || s === '0') return false;
+      ctx.addIssue({ code: 'custom', message: `expected true/false, got "${v}"` });
+      return z.NEVER;
+    });
+
+const emptyToUndefined = (v: unknown) => (typeof v === 'string' && v.trim() === '' ? undefined : v);
+
+const num = (fallback: number) =>
+  z.preprocess(emptyToUndefined, z.coerce.number().finite().default(fallback));
+
+const schema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+    DATABASE_URL: z.string().min(1),
+    APP_BASE_URL: z.string().url().default('http://localhost:3000'),
+    LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+
+    EXTRACTION_MODE: z.enum(['mock', 'live']).default('mock'),
+    EXTRACTION_MODEL: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    EXTRACTION_TOOL_CHOICE: z.enum(['forced', 'auto']).default('auto'),
+    OPENROUTER_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    MOCK_LATENCY_MS: num(1500),
+
+    DSV_ORDER_REF_REGEX: z.string().default('DSV-RD-\\d{4}-\\d{6}'),
+    CONFIRM_THRESHOLD: num(0.85),
+    AUTO_APPROVE: bool(true),
+    AUTO_APPROVE_THRESHOLD: num(0.9),
+
+    BACKOFFICE_USERS: z.string().default(''),
+    SESSION_SECRET: z.preprocess(emptyToUndefined, z.string().optional()),
+
+    RUN_WORKERS: bool(true),
+    RETENTION_DAYS: num(3650),
+    ALLOW_DEMO_RESET: bool(false),
+  })
+  .superRefine((v, ctx) => {
+    if (v.EXTRACTION_MODE === 'live' && !v.EXTRACTION_MODEL) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['EXTRACTION_MODEL'],
+        message: 'EXTRACTION_MODEL is required when EXTRACTION_MODE=live',
+      });
+    }
+  });
+
+export type Env = z.infer<typeof schema>;
+
+export type EnvSource = Record<string, string | undefined>;
+
+/**
+ * Parse an env source. SESSION_SECRET (min 32 chars) is required in production, except during
+ * `next build` where runtime secrets are not available.
+ */
+export function parseEnv(source: EnvSource): Env {
+  const parsed = schema.parse(source);
+  const building = source.NEXT_PHASE === 'phase-production-build';
+  if (parsed.NODE_ENV === 'production' && !building) {
+    if (!parsed.SESSION_SECRET || parsed.SESSION_SECRET.length < 32) {
+      throw new Error('SESSION_SECRET (at least 32 characters) is required in production');
+    }
+  }
+  return parsed;
+}
+
+let cached: Env | undefined;
+
+/** Typed env, parsed lazily on first property access (keeps `next build` independent of runtime env). */
+export const env: Env = new Proxy({} as Env, {
+  get(_target, prop) {
+    cached ??= parseEnv(process.env);
+    return cached[prop as keyof Env];
+  },
+});

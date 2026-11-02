@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import { parseEnv } from '@/lib/env';
+
+const base = { DATABASE_URL: 'postgresql://cmr:cmr@localhost:5433/cmr' };
+
+describe('parseEnv', () => {
+  it('defaults to mock mode with auto tool choice', () => {
+    const env = parseEnv(base);
+    expect(env.EXTRACTION_MODE).toBe('mock');
+    expect(env.EXTRACTION_TOOL_CHOICE).toBe('auto');
+    expect(env.RUN_WORKERS).toBe(true);
+    expect(env.AUTO_APPROVE).toBe(true);
+  });
+
+  it('parses boolean strings correctly ("false" is false)', () => {
+    const env = parseEnv({ ...base, RUN_WORKERS: 'false', AUTO_APPROVE: '0' });
+    expect(env.RUN_WORKERS).toBe(false);
+    expect(env.AUTO_APPROVE).toBe(false);
+  });
+
+  it('rejects live mode without EXTRACTION_MODEL', () => {
+    expect(() => parseEnv({ ...base, EXTRACTION_MODE: 'live' })).toThrow(/EXTRACTION_MODEL/);
+    expect(() => parseEnv({ ...base, EXTRACTION_MODE: 'live', EXTRACTION_MODEL: '' })).toThrow();
+  });
+
+  it('accepts live mode with a model slug', () => {
+    const env = parseEnv({
+      ...base,
+      EXTRACTION_MODE: 'live',
+      EXTRACTION_MODEL: 'anthropic/claude-sonnet-5.5',
+    });
+    expect(env.EXTRACTION_MODEL).toBe('anthropic/claude-sonnet-5.5');
+  });
+
+  it('requires a 32+ char SESSION_SECRET in production only', () => {
+    expect(() => parseEnv({ ...base, NODE_ENV: 'production' })).toThrow(/SESSION_SECRET/);
+    expect(() => parseEnv({ ...base, NODE_ENV: 'production', SESSION_SECRET: 'short' })).toThrow();
+    expect(() =>
+      parseEnv({ ...base, NODE_ENV: 'production', SESSION_SECRET: 'x'.repeat(32) }),
+    ).not.toThrow();
+    expect(() => parseEnv({ ...base, NODE_ENV: 'development' })).not.toThrow();
+  });
+
+  it('does not require SESSION_SECRET during next build', () => {
+    expect(() =>
+      parseEnv({ ...base, NODE_ENV: 'production', NEXT_PHASE: 'phase-production-build' }),
+    ).not.toThrow();
+  });
+});

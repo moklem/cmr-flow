@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --color-surface: #FFFFFF;
+  --color-panel: #F3F5F7;
+  --color-line: #8A94A0; /* borders on controls, 3:1 against white */
+  --color-line-soft: #D5DAE0; /* decorative dividers only */
+  --color-ink: #111827;
+  --color-ink-muted: #4B5563;
+  --color-accent: #0F6B63;
+  --color-accent-strong: #0A524C;
+  --color-on-accent: #FFFFFF;
+  --color-ok: #1B7F3B;
+  --color-ok-bg: #E7F5EC;
+  --color-warn: #8A5300;
+  --color-warn-bg: #FFF4DB;
+  --color-warn-edge: #E0A100;
+  --color-bad: #B3261E;
+  --color-bad-bg: #FDECEA;
+  --color-info: #1F4E79;
+  --color-info-bg: #E8F0F8;
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+html {
+  font-size: 100%;
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
