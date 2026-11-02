@@ -39,13 +39,13 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [x] **FR-B-10**: Extraction worker via OpenRouter with tool-call schema and the prompt rules
 - [x] **FR-B-11**: Raw output, model id, usage and latency stored; version 1 and event `extracted`
 - [x] **FR-B-13**: Field validation rules lower confidence
-- [ ] **FR-B-14**: Order matching (exact ref, then scored candidates MATCHED / SUGGESTED / UNMATCHED)
-- [ ] **FR-B-15**: Compare extracted data with matched order, mismatches become issues
+- [x] **FR-B-14**: Order matching (exact ref, then scored candidates MATCHED / SUGGESTED / UNMATCHED)
+- [x] **FR-B-15**: Compare extracted data with matched order, mismatches become issues
 - [x] **FR-B-16**: Status polling and "finish in background" message with receipt
 - [ ] **FR-B-17**: Confirm screen with key fields, amber low-confidence fields, version 2
 - [ ] **FR-B-18**: Done screen with receipt number and verify QR
-- [ ] **FR-B-19**: Blocking POD hint when box 24 signature not found
-- [ ] **FR-B-20**: Auto-approval on independent signals (SPEC §24.3), webhooks `cmr.approved` / `cmr.needs_review`
+- [x] **FR-B-19**: Blocking POD hint when box 24 signature not found
+- [x] **FR-B-20**: Auto-approval on independent signals (SPEC §24.3), webhooks `cmr.approved` / `cmr.needs_review`
 
 ### Module A: create a digital CMR (A, P)
 - [ ] **FR-A-01**: Draft pre-filled from order (office UI or API), route check enqueued
@@ -85,7 +85,7 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [ ] **FR-X-01**: Re-scanned printed Module A CMR links to its digital record by printed `publicId`
 - [ ] **FR-X-02**: Order-level `podStatus` and richer webhook payload (`dsvOrderId`, `origin`, `captureMoment`, `podComplete`)
 - [x] **FR-X-03**: `documentType` guard and `NOT_A_CMR` flag
-- [ ] **FR-X-04**: Duplicate detection (sha256, order + moment)
+- [x] **FR-X-04**: Duplicate detection (sha256, order + moment)
 - [ ] **FR-X-05**: Void of issued digital CMR
 - [x] **FR-X-06**: Driver status page shows rejection reason and re-scan
 - [ ] **FR-X-07**: Final signed PDF emailed after delivery and storable on device
@@ -161,18 +161,18 @@ Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped
 | FR-B-10 | Phase 1 | Complete |
 | FR-B-11 | Phase 1 | Complete |
 | FR-B-13 | Phase 1 | Complete |
-| FR-B-14 | Phase 1 | Pending |
-| FR-B-15 | Phase 1 | Pending |
+| FR-B-14 | Phase 1 | Complete |
+| FR-B-15 | Phase 1 | Complete |
 | FR-B-16 | Phase 1 | Complete |
 | FR-B-17 | Phase 1 | Pending |
 | FR-B-18 | Phase 1 | Pending |
-| FR-B-19 | Phase 1 | Pending |
-| FR-B-20 | Phase 1 | Pending |
+| FR-B-19 | Phase 1 | Complete |
+| FR-B-20 | Phase 1 | Complete |
 | FR-O-01 | Phase 1 | Complete |
 | FR-O-02 | Phase 1 | Complete |
 | FR-O-03 | Phase 1 | Complete |
 | FR-X-03 | Phase 1 | Complete |
-| FR-X-04 | Phase 1 | Pending |
+| FR-X-04 | Phase 1 | Complete |
 | FR-X-06 | Phase 1 | Complete |
 | FR-R-01 | Phase 2 | Pending |
 | FR-R-02 | Phase 2 | Pending |
