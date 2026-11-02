@@ -6,3 +6,303 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Origin {
+  PAPER
+  DIGITAL
+}
+
+enum CaptureMoment {
+  DELIVERY_POD
+  PICKUP
+  TERMINAL_ARRIVAL
+}
+
+enum Stage {
+  CAPTURED
+  DRAFT
+  ISSUED
+  DELIVERED
+  CLOSED
+}
+
+enum ReviewStatus {
+  NONE
+  PROCESSING
+  NEEDS_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum MatchStatus {
+  MATCHED
+  SUGGESTED
+  UNMATCHED
+}
+
+enum PipelineState {
+  RECEIVED
+  READING
+  CHECKING
+  DONE
+  FAILED
+}
+
+enum FileKind {
+  ORIGINAL_PAGE
+  DERIVED_PAGE
+  SIGNATURE_SENDER
+  SIGNATURE_CARRIER
+  SIGNATURE_CONSIGNEE
+  DAMAGE_PHOTO
+  PDF
+}
+
+enum ShareScope {
+  VIEW
+  DRIVER_EDIT
+  SIGN_SENDER
+  SIGN_CONSIGNEE
+}
+
+enum OfficeRole {
+  clerk
+  admin
+}
+
+enum DecidedBy {
+  system
+  office
+}
+
+// FR-X-02: POD status on the order so invoicing can tell POD approval from pickup approval.
+enum PodStatus {
+  NONE
+  CAPTURED
+  APPROVED
+}
+
+// ---------------------------------------------------------------------------
+// Orders (mock of a DSV TMS order)
+// ---------------------------------------------------------------------------
+
+model Order {
+  id                      String      @id @default(cuid())
+  dsvOrderId              String      @unique
+  customerRef             String?
+  sender                  Json
+  consignee               Json
+  carrier                 Json
+  takingOverPlace         Json
+  deliveryPlace           Json
+  plannedPickupDate       DateTime    @db.Timestamptz(3)
+  goods                   Json
+  tractorPlate            String?
+  trailerPlate            String?
+  dangerousGoods          Boolean     @default(false)
+  consigneeAcceptsDigital Boolean     @default(true)
+  agreements              String?
+  payments                Json?
+  cod                     Json?
+  podStatus               PodStatus   @default(NONE)
+  createdAt               DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime    @updatedAt @db.Timestamptz(3)
+  cmrs                    CmrRecord[]
+}
+
+// ---------------------------------------------------------------------------
+// CMR record (mutable projection of an immutable history)
+// ---------------------------------------------------------------------------
+
+model CmrRecord {
+  id               String         @id @default(cuid())
+  publicId         String         @unique
+  statusToken      String         @unique
+  captureKey       String?        @unique
+  captureLinkToken String?
+  origin           Origin
+  captureMoment    CaptureMoment?
+  stage            Stage
+  reviewStatus     ReviewStatus
+  pipelineState    PipelineState  @default(RECEIVED)
+  orderId          String?
+  order            Order?         @relation(fields: [orderId], references: [id])
+  matchStatus      MatchStatus    @default(UNMATCHED)
+  matchScore       Float?
+  matchCandidates  Json?
+  currentVersion   Int            @default(0)
+  flags            Json           @default("[]")
+  flagCodes        String[]
+  consigneeName    String?
+  deliveryCity     String?
+  orderRef         String?
+  capturedAt       DateTime       @db.Timestamptz(3)
+  decidedAt        DateTime?      @db.Timestamptz(3)
+  decidedBy        DecidedBy?
+  rejectReason     String?
+  extraction       Json?
+  routeCheck       Json?
+  draft            Json?
+  headSeq          Int            @default(0)
+  headHash         String         @default("GENESIS")
+  // capture metadata: fileNames, qualityOverrides, mockScenario, orderHint
+  meta             Json           @default("{}")
+  createdAt        DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime       @updatedAt @db.Timestamptz(3)
+
+  versions   CmrVersion[]
+  files      FileRef[]
+  events     AuditEvent[]
+  shareLinks ShareLink[]
+
+  @@index([reviewStatus, createdAt])
+  @@index([orderRef])
+  @@index([captureMoment])
+}
+
+// ---------------------------------------------------------------------------
+// Immutable tables (UPDATE/DELETE/TRUNCATE rejected by triggers)
+// ---------------------------------------------------------------------------
+
+model CmrVersion {
+  id        String    @id @default(cuid())
+  cmrId     String
+  cmr       CmrRecord @relation(fields: [cmrId], references: [id])
+  versionNo Int
+  data      Json
+  canonical String    @db.Text
+  dataHash  String
+  reason    String
+  actorRef  String
+  actorKind String
+  at        DateTime  @db.Timestamptz(3)
+
+  @@unique([cmrId, versionNo])
+}
+
+model FileRef {
+  id            String    @id @default(cuid())
+  cmrId         String
+  cmr           CmrRecord @relation(fields: [cmrId], references: [id])
+  kind          FileKind
+  page          Int?
+  mime          String
+  sha256        String
+  blobId        String    @unique
+  blob          Blob      @relation(fields: [blobId], references: [id])
+  bytes         Int
+  derivedFromId String?
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([sha256])
+  @@index([cmrId])
+}
+
+model Blob {
+  id   String   @id @default(cuid())
+  data Bytes
+  file FileRef?
+}
+
+model AuditEvent {
+  id        String    @id @default(cuid())
+  cmrId     String
+  cmr       CmrRecord @relation(fields: [cmrId], references: [id])
+  seq       Int
+  type      String
+  // {ref, kind} only (D-11): names, device IDs and IPs live in ActorProfile
+  actor     Json
+  payload   Json
+  // Produced in application code with millisecond precision, no DB default (D-13)
+  at        DateTime  @db.Timestamptz(3)
+  prevHash  String
+  hash      String
+  canonical String    @db.Text
+  eventKey  String?   @unique
+
+  @@unique([cmrId, seq])
+}
+
+// ---------------------------------------------------------------------------
+// Mutable supporting tables
+// ---------------------------------------------------------------------------
+
+// Pseudonymous actor (D-11). id is the actorRef used in the hash chain.
+model ActorProfile {
+  id          String    @id @default(cuid())
+  kind        String
+  // sha256Hex(kind + '|' + (deviceId ?? '') + '|' + (label ?? '')), computed in app code
+  identityKey String    @unique
+  label       String?
+  deviceId    String?
+  locale      String?
+  ip          String?
+  redactedAt  DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+}
+
+model ShareLink {
+  token     String     @id
+  cmrId     String
+  cmr       CmrRecord  @relation(fields: [cmrId], references: [id])
+  scope     ShareScope
+  expiresAt DateTime   @db.Timestamptz(3)
+  revokedAt DateTime?  @db.Timestamptz(3)
+  createdAt DateTime   @default(now()) @db.Timestamptz(3)
+
+  @@index([cmrId])
+}
+
+model CaptureLink {
+  token     String    @id
+  label     String
+  orderHint String?
+  expiresAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+}
+
+model ApiKey {
+  id        String    @id @default(cuid())
+  name      String
+  hash      String    @unique
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+}
+
+model OfficeUser {
+  id           String     @id @default(cuid())
+  username     String     @unique
+  passwordHash String
+  role         OfficeRole
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+}
+
+model WebhookSubscription {
+  id         String            @id @default(cuid())
+  url        String
+  events     String[]
+  secret     String
+  active     Boolean           @default(true)
+  deliveries WebhookDelivery[]
+}
+
+model WebhookDelivery {
+  id             String              @id @default(cuid())
+  subscriptionId String
+  subscription   WebhookSubscription @relation(fields: [subscriptionId], references: [id])
+  event          String
+  cmrId          String?
+  payload        Json
+  body           String?             @db.Text
+  attempts       Int                 @default(0)
+  lastStatus     Int?
+  nextAttemptAt  DateTime?           @db.Timestamptz(3)
+  deliveredAt    DateTime?           @db.Timestamptz(3)
+  createdAt      DateTime            @default(now()) @db.Timestamptz(3)
+
+  @@index([subscriptionId])
+}
