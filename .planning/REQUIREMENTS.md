@@ -12,8 +12,8 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [x] **FND-02**: Single mutation kernel (`mutate()`) is the only writer of versions, audit events, projection columns, webhook delivery rows and jobs, in one transaction (SPEC §24.1)
 - [x] **FND-03**: `Storage` interface with Postgres `bytea` implementation; originals stored as exact received bytes with sha256 (NFR-06 reworded)
 - [x] **FND-04**: pg-boss worker bootstrap via `instrumentation.ts` (nodejs only, `globalThis` singleton), queues `extract`, `route`, `webhook`, `email`, short job expiry, stuck-`PROCESSING` sweeper
-- [ ] **FND-05**: Data files `data/ecmr-parties.json`, `eu-members.json`, `route-rules-meta.json`, Natural Earth borders, each with `checkedOn` and sources
-- [ ] **FND-06**: Seed of the 10 mock DSV orders (SPEC §19), an API key and back-office users
+- [x] **FND-05**: Data files `data/ecmr-parties.json`, `eu-members.json`, `route-rules-meta.json`, Natural Earth borders, each with `checkedOn` and sources
+- [x] **FND-06**: Seed of the 10 mock DSV orders (SPEC §19), an API key and back-office users
 - [ ] **FND-07**: Fixture generator (`scripts/make-fixture-cmrs.ts`) and `pnpm eval:extract` with per-field accuracy and false-signature rate
 - [ ] **FND-08**: Deployment to Render (Frankfurt), `render.yaml`, walking-skeleton deploy at the end of Phase 1, keep-alive for free tier, demo data reset script
 - [ ] **FND-09**: `ExtractionClient` interface with `EXTRACTION_MODE=mock` (OpenRouter-shaped responses from `*.expected.json`) and live OpenRouter client (model, tool-choice mode from env, boot-time model check)
@@ -38,7 +38,7 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [x] **FR-B-09**: `POST /api/internal/captures` stores files, creates record, audit event `captured`, enqueues `extract`, returns receipt
 - [ ] **FR-B-10**: Extraction worker via OpenRouter with tool-call schema and the prompt rules
 - [ ] **FR-B-11**: Raw output, model id, usage and latency stored; version 1 and event `extracted`
-- [ ] **FR-B-13**: Field validation rules lower confidence
+- [x] **FR-B-13**: Field validation rules lower confidence
 - [ ] **FR-B-14**: Order matching (exact ref, then scored candidates MATCHED / SUGGESTED / UNMATCHED)
 - [ ] **FR-B-15**: Compare extracted data with matched order, mismatches become issues
 - [ ] **FR-B-16**: Status polling and "finish in background" message with receipt
@@ -84,7 +84,7 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 ### Gap fixes from research (X)
 - [ ] **FR-X-01**: Re-scanned printed Module A CMR links to its digital record by printed `publicId`
 - [ ] **FR-X-02**: Order-level `podStatus` and richer webhook payload (`dsvOrderId`, `origin`, `captureMoment`, `podComplete`)
-- [ ] **FR-X-03**: `documentType` guard and `NOT_A_CMR` flag
+- [x] **FR-X-03**: `documentType` guard and `NOT_A_CMR` flag
 - [ ] **FR-X-04**: Duplicate detection (sha256, order + moment)
 - [ ] **FR-X-05**: Void of issued digital CMR
 - [ ] **FR-X-06**: Driver status page shows rejection reason and re-scan
@@ -138,8 +138,8 @@ Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped
 | FND-02 | Phase 1 | Complete |
 | FND-03 | Phase 1 | Complete |
 | FND-04 | Phase 1 | Complete |
-| FND-05 | Phase 1 | Pending |
-| FND-06 | Phase 1 | Pending |
+| FND-05 | Phase 1 | Complete |
+| FND-06 | Phase 1 | Complete |
 | FND-07 | Phase 1 | Pending |
 | FND-08 | Phase 1 | Pending |
 | FND-09 | Phase 1 | Pending |
@@ -160,7 +160,7 @@ Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped
 | FR-B-09 | Phase 1 | Complete |
 | FR-B-10 | Phase 1 | Pending |
 | FR-B-11 | Phase 1 | Pending |
-| FR-B-13 | Phase 1 | Pending |
+| FR-B-13 | Phase 1 | Complete |
 | FR-B-14 | Phase 1 | Pending |
 | FR-B-15 | Phase 1 | Pending |
 | FR-B-16 | Phase 1 | Pending |
@@ -171,7 +171,7 @@ Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped
 | FR-O-01 | Phase 1 | Pending |
 | FR-O-02 | Phase 1 | Pending |
 | FR-O-03 | Phase 1 | Pending |
-| FR-X-03 | Phase 1 | Pending |
+| FR-X-03 | Phase 1 | Complete |
 | FR-X-04 | Phase 1 | Pending |
 | FR-X-06 | Phase 1 | Pending |
 | FR-R-01 | Phase 2 | Pending |

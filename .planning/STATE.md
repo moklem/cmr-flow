@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-03-PLAN.md
-last_updated: "2026-11-02T19:44:15.424Z"
+stopped_at: Completed 01-05-PLAN.md
+last_updated: "2026-11-02T20:07:47.150Z"
 last_activity: 2026-11-02
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 12
-  completed_plans: 4
+  completed_plans: 5
   percent: 0
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-11-02)
 ## Current Position
 
 Phase: 01 (kernel-and-module-b-walking-skeleton-deployed) — EXECUTING
-Plan: 5 of 12
+Plan: 6 of 12
 Status: Ready to execute
 Last activity: 2026-11-02
 
-Progress: [███░░░░░░░] 33%
+Progress: [████░░░░░░] 42%
 
 ## Performance Metrics
 
@@ -56,6 +56,7 @@ Progress: [███░░░░░░░] 33%
 | Phase 01 P02 | 50min | 3 tasks | 17 files |
 | Phase 01 P03 | 75min | 3 tasks | 40 files |
 | Phase 01 P04 | 70min | 2 tasks | 17 files |
+| Phase 01 P05 | 60min | 3 tasks | 24 files |
 
 ## Accumulated Context
 
@@ -76,6 +77,7 @@ Recent decisions affecting current work:
 - [Phase 01]: createCmr inserts CmrRecord first and retries the tx on P2002/P2034/40001/40P01 so a captureKey race returns the existing record — 20-way same-key test: 1 created, 19 replays
 - [Phase 01]: ActorProfile upsert uses a non-empty no-op update ({identityKey}) to stay on native ON CONFLICT — empty update falls back to find-then-create and races
 - [Phase 01]: 01-04: mutate() locks the CmrRecord row before the eventKey check; tamper script runs in a transaction and always re-enables triggers
+- [Phase 01]: 01-05: goodsConfidence is one plain number for all goods leaves; weight bound >=44000 invalid; isoCountries injected into validateFields
 
 ### Pending Todos
 
@@ -98,6 +100,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-02T19:43:56.872Z
-Stopped at: Completed 01-03-PLAN.md
+Last session: 2026-11-02T20:07:47.071Z
+Stopped at: Completed 01-05-PLAN.md
 Resume file: None
