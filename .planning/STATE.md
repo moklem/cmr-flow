@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-06-PLAN.md
-last_updated: "2026-11-02T20:43:46.033Z"
+stopped_at: Completed 01-07-PLAN.md
+last_updated: "2026-11-02T21:18:20.772Z"
 last_activity: 2026-11-02
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 12
-  completed_plans: 6
+  completed_plans: 7
   percent: 0
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-11-02)
 ## Current Position
 
 Phase: 01 (kernel-and-module-b-walking-skeleton-deployed) — EXECUTING
-Plan: 7 of 12
+Plan: 8 of 12
 Status: Ready to execute
 Last activity: 2026-11-02
 
-Progress: [█████░░░░░] 50%
+Progress: [██████░░░░] 58%
 
 ## Performance Metrics
 
@@ -58,6 +58,7 @@ Progress: [█████░░░░░] 50%
 | Phase 01 P04 | 70min | 2 tasks | 17 files |
 | Phase 01 P05 | 60min | 3 tasks | 24 files |
 | Phase 01 P06 | 110min | 3 tasks | 34 files |
+| Phase 01 P07 | 35min | 3 tasks | 38 files |
 
 ## Accumulated Context
 
@@ -80,6 +81,8 @@ Recent decisions affecting current work:
 - [Phase 01]: 01-04: mutate() locks the CmrRecord row before the eventKey check; tamper script runs in a transaction and always re-enables triggers
 - [Phase 01]: 01-05: goodsConfidence is one plain number for all goods leaves; weight bound >=44000 invalid; isoCountries injected into validateFields
 - [Phase 01]: 01-06: upload via XMLHttpRequest for real progress, 90 s timeout kept; client quality thresholds uncalibrated until real phone photos exist
+- [Phase 01]: 01-07: provider.data_collection defaults to allow for free-tier slugs, deny otherwise; explicit OPENROUTER_DATA_COLLECTION wins; boot check warns for free-tier + deny
+- [Phase 01]: 01-07: kernel mutate() accepts projection-only plans (events []) for transient pipeline states; rawSha256 is the sha256 of the canonical JSON of the raw model body
 
 ### Pending Todos
 
@@ -102,6 +105,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-02T20:43:45.953Z
-Stopped at: Completed 01-06-PLAN.md
+Last session: 2026-11-02T21:18:20.736Z
+Stopped at: Completed 01-07-PLAN.md
 Resume file: None

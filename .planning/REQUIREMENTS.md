@@ -14,9 +14,9 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [x] **FND-04**: pg-boss worker bootstrap via `instrumentation.ts` (nodejs only, `globalThis` singleton), queues `extract`, `route`, `webhook`, `email`, short job expiry, stuck-`PROCESSING` sweeper
 - [x] **FND-05**: Data files `data/ecmr-parties.json`, `eu-members.json`, `route-rules-meta.json`, Natural Earth borders, each with `checkedOn` and sources
 - [x] **FND-06**: Seed of the 10 mock DSV orders (SPEC §19), an API key and back-office users
-- [ ] **FND-07**: Fixture generator (`scripts/make-fixture-cmrs.ts`) and `pnpm eval:extract` with per-field accuracy and false-signature rate
+- [x] **FND-07**: Fixture generator (`scripts/make-fixture-cmrs.ts`) and `pnpm eval:extract` with per-field accuracy and false-signature rate
 - [ ] **FND-08**: Deployment to Render (Frankfurt), `render.yaml`, walking-skeleton deploy at the end of Phase 1, keep-alive for free tier, demo data reset script
-- [ ] **FND-09**: `ExtractionClient` interface with `EXTRACTION_MODE=mock` (OpenRouter-shaped responses from `*.expected.json`) and live OpenRouter client (model, tool-choice mode from env, boot-time model check)
+- [x] **FND-09**: `ExtractionClient` interface with `EXTRACTION_MODE=mock` (OpenRouter-shaped responses from `*.expected.json`) and live OpenRouter client (model, tool-choice mode from env, boot-time model check)
 
 ### Trust and audit (T)
 - [x] **FR-T-01**: Canonical JSON (RFC 8785) and `dataHash = sha256(canonical(data))`
@@ -36,12 +36,12 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [x] **FR-B-07**: Client preprocessing: EXIF orientation, resize ≤ 2400 px, JPEG 0.85
 - [x] **FR-B-08**: Offline queue in IndexedDB with retry on open / `online` / backoff, idempotent via `captureKey`
 - [x] **FR-B-09**: `POST /api/internal/captures` stores files, creates record, audit event `captured`, enqueues `extract`, returns receipt
-- [ ] **FR-B-10**: Extraction worker via OpenRouter with tool-call schema and the prompt rules
-- [ ] **FR-B-11**: Raw output, model id, usage and latency stored; version 1 and event `extracted`
+- [x] **FR-B-10**: Extraction worker via OpenRouter with tool-call schema and the prompt rules
+- [x] **FR-B-11**: Raw output, model id, usage and latency stored; version 1 and event `extracted`
 - [x] **FR-B-13**: Field validation rules lower confidence
 - [ ] **FR-B-14**: Order matching (exact ref, then scored candidates MATCHED / SUGGESTED / UNMATCHED)
 - [ ] **FR-B-15**: Compare extracted data with matched order, mismatches become issues
-- [ ] **FR-B-16**: Status polling and "finish in background" message with receipt
+- [x] **FR-B-16**: Status polling and "finish in background" message with receipt
 - [ ] **FR-B-17**: Confirm screen with key fields, amber low-confidence fields, version 2
 - [ ] **FR-B-18**: Done screen with receipt number and verify QR
 - [ ] **FR-B-19**: Blocking POD hint when box 24 signature not found
@@ -140,9 +140,9 @@ Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped
 | FND-04 | Phase 1 | Complete |
 | FND-05 | Phase 1 | Complete |
 | FND-06 | Phase 1 | Complete |
-| FND-07 | Phase 1 | Pending |
+| FND-07 | Phase 1 | Complete |
 | FND-08 | Phase 1 | Pending |
-| FND-09 | Phase 1 | Pending |
+| FND-09 | Phase 1 | Complete |
 | FR-T-01 | Phase 1 | Complete |
 | FR-T-02 | Phase 1 | Complete |
 | FR-T-03 | Phase 1 | Complete |
@@ -158,12 +158,12 @@ Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped
 | FR-B-07 | Phase 1 | Complete |
 | FR-B-08 | Phase 1 | Complete |
 | FR-B-09 | Phase 1 | Complete |
-| FR-B-10 | Phase 1 | Pending |
-| FR-B-11 | Phase 1 | Pending |
+| FR-B-10 | Phase 1 | Complete |
+| FR-B-11 | Phase 1 | Complete |
 | FR-B-13 | Phase 1 | Complete |
 | FR-B-14 | Phase 1 | Pending |
 | FR-B-15 | Phase 1 | Pending |
-| FR-B-16 | Phase 1 | Pending |
+| FR-B-16 | Phase 1 | Complete |
 | FR-B-17 | Phase 1 | Pending |
 | FR-B-18 | Phase 1 | Pending |
 | FR-B-19 | Phase 1 | Pending |
