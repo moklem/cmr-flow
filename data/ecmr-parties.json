@@ -1,0 +1,286 @@
+{
+ "meta": {
+  "description": "Parties to the Additional Protocol to the CMR concerning the Electronic Consignment Note (e-CMR Protocol, Geneva 2008). inForceDate = 90 days after the instrument of ratification/accession (Art. 8(2)), but not before the Protocol's own entry into force on 2011-06-05.",
+  "checkedOn": "2026-10-30",
+  "sources": [
+   {
+    "title": "FIELDEAS - In which countries is the eCMR protocol accepted? (list incl. 2026 accessions)",
+    "url": "https://www.fieldeas.com/en/ecmr-protocol-spain-other-countries/"
+   },
+   {
+    "title": "Netherlands treaty database - e-CMR Protocol parties (entry-into-force dates for 2023-2026 accessions)",
+    "url": "https://treatydatabase.overheid.nl/en/Treaty/Details/011748_w"
+   },
+   {
+    "title": "UN Treaty Collection XI-B-11-b (authoritative; verify before demo)",
+    "url": "https://treaties.un.org/doc/Publication/MTDSG/Volume%20I/Chapter%20XI/XI-B-11-b.en.xml"
+   }
+  ],
+  "notes": [
+   "Belgium signed on 2008-05-27 but has not ratified: NOT a party.",
+   "Denmark: the Protocol does not apply to the Faroe Islands and Greenland.",
+   "Verify against the UN Treaty Collection before any demo; the list changed four times in 2026."
+  ]
+ },
+ "signedNotRatified": [
+  {
+   "iso2": "BE",
+   "name": "Belgium",
+   "signatureDate": "2008-05-27"
+  }
+ ],
+ "parties": [
+  {
+   "iso2": "AL",
+   "name": "Albania",
+   "instrumentDate": "2026-04-07",
+   "inForceDate": "2026-07-06"
+  },
+  {
+   "iso2": "AM",
+   "name": "Armenia",
+   "instrumentDate": "2024-10-08",
+   "inForceDate": "2025-01-06"
+  },
+  {
+   "iso2": "AT",
+   "name": "Austria",
+   "instrumentDate": "2024-08-06",
+   "inForceDate": "2024-11-04"
+  },
+  {
+   "iso2": "AZ",
+   "name": "Azerbaijan",
+   "instrumentDate": "2022-12-27",
+   "inForceDate": "2023-03-27"
+  },
+  {
+   "iso2": "BY",
+   "name": "Belarus",
+   "instrumentDate": "2019-02-07",
+   "inForceDate": "2019-05-08"
+  },
+  {
+   "iso2": "BG",
+   "name": "Bulgaria",
+   "instrumentDate": "2010-09-15",
+   "inForceDate": "2011-06-05"
+  },
+  {
+   "iso2": "CZ",
+   "name": "Czechia",
+   "instrumentDate": "2011-04-14",
+   "inForceDate": "2011-07-13"
+  },
+  {
+   "iso2": "DK",
+   "name": "Denmark",
+   "instrumentDate": "2013-06-28",
+   "inForceDate": "2013-09-26"
+  },
+  {
+   "iso2": "EE",
+   "name": "Estonia",
+   "instrumentDate": "2016-11-02",
+   "inForceDate": "2017-01-31"
+  },
+  {
+   "iso2": "FI",
+   "name": "Finland",
+   "instrumentDate": "2019-01-11",
+   "inForceDate": "2019-04-11"
+  },
+  {
+   "iso2": "FR",
+   "name": "France",
+   "instrumentDate": "2016-10-05",
+   "inForceDate": "2017-01-03"
+  },
+  {
+   "iso2": "DE",
+   "name": "Germany",
+   "instrumentDate": "2022-01-05",
+   "inForceDate": "2022-04-05"
+  },
+  {
+   "iso2": "GR",
+   "name": "Greece",
+   "instrumentDate": "2023-10-23",
+   "inForceDate": "2024-01-21"
+  },
+  {
+   "iso2": "HU",
+   "name": "Hungary",
+   "instrumentDate": "2024-08-28",
+   "inForceDate": "2024-11-26"
+  },
+  {
+   "iso2": "IR",
+   "name": "Iran",
+   "instrumentDate": "2017-11-08",
+   "inForceDate": "2018-02-06"
+  },
+  {
+   "iso2": "IT",
+   "name": "Italy",
+   "instrumentDate": "2024-06-28",
+   "inForceDate": "2024-09-26"
+  },
+  {
+   "iso2": "KG",
+   "name": "Kyrgyzstan",
+   "instrumentDate": "2022-08-26",
+   "inForceDate": "2022-11-24"
+  },
+  {
+   "iso2": "LV",
+   "name": "Latvia",
+   "instrumentDate": "2010-02-03",
+   "inForceDate": "2011-06-05"
+  },
+  {
+   "iso2": "LT",
+   "name": "Lithuania",
+   "instrumentDate": "2011-03-07",
+   "inForceDate": "2011-06-05"
+  },
+  {
+   "iso2": "LU",
+   "name": "Luxembourg",
+   "instrumentDate": "2017-12-26",
+   "inForceDate": "2018-03-26"
+  },
+  {
+   "iso2": "MD",
+   "name": "Moldova",
+   "instrumentDate": "2018-03-14",
+   "inForceDate": "2018-06-12"
+  },
+  {
+   "iso2": "ME",
+   "name": "Montenegro",
+   "instrumentDate": "2026-07-06",
+   "inForceDate": "2026-10-04"
+  },
+  {
+   "iso2": "NL",
+   "name": "Netherlands",
+   "instrumentDate": "2009-01-07",
+   "inForceDate": "2011-06-05"
+  },
+  {
+   "iso2": "MK",
+   "name": "North Macedonia",
+   "instrumentDate": "2026-04-27",
+   "inForceDate": "2026-07-26"
+  },
+  {
+   "iso2": "NO",
+   "name": "Norway",
+   "instrumentDate": "2020-06-11",
+   "inForceDate": "2020-09-09"
+  },
+  {
+   "iso2": "OM",
+   "name": "Oman",
+   "instrumentDate": "2020-09-23",
+   "inForceDate": "2020-12-22"
+  },
+  {
+   "iso2": "PL",
+   "name": "Poland",
+   "instrumentDate": "2019-06-13",
+   "inForceDate": "2019-09-11"
+  },
+  {
+   "iso2": "PT",
+   "name": "Portugal",
+   "instrumentDate": "2019-09-26",
+   "inForceDate": "2019-12-25"
+  },
+  {
+   "iso2": "RO",
+   "name": "Romania",
+   "instrumentDate": "2019-03-14",
+   "inForceDate": "2019-06-12"
+  },
+  {
+   "iso2": "RU",
+   "name": "Russia",
+   "instrumentDate": "2018-03-06",
+   "inForceDate": "2018-06-04"
+  },
+  {
+   "iso2": "RS",
+   "name": "Serbia",
+   "instrumentDate": "2026-08-04",
+   "inForceDate": "2026-11-02"
+  },
+  {
+   "iso2": "SK",
+   "name": "Slovakia",
+   "instrumentDate": "2014-02-21",
+   "inForceDate": "2014-05-22"
+  },
+  {
+   "iso2": "SI",
+   "name": "Slovenia",
+   "instrumentDate": "2017-08-15",
+   "inForceDate": "2017-11-13"
+  },
+  {
+   "iso2": "ES",
+   "name": "Spain",
+   "instrumentDate": "2011-05-11",
+   "inForceDate": "2011-08-09"
+  },
+  {
+   "iso2": "SE",
+   "name": "Sweden",
+   "instrumentDate": "2020-03-09",
+   "inForceDate": "2020-06-07"
+  },
+  {
+   "iso2": "CH",
+   "name": "Switzerland",
+   "instrumentDate": "2009-01-26",
+   "inForceDate": "2011-06-05"
+  },
+  {
+   "iso2": "TJ",
+   "name": "Tajikistan",
+   "instrumentDate": "2019-07-09",
+   "inForceDate": "2019-10-07"
+  },
+  {
+   "iso2": "TR",
+   "name": "Turkey",
+   "instrumentDate": "2018-01-31",
+   "inForceDate": "2018-05-01"
+  },
+  {
+   "iso2": "TM",
+   "name": "Turkmenistan",
+   "instrumentDate": "2022-12-21",
+   "inForceDate": "2023-03-21"
+  },
+  {
+   "iso2": "UA",
+   "name": "Ukraine",
+   "instrumentDate": "2020-07-10",
+   "inForceDate": "2020-10-08"
+  },
+  {
+   "iso2": "GB",
+   "name": "United Kingdom",
+   "instrumentDate": "2019-12-20",
+   "inForceDate": "2020-03-19"
+  },
+  {
+   "iso2": "UZ",
+   "name": "Uzbekistan",
+   "instrumentDate": "2020-10-16",
+   "inForceDate": "2021-01-14"
+  }
+ ]
+}

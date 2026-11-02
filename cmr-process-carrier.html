@@ -1,0 +1,1558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CMR Process: Carrier Perspective</title>
+<meta name="description" content="The CMR consignment note from the road carrier's point of view: what the carrier must do and check at each step, which boxes it fills, its liability and deadlines, and where paper is used. Sourced from the CMR Convention, IRU, UNECE and EU documents.">
+<style>
+:root{
+  --bg:#fbfbfa; --surface:#ffffff; --surface2:#f2f3f1; --ink:#1c2024; --muted:#555d66; --line:#d6d9d5;
+  --accent:#1d4f91; --accent-ink:#ffffff; --link:#1d4f91; --warn-bg:#fff4d6; --warn-st:#9a6a00;
+  --sender-bg:#e4eefb; --sender-st:#2a62b5;
+  --carrier-bg:#e1f2e8; --carrier-st:#1f7a4a;
+  --succ-bg:#ebe5fa; --succ-st:#6a45bd;
+  --consignee-bg:#fbeed7; --consignee-st:#a35d08;
+  --auth-bg:#e8eaed; --auth-st:#566069;
+  --shared-bg:#fae4ed; --shared-st:#a8305a;
+  --pre-bg:#ecece9; --pre-st:#6b6f72;
+  --red:#c0392b; --blue:#2a62b5; --green:#2a7d4f; --black:#2b2f33;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14171a; --surface:#1b1f23; --surface2:#22272c; --ink:#e8eaec; --muted:#a4abb2; --line:#363c42;
+    --accent:#8bb8f2; --accent-ink:#0f1417; --link:#8bb8f2; --warn-bg:#3a2f10; --warn-st:#e5b23a;
+    --sender-bg:#1c2b44; --sender-st:#7aaaf2;
+    --carrier-bg:#16301f; --carrier-st:#62c991;
+    --succ-bg:#2a2347; --succ-st:#ab92f2;
+    --consignee-bg:#3a2a12; --consignee-st:#ebab52;
+    --auth-bg:#262b30; --auth-st:#a0aab4;
+    --shared-bg:#3a1b29; --shared-st:#f088ac;
+    --pre-bg:#2a2d30; --pre-st:#939aa0;
+    --red:#e5604f; --blue:#6ea4f0; --green:#5cc48a; --black:#9aa4ae;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.top{background:var(--surface);border-bottom:1px solid var(--line);padding:28px 0 20px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 8px}
+h2{font-size:24px;margin:0 0 6px;line-height:1.25}
+h3{font-size:18px;margin:22px 0 8px}
+h4{font-size:15px;margin:0 0 6px}
+p{margin:0 0 12px}
+.lede{font-size:18px;color:var(--muted);max-width:820px}
+.meta{font-size:13px;color:var(--muted)}
+nav.toc{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px 16px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px;font-size:14px}
+nav.toc a{text-decoration:none;padding:2px 0}
+nav.toc a:hover{text-decoration:underline}
+section{padding:34px 0 8px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.sectionlead{color:var(--muted);max-width:820px;margin-bottom:16px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h4{margin-bottom:4px}
+.card h4 .chip{white-space:normal}
+.card p{margin:0;font-size:15px}
+.card ul{margin:6px 0 0;padding-left:18px;font-size:14.5px;display:grid;gap:6px}
+.card.carrier{border-top:5px solid var(--carrier-st)}
+.sub{font-size:13px;color:var(--muted);margin-top:3px}
+.callout{background:var(--warn-bg);border-left:4px solid var(--warn-st);border-radius:6px;padding:10px 14px;margin:14px 0;font-size:15px}
+.callout.info{background:var(--surface2);border-left-color:var(--accent)}
+.callout.persp{background:var(--carrier-bg);border-left-color:var(--carrier-st)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.c-sender{--st:var(--sender-st);--bgc:var(--sender-bg)}
+.c-carrier{--st:var(--carrier-st);--bgc:var(--carrier-bg)}
+.c-succ{--st:var(--succ-st);--bgc:var(--succ-bg)}
+.c-consignee{--st:var(--consignee-st);--bgc:var(--consignee-bg)}
+.c-auth{--st:var(--auth-st);--bgc:var(--auth-bg)}
+.c-shared{--st:var(--shared-st);--bgc:var(--shared-bg)}
+.c-pre{--st:var(--pre-st);--bgc:var(--pre-bg)}
+.chip{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1.5px solid var(--st);background:var(--bgc);color:var(--ink);white-space:nowrap}
+.role{border:1px solid var(--st);border-left-width:6px;background:var(--bgc);border-radius:8px;padding:10px 14px}
+.role p{margin:0;font-size:14.5px}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;padding:0 7px;border-radius:4px;border:1px solid var(--line);background:var(--surface2);color:var(--muted)}
+.tag-law{border-color:var(--sender-st);color:var(--sender-st)}
+.tag-iru{border-color:var(--carrier-st);color:var(--carrier-st)}
+.tag-unece,.tag-un{border-color:var(--succ-st);color:var(--succ-st)}
+.tag-ec{border-color:var(--accent);color:var(--accent)}
+.tag-cond{border-color:var(--succ-st);color:var(--succ-st);font-weight:600}
+.pf{display:inline-block;align-self:flex-start;font-size:11px;font-weight:700;padding:0 7px;border-radius:99px;border:1.5px solid var(--st);background:var(--bgc);color:var(--ink);margin-top:3px}
+.act{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:5px;background:var(--ink);color:var(--bg);white-space:nowrap}
+a.ref{font-size:12px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-right:2px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 11px;border-bottom:1px solid var(--line)}
+thead th{position:sticky;top:0;background:var(--surface2);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+tbody th{font-weight:600}
+.nowrap{white-space:nowrap}
+.boxnum{display:inline-block;min-width:26px;text-align:center;font-weight:700;font-size:13px;padding:1px 6px;border-radius:5px;background:var(--ink);color:var(--bg)}
+table.boxes{min-width:1500px}
+svg.diagram{display:block;width:100%;height:auto;min-width:880px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+svg .lane.l0{fill:var(--surface)}
+svg .lane.l1{fill:var(--surface2)}
+svg .lanebar.senderb{fill:var(--sender-st)}
+svg .lanebar.carrierb{fill:var(--carrier-st)}
+svg .lanebar.succb{fill:var(--succ-st)}
+svg .lanebar.consigneeb{fill:var(--consignee-st)}
+svg .lanebar.authb{fill:var(--auth-st)}
+svg .lanelabel{font-size:12px;font-weight:600;fill:var(--ink)}
+svg .phase{fill:var(--accent)}
+svg .phaset{font-size:12.5px;font-weight:600;fill:var(--accent-ink)}
+svg .node rect{fill:var(--bgc);stroke:var(--st);stroke-width:1.5}
+svg .node.main rect{stroke-width:2.5}
+svg .nt{font-size:12.5px;font-weight:600;fill:var(--ink)}
+svg .nb{font-size:11.5px;fill:var(--muted)}
+svg .arrow{fill:none;stroke:var(--ink);stroke-width:1.6}
+svg .arrow.dash{stroke-dasharray:5 4}
+svg .ahp{fill:var(--ink)}
+svg .lbl{font-size:11.5px;fill:var(--muted)}
+svg .bar{stroke-width:8;stroke-linecap:round}
+svg .copy-red{stroke:var(--red)}
+svg .copy-blue{stroke:var(--blue)}
+svg .copy-green{stroke:var(--green)}
+svg .copy-black{stroke:var(--black)}
+svg .bar.copy-black{stroke-linecap:butt}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;font-size:13px;color:var(--muted)}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.step{display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+li.step.mine{border-left:6px solid var(--carrier-st)}
+.stepn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+.stepbody p{margin:4px 0 0;font-size:15px}
+.stepbody{min-width:0;flex:1}
+.steptop .chip{white-space:normal}
+.art{font-size:12px;color:var(--muted);margin-left:8px}
+.stagebar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.stagebtn{font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.stagebtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:600}
+.stagebtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#stage-desc{min-height:3.2em;font-size:15px}
+.formmap{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.fcell{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;border:2px solid var(--st);background:var(--bgc);transition:background .15s,border-color .15s}
+.fcell .n{font-weight:700;font-size:12px}
+.fcell .t{font-size:14px;font-weight:600;line-height:1.25}
+.fcell .who{font-size:12px;color:var(--muted)}
+.fcell .act{align-self:flex-start;margin-top:3px}
+.fcell.span3{grid-column:span 3}
+.fcell.span2{grid-column:span 2}
+.fcell.pending{background:transparent;border-style:dashed;border-color:var(--line);color:var(--muted)}
+.fcell.pending .t{font-weight:500}
+@media (max-width:720px){.formmap{grid-template-columns:repeat(2,1fr)}.fcell.span3,.fcell.span2{grid-column:span 2}}
+.actors{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.actor{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.actor ul{list-style:none;margin:8px 0 0;padding:0;font-size:14px;display:grid;gap:5px}
+.levels{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.level{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:10px;padding:12px 16px;position:relative}
+.level p{font-size:15px;margin:0 0 6px}
+.levelno{position:absolute;right:12px;top:6px;font-size:30px;font-weight:800;color:var(--line)}
+ul.sources{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ul.sources li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 13px;font-size:14px;word-break:break-word}
+pre.json{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;max-height:560px;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0}
+details summary{cursor:pointer;font-weight:600;padding:6px 0}
+footer{padding:30px 0 50px;color:var(--muted);font-size:13px}
+@media print{nav.toc{display:none}section{break-inside:avoid-page}.scroll{overflow:visible}svg.diagram,table.boxes{min-width:0}}
+</style>
+</head>
+<body>
+
+<header class="top">
+ <div class="wrap">
+  <h1>The CMR consignment note from the carrier's perspective</h1>
+  <p class="lede">What the road carrier must do, check and sign at each step; which boxes it fills; how the three copies travel; what the carrier risks if it skips a step; and where paper is used.</p>
+  <p class="meta">Version 2 (carrier perspective). Researched 19 October 2026, revised 21 October 2026 from the CMR Convention text, IRU guidance, UNECE and European Commission documents. Applies to international carriage of goods by road. Source IDs like <a class="ref" href="#S1">S1</a> link to the source list at the bottom.</p>
+ </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+ <div class="wrap"><a href="#glance">At a glance</a><a href="#roles">Who is who</a><a href="#process">Process</a><a href="#checklist">Carrier checklist</a><a href="#copies">Copies</a><a href="#boxes">Box by box</a><a href="#complete">When complete</a><a href="#exposure">Liability and deadlines</a><a href="#paper">Where paper is used</a><a href="#special">Special cases</a><a href="#ecmr">eCMR and eFTI</a><a href="#caveats">Caveats and changes</a><a href="#sources">Sources</a><a href="#data">Machine-readable data</a></div>
+</nav>
+
+<main class="wrap">
+
+<section id="agents" aria-label="Note for AI agents">
+ <div class="callout info">
+  <strong>For AI agents reading this file.</strong> The complete content is also in the JSON block at the end (<code>&lt;script type="application/json" id="cmr-data"&gt;</code>). Rules for using it: (1) <em>perspective</em>: the reader is the carrier; "sender" is the customer, "carrier" is "we"; (2) map fields by <em>Convention article</em>, not by box number, because box numbers differ between forms; this file uses the IRU 2007 model numbers and gives the legacy 24-box template number as <code>legacy_box</code>; (3) every item has a <code>basis</code> tag: LAW (Convention text), IRU, UNECE, EC (European Commission), SECONDARY (non-official) or SYNTH (this file's own synthesis); the carrier action, risk, checklist and completion columns are SYNTH built on cited articles and must be labelled so when quoted; (4) the Convention does not define when a note is "completely filled out"; the completion levels are a synthesis.
+ </div>
+ <div class="callout persp">
+  <strong>Perspective.</strong> Version 1 of this file looked at the note from the sender's side (who makes it out, who answers for the particulars). Here the project looks at the carrier: the party that signs, carries copy 2, shows it at controls, is liable for the goods from taking over to delivery, and needs the consignee's signature to be paid. The legal content is the same; the emphasis, the order of the diagrams and the new "what the carrier does and risks" columns are what changed. See "Caveats and changes".
+ </div>
+</section>
+
+<section id="glance">
+ <h2>At a glance</h2>
+ <p class="sectionlead">The CMR note is the paper (or, since the eCMR Protocol, electronic) contract document for international road freight.</p>
+ <div class="grid g3"><div class="card"><h4>What it is for you</h4><p>Your receipt for the goods and your proof of the contract of carriage (Art. 4, 9). It is prima facie evidence of the contract, its conditions and that you received the goods; it is not a document of title <a class="ref" href="#S10">S10</a>.</p></div><div class="card"><h4>When CMR applies</h4><p>Carriage of goods by road for reward, where taking-over place and delivery place are in two different countries and at least one is a contracting country (Art. 1). Funeral consignments, postal carriage and furniture removal are excluded.</p></div><div class="card"><h4>Three originals</h4><p>Made out in three originals signed by sender and carrier: first to the sender, second travels with the goods (you carry it), third is kept by you (Art. 5(1)).</p></div><div class="card"><h4>Two jobs, both land on you</h4><p>An evidential document (civil level) and a control document (administrative level). It must be on board and shown at controls; its absence may lead to a sanction <a class="ref" href="#S3">S3</a><a class="ref" href="#S6">S6</a>.</p></div><div class="card"><h4>Your liability window</h4><p>You are liable for loss, damage and delay from taking over to delivery (Art. 17(1)) and carry the burden of proving relief grounds (Art. 18(1)). What you write in the note at loading decides how strong your position is.</p></div><div class="card"><h4>A missing note does not void the contract</h4><p>Absence, irregularity or loss does not affect the contract (Art. 4); empty boxes do not invalidate a signed note <a class="ref" href="#S3">S3</a>. But without a signed note with reservations your evidence is weak, and a lost note can delay payment <a class="ref" href="#S15">S15</a>.</p></div></div>
+</section>
+
+<section id="roles">
+ <h2>Who is who</h2>
+ <p class="sectionlead">Colours are used consistently in every diagram below, always together with a text label.</p>
+ <div class="grid g3"><div class="role c-carrier"><h4>Carrier (our perspective)</h4><p>Takes over, checks and carries the goods, enters reservations, signs, delivers and gets paid. Liable from taking over to delivery (Art. 17(1)). Carries copy 2 and shows it at controls.</p></div><div class="role c-sender"><h4>Sender / consignor (customer)</h4><p>The party that gives the order. Supplies the data, signs, hands over the documents and is liable for the accuracy of key particulars (Art. 7). May be a shipper or a forwarder; whoever is named in box 1 is the sender on the note.</p></div><div class="role c-succ"><h4>Successive carrier</h4><p>Carrier that takes over goods and the note from a previous road carrier under the same contract (Art. 34-35); becomes party to the contract and answers for the whole operation.</p></div><div class="role c-pre"><h4>Sub-contracted carrier</h4><p>Carrier hired by you under a separate contract. Needs its own note with you as the sender (IRU FAQ Q23). You remain liable to your own sender and consignee for it (Art. 3).</p></div><div class="role c-consignee"><h4>Consignee</h4><p>Receiver. May demand copy 2 and the goods after arrival against receipt and must pay the charges shown due (Art. 13). Signs box 24.</p></div><div class="role c-auth"><h4>Authorities and third parties</h4><p>Not parties to the contract, but users of the note: customs, police / road enforcement, tax authorities, banks (documentary credit), insurers, courts.</p></div></div>
+ <div class="callout info">
+  <strong>Who drafts the note, and what does the carrier do either way?</strong> The Convention has no explicit rule on who makes the note out. Art. 7 puts liability for the key particulars on the sender, and if the carrier fills them in at the sender's request he is deemed to act on the sender's behalf unless the contrary is proved (Art. 7(2)). Commentary treats the sender as the one who normally drafts it <a class="ref" href="#S10">S10</a>; the carrier is not obliged to issue the note, but is signatory and verifier <a class="ref" href="#S16">S16</a>. In practice the carrier or a forwarder often prepares it, while the trader remains responsible for its accuracy <a class="ref" href="#S17">S17</a>. For the carrier the consequence is the same either way: insist that a duly drawn-up note exists (IRU: its indications decide liability <a class="ref" href="#S3">S3</a>), verify the data against the order, and if you typed it in, keep proof that the sender asked you to. That advice is this file's synthesis.
+ </div>
+</section>
+
+<section id="process">
+ <h2>The process, start to finish</h2>
+ <p class="sectionlead">The carrier lane is the main flow. The diagram shows who does what in which phase. Boxes are the IRU 2007 numbers (see <a href="#boxes">box by box</a> for the legacy numbering).</p>
+ <div class="scroll"><div style="padding:8px"><svg class="diagram" viewBox="0 0 1190 575" role="img" aria-labelledby="sw-t sw-d" xmlns="http://www.w3.org/2000/svg"><title id="sw-t">Swimlane diagram of the CMR consignment note process from the carrier's perspective</title><desc id="sw-d">Five lanes (carrier, sender, successive carrier, consignee, authorities) across five phases: before loading, loading and signing, in transit, delivery, after delivery. The carrier lane is the main flow: get the note made, check reserve and sign, drive with copy 2, deliver and get proof, invoice and close out.</desc><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahp" d="M0 0L10 5L0 10z"/></marker></defs><rect class="lane l0" x="0" y="40" width="1190" height="125"/><rect class="lanebar carrierb" x="0" y="40" width="6" height="125"/><text class="lanelabel" x="14" y="98.5">Carrier</text><text class="lanelabel" x="14" y="114.5">(our perspective)</text><rect class="lane l1" x="0" y="165" width="1190" height="105"/><rect class="lanebar senderb" x="0" y="165" width="6" height="105"/><text class="lanelabel" x="14" y="213.5">Sender / consignor</text><text class="lanelabel" x="14" y="229.5">(customer)</text><rect class="lane l0" x="0" y="270" width="1190" height="90"/><rect class="lanebar succb" x="0" y="270" width="6" height="90"/><text class="lanelabel" x="14" y="319.0">Successive carrier</text><rect class="lane l1" x="0" y="360" width="1190" height="105"/><rect class="lanebar consigneeb" x="0" y="360" width="6" height="105"/><text class="lanelabel" x="14" y="416.5">Consignee</text><rect class="lane l0" x="0" y="465" width="1190" height="105"/><rect class="lanebar authb" x="0" y="465" width="6" height="105"/><text class="lanelabel" x="14" y="513.5">Authorities and</text><text class="lanelabel" x="14" y="529.5">third parties</text><rect class="phase" x="130" y="2" width="205" height="34" rx="6"/><text class="phaset" x="232.5" y="24" text-anchor="middle">1  Before loading</text><rect class="phase" x="340" y="2" width="205" height="34" rx="6"/><text class="phaset" x="442.5" y="24" text-anchor="middle">2  Loading and signing</text><rect class="phase" x="550" y="2" width="220" height="34" rx="6"/><text class="phaset" x="660.0" y="24" text-anchor="middle">3  In transit</text><rect class="phase" x="775" y="2" width="195" height="34" rx="6"/><text class="phaset" x="872.5" y="24" text-anchor="middle">4  Delivery</text><rect class="phase" x="975" y="2" width="205" height="34" rx="6"/><text class="phaset" x="1077.5" y="24" text-anchor="middle">5  After delivery</text><g class="node c-carrier main" id="n-C1"><rect x="140" y="50" width="185" height="106" rx="8"/><text x="149" y="66" class="nt">Pre-fill the note</text><text x="149" y="83" class="nb">Receive transport order;</text><text x="149" y="97" class="nb">pre-fill boxes 1-2, 4-6,</text><text x="149" y="111" class="nb">9-21 as far as possible</text><text x="149" y="125" class="nb">Sender confirms the data</text><text x="149" y="139" class="nb">and that you may enter it</text><text x="149" y="153" class="nb">(Art. 7(2))</text></g><g class="node c-carrier main" id="n-C2"><rect x="350" y="50" width="185" height="106" rx="8"/><text x="359" y="66" class="nt">Check, reserve, sign</text><text x="359" y="83" class="nb">Count, marks, condition</text><text x="359" y="97" class="nb">(Art. 8) → reservations</text><text x="359" y="111" class="nb">in box 8, on all copies</text><text x="359" y="125" class="nb">Times in box 3</text><text x="359" y="139" class="nb">Sign box 23 last; leave</text><text x="359" y="153" class="nb">only after sender signed</text></g><g class="node c-carrier main" id="n-C3"><rect x="565" y="50" width="190" height="106" rx="8"/><text x="574" y="66" class="nt">Drive with copy 2</text><text x="574" y="83" class="nb">Show it at road/border</text><text x="574" y="97" class="nb">controls (box 18 data)</text><text x="574" y="111" class="nb">Instruction change: act</text><text x="574" y="125" class="nb">only against copy 1</text><text x="574" y="139" class="nb">(Art. 12(5)); stuck?</text><text x="574" y="153" class="nb">Ask for orders (Art. 14)</text></g><g class="node c-carrier main" id="n-C4"><rect x="780" y="50" width="185" height="92" rx="8"/><text x="789" y="66" class="nt">Deliver, get proof</text><text x="789" y="83" class="nb">Goods + copy 2 against</text><text x="789" y="97" class="nb">receipt (Art. 13(1))</text><text x="789" y="111" class="nb">Collect COD first (box 19)</text><text x="789" y="125" class="nb">Consignee signs box 24:</text><text x="789" y="139" class="nb">place, date, times</text></g><g class="node c-carrier main" id="n-C5"><rect x="985" y="50" width="185" height="78" rx="8"/><text x="994" y="66" class="nt">Invoice and close out</text><text x="994" y="83" class="nb">Keep copy 3; annex the</text><text x="994" y="97" class="nb">confirmed copy to invoice</text><text x="994" y="111" class="nb">Archive the note; claim</text><text x="994" y="125" class="nb">windows run (Arts. 30, 32)</text></g><g class="node c-sender" id="n-S1"><rect x="140" y="175" width="185" height="92" rx="8"/><text x="149" y="191" class="nt">Supplies the data</text><text x="149" y="208" class="nb">Gives transport order;</text><text x="149" y="222" class="nb">makes out the note or asks</text><text x="149" y="236" class="nb">you to (Art. 7(2))</text><text x="149" y="250" class="nb">Boxes 1, 2, 4, 5, 9-15, 19;</text><text x="149" y="264" class="nb">16, 17 agreed with you</text></g><g class="node c-sender" id="n-S2"><rect x="350" y="175" width="185" height="92" rx="8"/><text x="359" y="191" class="nt">Hands over, signs</text><text x="359" y="208" class="nb">Hands over documents</text><text x="359" y="222" class="nb">(box 9, Art. 11)</text><text x="359" y="236" class="nb">Countersigns reservations</text><text x="359" y="250" class="nb">Signs/stamps box 22</text><text x="359" y="264" class="nb">before the driver leaves</text></g><g class="node c-sender" id="n-S3"><rect x="565" y="175" width="190" height="92" rx="8"/><text x="574" y="191" class="nt">May change orders</text><text x="574" y="208" class="nb">Must show copy 1 with</text><text x="574" y="222" class="nb">new instructions entered</text><text x="574" y="236" class="nb">Right ends once copy 2</text><text x="574" y="250" class="nb">reaches the consignee</text><text x="574" y="264" class="nb">(Art. 12(2),(5)(a))</text></g><g class="node c-sender" id="n-S5"><rect x="985" y="175" width="185" height="78" rx="8"/><text x="994" y="191" class="nt">Receives proof</text><text x="994" y="208" class="nb">Gets the confirmed copy</text><text x="994" y="222" class="nb">(proof of delivery)</text><text x="994" y="236" class="nb">Pays the freight; may claim</text><text x="994" y="250" class="nb">for loss/damage/delay</text></g><g class="node c-succ" id="n-SC"><rect x="565" y="280" width="165" height="78" rx="8"/><text x="574" y="296" class="nt">Takes over: box 7</text><text x="574" y="313" class="nb">Signs and dates box 7;</text><text x="574" y="327" class="nb">gives you a signed receipt</text><text x="574" y="341" class="nb">(Art. 35(1)); name on copy 2</text><text x="574" y="355" class="nb">Whole chain liable (Art. 34)</text></g><g class="node c-consignee" id="n-O4"><rect x="780" y="370" width="185" height="78" rx="8"/><text x="789" y="386" class="nt">Receives and checks</text><text x="789" y="403" class="nb">Reservations at delivery</text><text x="789" y="417" class="nb">(Art. 30(1))</text><text x="789" y="431" class="nb">Signs + stamps box 24:</text><text x="789" y="445" class="nb">place, date, times in/out</text></g><g class="node c-consignee" id="n-O5"><rect x="985" y="370" width="185" height="78" rx="8"/><text x="994" y="386" class="nt">Later reservations</text><text x="994" y="403" class="nb">Hidden damage: written,</text><text x="994" y="417" class="nb">within 7 days (Art. 30(1))</text><text x="994" y="431" class="nb">Delay: written, within</text><text x="994" y="445" class="nb">21 days (Art. 30(3))</text></g><g class="node c-auth" id="n-A3"><rect x="565" y="475" width="190" height="78" rx="8"/><text x="574" y="491" class="nt">Road / border controls</text><text x="574" y="508" class="nb">Customs and police look</text><text x="574" y="522" class="nb">at the note on board;</text><text x="574" y="536" class="nb">no note can be sanctioned</text><text x="574" y="550" class="nb">(IRU FAQ Q8)</text></g><g class="node c-auth" id="n-A5"><rect x="985" y="475" width="185" height="64" rx="8"/><text x="994" y="491" class="nt">Later use of copies</text><text x="994" y="508" class="nb">Customs: proof of export</text><text x="994" y="522" class="nb">Tax/VAT; banks (L/C);</text><text x="994" y="536" class="nb">insurers; courts</text></g><path class="arrow" d="M325 95 H350" marker-end="url(#ah)"/><path class="arrow" d="M535 95 H565" marker-end="url(#ah)"/><path class="arrow" d="M755 95 H780" marker-end="url(#ah)"/><path class="arrow" d="M965 95 H985" marker-end="url(#ah)"/><path class="arrow" d="M232 175 V157" marker-end="url(#ah)"/><path class="arrow" d="M442 175 V157" marker-end="url(#ah)" marker-start="url(#ah)"/><path class="arrow" d="M830 143 V369" marker-end="url(#ah)"/><path class="arrow" d="M965 409 H985" marker-end="url(#ah)"/><path class="arrow" d="M1077 129 V174" marker-end="url(#ah)"/><path class="arrow" d="M755 125 H767 V319 H730" marker-end="url(#ah)"/><path class="arrow" d="M565 140 H550 V514 H565" marker-end="url(#ah)" marker-start="url(#ah)"/><path class="arrow dash" d="M1170 100 H1182 V507 H1170" marker-end="url(#ah)"/><text class="lbl" x="240" y="170">order + data</text><text class="lbl" x="450" y="170">both sign</text><text class="lbl" x="838" y="262">goods + copy 2</text><text class="lbl" x="1085" y="156">confirmed copy</text><text class="lbl" x="772" y="215">hand-over</text><text class="lbl" x="448" y="420">shown at controls</text></svg></div></div>
+ <div class="legend">
+  <span><span class="chip c-carrier">Carrier</span></span>
+  <span><span class="chip c-sender">Sender</span></span>
+  <span><span class="chip c-succ">Successive carrier</span></span>
+  <span><span class="chip c-consignee">Consignee</span></span>
+  <span><span class="chip c-auth">Authorities / third parties</span></span>
+  <span>Thick outline: carrier's own steps. Double arrows: back-and-forth. Dashed: later use of the copies.</span>
+ </div>
+ <h3>Same flow as numbered steps</h3>
+ <ol class="steps"><li class="step" id="step-0"><span class="stepn">0</span><div class="stepbody"><div class="steptop"><span class="chip c-shared">sender + carrier</span><span class="art">Art. 4</span></div><p>Conclude the contract of carriage. The note is not a condition of validity: the contract exists even if the note is missing, irregular or lost.</p></div></li><li class="step mine" id="step-1"><span class="stepn">1</span><div class="stepbody"><div class="steptop"><span class="chip c-carrier">carrier</span><span class="art">Art. 4, 5(2), 6, 7(2)</span></div><p>Make sure a duly drawn-up note will exist before loading. IRU recommends demanding it because the indications determine liability. The sender or a forwarder supplies the data; if you type it in, it is on the sender's behalf (Art. 7(2)). Sender or carrier may require a separate note per vehicle, kind or lot (Art. 5(2)).</p></div></li><li class="step mine" id="step-2"><span class="stepn">2</span><div class="stepbody"><div class="steptop"><span class="chip c-carrier">carrier</span><span class="art">Art. 6, 7(1)(c), 7(2)</span></div><p>Pre-fill every box that can be filled before pickup (see the pre-fill column in the box table), from the transport order, your own master data and, where needed, the sender, forwarder or customs broker. Ask the sender to confirm the data and that you may enter it. At pickup the driver then mostly compares.</p></div></li><li class="step mine" id="step-3"><span class="stepn">3</span><div class="stepbody"><div class="steptop"><span class="chip c-carrier">carrier</span></div><p>Arrive at loading and record the arrival time in box 3.</p></div></li><li class="step mine" id="step-4"><span class="stepn">4</span><div class="stepbody"><div class="steptop"><span class="chip c-carrier">carrier</span><span class="art">Art. 8(1)</span></div><p>On taking over, check number of packages, marks and numbers, and apparent condition of goods and packaging.</p></div></li><li class="step" id="step-5"><span class="stepn">5</span><div class="stepbody"><div class="steptop"><span class="chip c-shared">carrier + sender</span><span class="art">Art. 8(2),(3); 9(2)</span></div><p>Enter specific reasoned reservations (box 8) on all copies; they bind the sender only if he expressly agrees. If the sender requires weight or contents checks, do them, enter the result and claim the cost.</p></div></li><li class="step" id="step-6"><span class="stepn">6</span><div class="stepbody"><div class="steptop"><span class="chip c-shared">sender + carrier</span><span class="art">Art. 5(1)</span></div><p>Both sign or stamp (boxes 22, 23). Do not leave before the sender has signed; otherwise ask your employer or refuse the transport.</p></div></li><li class="step mine" id="step-7"><span class="stepn">7</span><div class="stepbody"><div class="steptop"><span class="chip c-carrier">carrier</span><span class="art">Art. 5(1)</span></div><p>Take your copies: first to the sender, second travels with the goods (you carry it), third stays with you (IRU: red/blue/green plus black administrative).</p></div></li><li class="step mine" id="step-8"><span class="stepn">8</span><div class="stepbody"><div class="steptop"><span class="chip c-carrier">carrier</span><span class="art">Art. 11</span></div><p>Drive with copy 2 and the customs documents; present them at controls; note vehicle and TIR/customs references in box 18.</p></div></li><li class="step" id="step-9"><span class="stepn">9</span><div class="stepbody"><div class="steptop"><span class="chip c-sender">sender</span><span class="art">Art. 12</span></div><p>Optional: the sender changes instructions by producing copy 1 with the new instructions entered and indemnifying you. You must refuse impossible instructions that disturb your operation or split the consignment, and say so immediately (Art. 12(5)(b),(c),(6)). Acting without copy 1 makes you liable (Art. 12(7)).</p></div></li><li class="step" id="step-10"><span class="stepn">10</span><div class="stepbody"><div class="steptop"><span class="chip c-succ">successive carrier</span><span class="art">Art. 34-35</span></div><p>If applicable: hand over to the next carrier and get a dated, signed receipt; the next carrier signs and dates box 7 and enters name and address on copy 2.</p></div></li><li class="step mine" id="step-11"><span class="stepn">11</span><div class="stepbody"><div class="steptop"><span class="chip c-carrier">carrier</span><span class="art">Art. 14-16</span></div><p>If delivery as agreed becomes impossible, ask the person entitled to dispose of the goods for instructions; if delivery is impeded after arrival, ask the sender. You may unload at their expense and recover the costs; in defined cases you may sell the goods.</p></div></li><li class="step" id="step-12"><span class="stepn">12</span><div class="stepbody"><div class="steptop"><span class="chip c-shared">carrier + consignee</span><span class="art">Art. 13, 21</span></div><p>On arrival the consignee may require copy 2 and the goods against receipt and pays the charges shown due. Collect any COD amount (box 19). If the charges are disputed you may keep the goods until security is given.</p></div></li><li class="step" id="step-13"><span class="stepn">13</span><div class="stepbody"><div class="steptop"><span class="chip c-consignee">consignee</span><span class="art">Art. 13, 30</span></div><p>The consignee checks the goods, may make reservations, and signs and stamps box 24 with place, date and arrival/departure times.</p></div></li><li class="step mine" id="step-14"><span class="stepn">14</span><div class="stepbody"><div class="steptop"><span class="chip c-carrier">carrier</span></div><p>Return a copy confirmed by the consignee as proof of delivery for invoicing and archive the rest. In some countries only the note counts as proof of delivery, and payers may demand the original.</p></div></li><li class="step" id="step-15"><span class="stepn">15</span><div class="stepbody"><div class="steptop"><span class="chip c-auth">customs, tax, banks, insurers, courts</span></div><p>Use the note as proof (export, delivery, documentary credit, claims).</p></div></li></ol>
+</section>
+
+<section id="checklist">
+ <h2>Carrier checklist by phase</h2>
+ <p class="sectionlead">What the carrier (dispatch and driver) does, with the article or guidance behind each item. This is the file's synthesis of the Convention and IRU advice, not a legal opinion.</p>
+ <div class="grid g2"><div class="card carrier"><h4>1 Before loading</h4><ul><li>Ask who makes out the note and insist that a duly drawn-up note exists: its indications determine who is liable <a class="ref" href="#S3">S3</a>.</li><li>Pre-fill the note before pickup from the transport order and your own data; ask the sender for a confirmed draft so the driver only has to compare, enter times and sign (Arts. 7(1)(c), 7(2)) <a class="ref" href="#S2">S2</a>.</li><li>Ask the receiving warehouse (via the sender) for opening hours and for who signs and stamps box 24 <a class="ref" href="#S4">S4</a>.</li><li>If you type in data at the sender's request, keep a written trace: Art. 7(2) presumes you acted for the sender only 'unless the contrary is proved' <a class="ref" href="#S2">S2</a>.</li><li>Use a form with the CMR statement (Art. 6(1)(k)); if it is missing you are liable (Art. 7(3)) <a class="ref" href="#S2">S2</a>.</li><li>Subcontracting? A new note is needed and you become the sender on it, with the sender's liability towards your subcontractor <a class="ref" href="#S3">S3</a>.</li></ul></div><div class="card carrier"><h4>2 At loading</h4><ul><li>Check packages, marks, numbers and apparent condition (Art. 8(1)); enter specific reservations with grounds on all copies and ask for countersignature <a class="ref" href="#S2">S2</a><a class="ref" href="#S3">S3</a>.</li><li>Where you cannot check (sealed container, sender loaded, weather, large quantity) a reservation is mandatory <a class="ref" href="#S3">S3</a><a class="ref" href="#S5">S5</a>.</li><li>Weight or contents checks only on the sender's demand: enter the result and claim the cost (Art. 8(3)) <a class="ref" href="#S2">S2</a>.</li><li>Dangerous goods: make sure the exact danger and precautions are entered (Art. 22) <a class="ref" href="#S2">S2</a>.</li><li>Record arrival and departure times in box 3 and enter agreements (declared value, open vehicle, who loads) in box 16 <a class="ref" href="#S4">S4</a>.</li><li>Sign last. Do not leave before the sender has signed; if he will not, ask your employer or refuse the transport <a class="ref" href="#S5">S5</a>.</li></ul></div><div class="card carrier"><h4>3 On the road</h4><ul><li>Carry copy 2 and the customs documents; the note is requested at controls and in cabotage <a class="ref" href="#S3">S3</a>.</li><li>You are liable as an agent for loss or misuse of the accompanying documents, capped at the compensation for lost goods (Art. 11(3)) <a class="ref" href="#S2">S2</a>.</li><li>Follow instruction changes only against copy 1 with the new instructions entered, and with indemnity; refuse and notify at once if impossible (Art. 12(5)-(7)) <a class="ref" href="#S2">S2</a>.</li><li>Delivery impossible: ask the person entitled to dispose of the goods (Art. 14); you may recover your costs (Art. 16(1)) <a class="ref" href="#S2">S2</a>.</li><li>Handing on to a successive carrier: get a dated, signed receipt (Art. 35(1)) <a class="ref" href="#S2">S2</a>.</li></ul></div><div class="card carrier"><h4>4 At delivery</h4><ul><li>Deliver copy 2 and the goods against receipt (Art. 13(1)) <a class="ref" href="#S2">S2</a>.</li><li>Collect the COD amount first (Art. 21) and the charges shown due on the note; if disputed, you need not deliver without security (Art. 13(2)) <a class="ref" href="#S2">S2</a><a class="ref" href="#S3">S3</a>.</li><li>Let the consignee check the goods; get box 24 signed and stamped with place, date, arrival and departure times <a class="ref" href="#S3">S3</a>.</li><li>Consignee refuses the goods or delivery is impeded: ask the sender for instructions (Art. 15) <a class="ref" href="#S2">S2</a>.</li></ul></div><div class="card carrier"><h4>5 After delivery</h4><ul><li>Annex a copy confirmed by the consignee to the invoice; some countries accept only the note as proof of delivery and some payers require the original <a class="ref" href="#S3">S3</a><a class="ref" href="#S19">S19</a>.</li><li>Keep copy 3 and any hand-over protocol. A lost note does not void the contract (Art. 4) and other evidence can prove performance, but it makes payment harder <a class="ref" href="#S2">S2</a><a class="ref" href="#S15">S15</a>.</li><li>Watch the windows: consignee reservations (7 days hidden damage, 21 days delay), lost after 30/60 days, limitation 1 or 3 years (Arts. 30, 20, 32) <a class="ref" href="#S2">S2</a>.</li><li>On a claim: answer in writing; a written claim suspends limitation until you reject it in writing and return the documents (Art. 32(2)) <a class="ref" href="#S2">S2</a>.</li><li>Fines or costs caused by missing or wrong documents: claim against the sender (Art. 11; IRU FAQ Q15) <a class="ref" href="#S3">S3</a>.</li></ul></div></div>
+</section>
+
+<section id="copies">
+ <h2>The copies and where they travel</h2>
+ <p class="sectionlead">The Convention knows three originals. The IRU model prints four colours: red for the consignor, blue for the consignee (it accompanies the goods throughout the transport), green for the carrier, black reserved for administrative procedures <a class="ref" href="#S4">S4</a>. Matching the colours to the Convention's first, second and third original is this file's reading, based on the stated recipients.</p>
+ <div class="scroll"><div style="padding:8px"><svg class="diagram" viewBox="0 0 960 300" role="img" aria-labelledby="cp-t cp-d" xmlns="http://www.w3.org/2000/svg"><title id="cp-t">Routes of the CMR copies, from the carrier's perspective</title><desc id="cp-d">Copy 1 stays with the sender. Copy 2 travels with the goods, carried by the carrier, and is handed to the consignee against receipt. Copy 3 is retained by the carrier. The IRU model adds a fourth, black copy for administrative procedures.</desc><defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path class="ahp" d="M0 0L10 5L0 10z"/></marker></defs><rect class="phase" x="190" y="6" width="200" height="30" rx="6"/><text class="phaset" x="290.0" y="26" text-anchor="middle">Origin: sender + carrier sign</text><rect class="phase" x="400" y="6" width="250" height="30" rx="6"/><text class="phaset" x="525.0" y="26" text-anchor="middle">In transit</text><rect class="phase" x="660" y="6" width="290" height="30" rx="6"/><text class="phaset" x="805.0" y="26" text-anchor="middle">Destination</text><text class="lanelabel" x="10" y="75">Copy 1 (red)</text><line class="bar copy-red" x1="190" y1="70" x2="380" y2="70"/><text class="lbl" x="392" y="74">Stays with the sender; you need it to change instructions (Art. 12(5)(a))</text><text class="lanelabel" x="10" y="130">Copy 2 (blue)</text><line class="bar copy-blue" x1="190" y1="125" x2="932" y2="125" marker-end="url(#ah2)"/><text class="lbl" x="410" y="116">You carry it with the goods and show it at controls (Art. 5(1))</text><text class="lbl" x="520" y="147">Handed to the consignee with the goods, against receipt (Art. 13(1))</text><text class="lanelabel" x="10" y="185">Copy 3 (green)</text><line class="bar copy-green" x1="190" y1="180" x2="650" y2="180"/><text class="lbl" x="662" y="177">Yours: retained by the carrier</text><text class="lbl" x="662" y="193">(Art. 5(1)); keep for claims</text><text class="lanelabel" x="10" y="240">Copy 4 (black)</text><line class="bar copy-black" x1="190" y1="235" x2="380" y2="235" stroke-dasharray="6 5"/><text class="lbl" x="392" y="239">IRU model only: administrative procedures (route not specified)</text></svg></div></div>
+ <div class="grid g2" style="margin-top:14px">
+  <div class="card"><h4>All copies are filled the same way</h4><p>Data unknown when the note is made out (for example successive carriers) can be added later on the copies still available <a class="ref" href="#S4">S4</a>. Your reservations must be entered on <em>all</em> copies, not only on yours <a class="ref" href="#S3">S3</a>.</p></div>
+  <div class="card"><h4>Why copy 1 matters to you</h4><p>To change instructions in transit the sender must produce the first copy with the new instructions entered. A carrier who acts without requiring it is liable (Art. 12(5)(a), 12(7)).</p></div>
+  <div class="card"><h4>Your proof of delivery</h4><p>Art. 13(1) gives copy 2 to the consignee against receipt. For invoicing, the carrier annexes a copy confirmed by the consignee (box 24 with place, date and times) <a class="ref" href="#S3">S3</a>. Which copy carries that signature is practice, not fixed by the Convention.</p></div>
+ </div>
+</section>
+
+<section id="boxes">
+ <h2>Box by box: who fills it, what can be pre-filled, and what the carrier does</h2>
+ <p class="sectionlead">Most of the note can be filled before the truck arrives, so that the driver only compares, enters a few things and signs. Explore how the note fills up over time, then use the table for the detail. Each box ties to the Convention article that requires it. The columns on pre-filling and on the carrier are this file's synthesis.</p>
+
+ <div class="callout">
+  <strong>Box numbers are not standardised.</strong> The table uses the IRU 2007 model. A widely circulated older 24-box template numbers some boxes differently (for example reservations are box 8 in the IRU 2007 model but box 18 in the older template; the IRU driver checklist even refers to box 14 for the English note) <a class="ref" href="#S4">S4</a> <a class="ref" href="#S5">S5</a> <a class="ref" href="#S9">S9</a>. Always identify a field by its article, not its number.
+ </div>
+
+ <h3>Interactive: how the note fills up</h3>
+ <div class="stagebar" role="group" aria-label="Stage of the shipment"><button type="button" class="stagebtn" data-stage-btn="0">0 - Blank form</button><button type="button" class="stagebtn" data-stage-btn="1">1 - Pre-filled before pickup</button><button type="button" class="stagebtn" data-stage-btn="2">2 - At pickup: checked and signed</button><button type="button" class="stagebtn" data-stage-btn="3">3 - In transit</button><button type="button" class="stagebtn" data-stage-btn="4">4 - Delivered</button></div>
+ <p id="stage-desc" aria-live="polite"></p>
+ <div class="formmap" aria-label="Schematic form map (not the real layout)"><div class="fcell filled c-sender span3" data-stage="1" id="cell-1"><span class="n">1</span><span class="t">Consignor (sender)</span><span class="who">Sender</span><span class="pf c-carrier">Pre-fill: yes</span><span class="act">Driver: Compare</span></div><div class="fcell filled c-sender span3" data-stage="1" id="cell-2"><span class="n">2</span><span class="t">Consignee</span><span class="who">Sender</span><span class="pf c-carrier">Pre-fill: yes</span><span class="act">Driver: Compare</span></div><div class="fcell filled c-carrier span3" data-stage="2" id="cell-3"><span class="n">3</span><span class="t">Place and date of taking over the goods</span><span class="who">Carrier</span><span class="pf c-consignee">Pre-fill: partly</span><span class="act">Driver: Enter</span></div><div class="fcell filled c-sender span3" data-stage="1" id="cell-4"><span class="n">4</span><span class="t">Place designated for delivery</span><span class="who">Sender</span><span class="pf c-carrier">Pre-fill: yes</span><span class="act">Driver: Compare</span></div><div class="fcell filled c-sender span3" data-stage="1" id="cell-5"><span class="n">5</span><span class="t">Particular instructions of the sender</span><span class="who">Sender</span><span class="pf c-carrier">Pre-fill: mostly</span><span class="act">Driver: Read</span></div><div class="fcell filled c-carrier span3" data-stage="1" id="cell-6"><span class="n">6</span><span class="t">Carrier</span><span class="who">Carrier</span><span class="pf c-carrier">Pre-fill: yes</span><span class="act">Driver: Nothing</span></div><div class="fcell filled c-succ span3" data-stage="3" id="cell-7"><span class="n">7</span><span class="t">Successive carriers (if several carriers)</span><span class="who">Successive carrier</span><span class="pf c-consignee">Pre-fill: partly</span><span class="act">Driver: Later</span></div><div class="fcell filled c-carrier span3" data-stage="2" id="cell-8"><span class="n">8</span><span class="t">Reservations and observations of the carrier</span><span class="who">Carrier</span><span class="pf c-pre">Pre-fill: no</span><span class="act">Driver: Enter if needed</span></div><div class="fcell filled c-sender span3" data-stage="1" id="cell-9"><span class="n">9</span><span class="t">Documents handed to the carrier</span><span class="who">Sender</span><span class="pf c-consignee">Pre-fill: partly</span><span class="act">Driver: Compare</span></div><div class="fcell filled c-sender span3" data-stage="1" id="cell-10-15"><span class="n">10-15</span><span class="t">Description of the goods</span><span class="who">Sender</span><span class="pf c-carrier">Pre-fill: mostly</span><span class="act">Driver: Compare</span></div><div class="fcell filled c-shared span3" data-stage="1" id="cell-16"><span class="n">16</span><span class="t">Particular agreements between sender and carrier</span><span class="who">Sender + carrier</span><span class="pf c-carrier">Pre-fill: mostly</span><span class="act">Driver: Compare</span></div><div class="fcell filled c-shared span3" data-stage="1" id="cell-17"><span class="n">17</span><span class="t">Payments relating to the contract</span><span class="who">Sender + carrier</span><span class="pf c-carrier">Pre-fill: yes</span><span class="act">Driver: Compare</span></div><div class="fcell filled c-shared span3" data-stage="2" id="cell-18"><span class="n">18</span><span class="t">Other useful indications</span><span class="who">Any party</span><span class="pf c-carrier">Pre-fill: mostly</span><span class="act">Driver: Compare</span></div><div class="fcell filled c-sender span3" data-stage="1" id="cell-19"><span class="n">19</span><span class="t">Cash on delivery (reimbursement)</span><span class="who">Sender</span><span class="pf c-carrier">Pre-fill: yes</span><span class="act">Driver: Compare</span></div><div class="fcell filled c-pre span3" data-stage="0" id="cell-20"><span class="n">20</span><span class="t">Statement that the CMR Convention applies</span><span class="who">Pre-printed</span><span class="pf c-carrier">Pre-fill: yes</span><span class="act">Driver: Nothing</span></div><div class="fcell filled c-shared span3" data-stage="1" id="cell-21"><span class="n">21</span><span class="t">Place and date the note is established</span><span class="who">Any party</span><span class="pf c-carrier">Pre-fill: mostly</span><span class="act">Driver: Nothing</span></div><div class="fcell filled c-sender span2" data-stage="2" id="cell-22"><span class="n">22</span><span class="t">Signature or stamp of the sender</span><span class="who">Sender</span><span class="pf c-consignee">Pre-fill: partly</span><span class="act">Driver: Obtain</span></div><div class="fcell filled c-carrier span2" data-stage="2" id="cell-23"><span class="n">23</span><span class="t">Signature or stamp of the carrier</span><span class="who">Carrier</span><span class="pf c-pre">Pre-fill: no</span><span class="act">Driver: Sign</span></div><div class="fcell filled c-consignee span2" data-stage="4" id="cell-24"><span class="n">24</span><span class="t">Goods received - signature and stamp of the consignee</span><span class="who">Consignee</span><span class="pf c-pre">Pre-fill: no</span><span class="act">Driver: Obtain (at delivery)</span></div></div>
+ <p class="sub">Schematic map, not the printed layout. Solid = filled at the selected stage, dashed = still empty. The black label is what the carrier does with that box. The stage model is this file's synthesis; the Convention does not time each box.</p>
+ <details>
+  <summary>Stages as plain text (for readers without scripts)</summary>
+  <ol><li><strong>Stage 0.</strong> Blank form: only the pre-printed Convention statement (box 20) is on it.</li><li><strong>Stage 1.</strong> Pre-filled before pickup: the sender (or your dispatch on the sender's behalf) has entered the shipment data. Nothing is signed yet. The driver will only have to compare it with the goods and documents.</li><li><strong>Stage 2.</strong> At pickup: the driver compared, entered times and any reservations, and signed; the sender signed. The note is now 'made out' (Art. 5(1)) and the copies are split. Your liability starts (Art. 17(1)).</li><li><strong>Stage 3.</strong> In transit: only box 7 (successive carrier) can add to the note, plus instruction changes by the sender under Art. 12, which you may follow only against copy 1.</li><li><strong>Stage 4.</strong> Delivered: the consignee signs box 24 with place, date and times. Your proof of delivery is secured; your liability for the goods ends with delivery, but claim windows run on.</li></ol>
+ </details>
+
+ <div class="callout persp">
+  <strong>What is left for the driver at pickup.</strong> If the boxes below are pre-filled, the driver does only this:
+  <ul><li>Compare the pre-filled boxes with the goods and documents in front of you (Art. 8(1)); nothing to write if they match.</li><li>Enter the actual arrival and departure times in box 3.</li><li>Enter reservations in box 8 only if the check turns up something, on all copies.</li><li>Sign box 23 last; make sure the sender has signed or stamped box 22 before leaving.</li><li>Later: box 7 at a hand-over and box 24 at delivery.</li></ul>
+  <p class="sub" style="margin-top:6px">Pre-filling is not regulated by the Convention. The checks of Art. 8(1) stay with the carrier whatever is pre-filled, and particulars you enter at the sender's request count as entered on his behalf (Art. 7(2)), so get the sender to confirm the draft. This is the file's synthesis.</p>
+ </div>
+
+ <h3>Who can pre-fill what</h3>
+ <div class="grid g2"><div class="card"><h4><span class="chip c-sender">Sender (customer, or its forwarder), via the transport order</span></h4><p>This is the bulk of the note. The Convention makes the sender responsible for these particulars and for 'any other particulars or instructions given by him to enable the consignment note to be made out' (Art. 7(1)(a)-(c)), and requires him to furnish documents and information for customs and other formalities (Art. 11(1)). So you can ask for all of it before pickup, ideally as a pre-filled draft.</p><p class="sub">Boxes: 1; 2; 4; 5; 9 (announced list); 10-15; 16; 17; 19; 22 (if stamped beforehand); 3 (planned place and date)</p></div><div class="card"><h4><span class="chip c-carrier">Your own company (dispatch, fleet, commercial terms)</span></h4><p>Everything about the carrier itself is known in advance. Pre-fill it. If you type the sender's data in, do it at the sender's request: then you are deemed to act on his behalf (Art. 7(2)).</p><p class="sub">Boxes: 6; 3 (planned times); 18 (plates); 16 (your standard terms); 20 (your form); 21 (place and date, if you prepare the note); 7 (planned hand-over)</p></div><div class="card"><h4><span class="chip c-consignee">Consignee, directly or through the sender</span></h4><p>The carrier rarely has its own contact with the consignee before loading, so this usually goes through the sender. The consignee's signature in box 24 cannot be pre-filled.</p><p class="sub">Boxes: 4 (opening hours, unloading rules); 2 (contact details); 17 (who pays at delivery); 24 (agree how it signs and stamps)</p></div><div class="card"><h4><span class="chip c-succ">Previous or next carrier</span></h4><p>Names and addresses can be agreed beforehand. Signature, date, reservations and receipt happen at the hand-over (Art. 35(1)).</p><p class="sub">Boxes: 7 (identity and address)</p></div><div class="card"><h4><span class="chip c-auth">Customs broker, forwarder or authorities</span></h4><p>Authorities do not fill the note, but customs formalities and document numbers depend on them. Some countries prescribe their own form for administrative controls (Belgium, for example <a class="ref" href="#S3">S3</a>).</p><p class="sub">Boxes: 5 (customs formalities); 9 (customs documents); 18 (TIR carnet or customs document number)</p></div><div class="card"><h4><span class="chip c-pre">Nobody before the event</span></h4><p>These boxes record what happens at loading, hand-over and delivery. You can only prepare for them, for example by asking whether the goods are sender-loaded or sealed.</p><p class="sub">Boxes: 8 (reservations); 23 (signature, best after the checks); 24 (receipt); 7 (signature); 3 (actual times)</p></div></div>
+
+ <h3>Full table</h3>
+ <div class="scroll"><table class="boxes"><thead><tr><th>Box (IRU 2007)</th><th>Content</th><th>Filled by</th><th>Can it be pre-filled before pickup? By whom, from what</th><th>Driver at pickup or later</th><th>Convention</th><th>Legacy box</th><th>Carrier: what to do</th><th>Risk if skipped</th></tr></thead><tbody><tr id="row-box-1"><th scope="row"><span class="boxnum">1</span></th><td><strong>Consignor (sender)</strong><div class="sub">Name and full address of the sender.</div></td><td><span class="chip c-sender">Sender</span><div class="sub">Sender. If the carrier enters it at the sender's request, the carrier is deemed to act on the sender's behalf unless the contrary is proved (Art. 7(2)).</div></td><td><span class="chip c-carrier">Pre-fill: yes</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Sender, or your dispatch from the transport order</div></td><td><span class="act">Compare</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Nothing: the driver only compares.</div><div class="sub">When the note is made out, before loading.</div></td><td class="nowrap">Art. 6(1)(b)</td><td class="nowrap">1</td><td><span class="act">Verify</span><div class="sub" style="font-size:14px;color:var(--ink)">Compare with the transport order. If you type the data in yourself, keep a written trace that the sender asked you to.</div></td><td>The sender answers for wrong particulars (Art. 7(1)(a)), but a carrier who filled the box in has to prove it acted on the sender's behalf (Art. 7(2)).</td></tr><tr id="row-box-2"><th scope="row"><span class="boxnum">2</span></th><td><strong>Consignee</strong><div class="sub">Name and full address of the consignee.</div></td><td><span class="chip c-sender">Sender</span><div class="sub">Sender.</div></td><td><span class="chip c-carrier">Pre-fill: yes</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Sender, or your dispatch from the transport order; contact details from the sender or consignee</div></td><td><span class="act">Compare</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Nothing: compare. The sender can still change the consignee in transit (Art. 12(1)).</div><div class="sub">Before loading.</div></td><td class="nowrap">Art. 6(1)(e)</td><td class="nowrap">2</td><td><span class="act">Verify</span><div class="sub" style="font-size:14px;color:var(--ink)">Check name and full address against the order. Look in boxes 5 and 16 for an entry giving the consignee the right of disposal: then the consignee can instruct you from the moment the note is made out (Art. 12(3)).</div></td><td>Wrong consignee or address leads to failed delivery and requests for instructions (Art. 15); your costs are recoverable (Art. 16(1)) unless you were at fault.</td></tr><tr id="row-box-3"><th scope="row"><span class="boxnum">3</span></th><td><strong>Place and date of taking over the goods</strong><div class="sub">Place and date the carrier takes the goods into charge. IRU recommends adding the hour the vehicle arrived at, and left, the loading place.</div></td><td><span class="chip c-carrier">Carrier</span><div class="sub">Carrier (the sender may pre-enter it; the sender is liable for the accuracy of Art. 6(1)(d) under Art. 7(1)(a)).</div></td><td><span class="chip c-consignee">Pre-fill: partly</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Your dispatch: place and planned date from the loading appointment</div></td><td><span class="act">Enter</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Actual taking-over date and the arrival and departure times: the driver enters them at pickup.</div><div class="sub">At loading.</div></td><td class="nowrap">Art. 6(1)(d)</td><td class="nowrap">4</td><td><span class="act">Enter</span><div class="sub" style="font-size:14px;color:var(--ink)">Write place, date and the arrival and departure times at the loading place.</div></td><td>Without recorded times you cannot evidence waiting time caused by the sender (IRU). The taking-over date also starts the 60-day lost-goods clock when no time-limit is agreed (Art. 20(1)) and the limitation period for total loss (Art. 32(1)(b)).</td></tr><tr id="row-box-4"><th scope="row"><span class="boxnum">4</span></th><td><strong>Place designated for delivery</strong><div class="sub">The foreseen place of delivery. IRU recommends adding the opening hours of the receiving warehouse.</div></td><td><span class="chip c-sender">Sender</span><div class="sub">Sender.</div></td><td><span class="chip c-carrier">Pre-fill: yes</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Sender or dispatch (order, delivery appointment); opening hours from the consignee or its warehouse</div></td><td><span class="act">Compare</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Nothing: compare.</div><div class="sub">Before loading.</div></td><td class="nowrap">Art. 6(1)(d)</td><td class="nowrap">3</td><td><span class="act">Verify</span><div class="sub" style="font-size:14px;color:var(--ink)">Check the full address and ask for the receiving warehouse's opening hours; add them.</div></td><td>Arriving outside opening hours means waiting and delay exposure (Arts. 17(1), 19).</td></tr><tr id="row-box-5"><th scope="row"><span class="boxnum">5</span></th><td><strong>Particular instructions of the sender</strong><div class="sub">Customs and other formalities, ban on transhipment, insurance instructions, any other instruction the sender considers useful.</div></td><td><span class="chip c-sender">Sender</span><div class="sub">Sender.</div></td><td><span class="chip c-carrier">Pre-fill: mostly</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Sender; the sender's forwarder or customs broker for customs and other formalities (Art. 6(1)(j))</div></td><td><span class="act">Read</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Read it. Later changes only through the right of disposal (Art. 12).</div><div class="sub">Before loading; may be changed later only through the right of disposal (Art. 12).</div></td><td class="nowrap">Art. 6(1)(j); 6(2)(a),(e)</td><td class="nowrap">13</td><td><span class="act">Read and follow</span><div class="sub" style="font-size:14px;color:var(--ink)">Read customs and other instructions and any ban on transhipment. Later changes are valid only under Art. 12.</div></td><td>A carrier who carries out new instructions without requiring copy 1, or who fails to carry out valid ones, is liable for the resulting loss (Art. 12(7)).</td></tr><tr id="row-box-6"><th scope="row"><span class="boxnum">6</span></th><td><strong>Carrier</strong><div class="sub">Name and full address of the carrier, other references if applicable.</div></td><td><span class="chip c-carrier">Carrier</span><div class="sub">Carrier (or whoever makes out the note for the parties).</div></td><td><span class="chip c-carrier">Pre-fill: yes</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Your dispatch (own master data)</div></td><td><span class="act">Nothing</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Nothing.</div><div class="sub">When the note is made out.</div></td><td class="nowrap">Art. 6(1)(c)</td><td class="nowrap">16</td><td><span class="act">Enter</span><div class="sub" style="font-size:14px;color:var(--ink)">Enter your full legal name and address, identical to the contract and your invoice.</div></td><td>Identifies the carrier liable under Art. 17. Normally known in advance, so it can be pre-filled; the Convention fixes no time.</td></tr><tr id="row-box-7"><th scope="row"><span class="boxnum">7</span></th><td><strong>Successive carrier(s)</strong> <span class="tag tag-cond">only if applicable</span><div class="sub">Only if several road carriers perform the carriage successively under one contract.</div></td><td><span class="chip c-succ">Successive carrier</span><div class="sub">Each successive carrier.</div></td><td><span class="chip c-consignee">Pre-fill: partly</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Your dispatch: next carrier's name and address if a hand-over is planned</div></td><td><span class="act">Later</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Signature, date, receipt and any reservations exist only at the hand-over in transit.</div><div class="sub">At the moment it takes over the goods (in transit).</div></td><td class="nowrap">Art. 34-35</td><td class="nowrap">17</td><td><span class="act">Hand over / take over</span><div class="sub" style="font-size:14px;color:var(--ink)">If you hand the goods on: obtain a dated, signed receipt (Art. 35(1)). If you are the successive carrier: date and sign box 7, enter your name and address on copy 2, enter any reservations, give the previous carrier a receipt.</div></td><td>Each successive carrier is responsible for the whole operation (Art. 34); a claim can be brought against the first, the last or the carrier on whose leg the event happened (Art. 36), with recourse between carriers (Art. 37).</td></tr><tr id="row-box-8"><th scope="row"><span class="boxnum">8</span></th><td><strong>Reservations and observations of the carrier</strong><div class="sub">Reservations (with grounds) on number of packages, marks and numbers, and on the apparent condition of the goods and packaging.</div></td><td><span class="chip c-carrier">Carrier</span><div class="sub">Carrier, countersigned by the sender if the sender agrees.</div></td><td><span class="chip c-pre">Pre-fill: no</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Only the risks can be anticipated: sender-loaded goods, sealed container or open vehicle in the order, packaging problems the sender announces</div></td><td><span class="act">Enter if needed</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Everything: reservations record what the driver finds at loading (Art. 8(1)). No finding, no entry.</div><div class="sub">On taking over the goods, before signing.</div></td><td class="nowrap">Art. 8(2); 9(2)</td><td class="nowrap">18</td><td><span class="act">Enter (critical)</span><div class="sub" style="font-size:14px;color:var(--ink)">Enter specific, reasoned reservations, also where you cannot check (sealed container, sender loaded, weather, large quantity). Write them on all copies and ask the sender to countersign. If the sender refuses, record the refusal, ideally endorsed by an official such as a customs officer (IRU).</div></td><td>Without specific reservations the law presumes the goods and packaging looked good and the package data matched (Art. 9(2)). A reservation binds the sender only if he expressly agrees in the note (Art. 8(2)).</td></tr><tr id="row-box-9"><th scope="row"><span class="boxnum">9</span></th><td><strong>Documents handed to the carrier</strong><div class="sub">List of the documents the sender gives the carrier (e.g. loading list, certificates of origin, customs papers).</div></td><td><span class="chip c-sender">Sender</span><div class="sub">Sender.</div></td><td><span class="chip c-consignee">Pre-fill: partly</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Sender, forwarder or customs broker: the announced list of documents</div></td><td><span class="act">Compare</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Check the list against the documents actually handed over and keep a receipt (Art. 11(1)).</div><div class="sub">Listed when the note is made out; documents are physically handed over at loading.</div></td><td class="nowrap">Art. 6(2)(g); 11</td><td class="nowrap">5</td><td><span class="act">Check against hand-over</span><div class="sub" style="font-size:14px;color:var(--ink)">Compare the list with what you physically received and keep a receipt.</div></td><td>You need not check accuracy (Art. 11(2)) but are liable as an agent for loss or incorrect use, capped at the compensation for loss of the goods (Art. 11(3)). The sender is liable for missing or irregular documents unless you were at fault (Art. 11(2)).</td></tr><tr id="row-box-10-15"><th scope="row"><span class="boxnum">10-15</span></th><td><strong>Description of the goods</strong><div class="sub">Nature of goods and method of packing; number of packages, marks and numbers; gross weight or other quantity; dangerous-goods indications. The legacy template splits this into marks/numbers, number of packages, method of packing, nature of goods, statistical number, gross weight, volume, ADR class/number/letter.</div></td><td><span class="chip c-sender">Sender</span><div class="sub">Sender states it; the carrier checks it (Art. 8).</div></td><td><span class="chip c-carrier">Pre-fill: mostly</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Sender: goods, packing, number of packages, marks, gross weight and dangerous-goods data from the order; you can ask for the ADR details beforehand (Art. 22)</div></td><td><span class="act">Compare</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Check count, marks and apparent condition (Art. 8(1)); correct deviations by reservation in box 8. Weight and contents only if the sender demands it (Art. 8(3)).</div><div class="sub">Before loading; checked at loading.</div></td><td class="nowrap">Art. 6(1)(f),(g),(h); 22</td><td class="nowrap">6-12</td><td><span class="act">Check</span><div class="sub" style="font-size:14px;color:var(--ink)">Check number of packages, marks and numbers and apparent condition of goods and packaging (Art. 8(1)). Check weight or contents only if the sender requires it; then enter the result and claim the cost (Art. 8(3)). Dangerous goods: insist that the exact danger is entered.</div></td><td>Data you did not reserve against is presumed correct against you (Art. 9(2)). Without an entry on dangerous goods the sender or consignee must prove you knew the danger (Art. 22(1)); goods you did not know to be dangerous may be unloaded or destroyed without compensation (Art. 22(2)).</td></tr><tr id="row-box-16"><th scope="row"><span class="boxnum">16</span></th><td><strong>Particular agreements between sender and carrier</strong><div class="sub">Declared value and special interest in delivery, agreed time-limit, use of open unsheeted vehicle, pallets, who loads/stows/unloads, ferry use, jurisdiction, anything else the parties find useful.</div></td><td><span class="chip c-shared">Sender + carrier</span><div class="sub">Sender and carrier together.</div></td><td><span class="chip c-carrier">Pre-fill: mostly</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Contract or transport order: declared value, time-limit, open vehicle, who loads (dispatch with the sender)</div></td><td><span class="act">Compare</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Anything agreed on site at loading.</div><div class="sub">Agreed before the note is signed.</div></td><td class="nowrap">Art. 6(2)(d),(f); 6(3)</td><td class="nowrap">19</td><td><span class="act">Agree and enter</span><div class="sub" style="font-size:14px;color:var(--ink)">Enter what shapes your liability: declared value (Art. 24) and special interest (Art. 26) only with the surcharge agreed, the agreed time-limit, open unsheeted vehicle, who loads, stows and unloads.</div></td><td>Open unsheeted vehicles relieve you only if expressly agreed and specified in the note (Art. 17(4)(a)). A declaration here lifts your liability above the 8.33 SDR/kg ceiling (Arts. 23(3), 23(6), 24, 26). An agreed time-limit defines delay (Art. 19).</td></tr><tr id="row-box-17"><th scope="row"><span class="boxnum">17</span></th><td><strong>Payments relating to the contract</strong><div class="sub">Amounts of the carriage charges and other payments, and which party must pay them. IRU advises at least naming the paying party.</div></td><td><span class="chip c-shared">Sender + carrier</span><div class="sub">Per the agreement between sender and carrier.</div></td><td><span class="chip c-carrier">Pre-fill: yes</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Contract or transport order: freight and who pays; the consignee if it pays on delivery</div></td><td><span class="act">Compare</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Nothing; a disputed amount is a matter for delivery (Art. 13(2)).</div><div class="sub">Before signing.</div></td><td class="nowrap">Art. 6(1)(i); 6(2)(b)</td><td class="nowrap">14, 20</td><td><span class="act">Agree and verify</span><div class="sub" style="font-size:14px;color:var(--ink)">Confirm amounts and who pays (sender or consignee).</div></td><td>The consignee pays the charges shown as due on the note; if disputed, you need not deliver without security (Art. 13(2); IRU FAQ Q25).</td></tr><tr id="row-box-18"><th scope="row"><span class="boxnum">18</span></th><td><strong>Other useful indications</strong><div class="sub">Anything useful to other parties or authorities: vehicle licence plate, load capacity, net weight, TIR carnet number or other customs document number.</div></td><td><span class="chip c-shared">Any party</span><div class="sub">Any party.</div></td><td><span class="chip c-carrier">Pre-fill: mostly</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Your dispatch: tractor and trailer plates, capacity; customs broker or customs: TIR carnet or customs document number</div></td><td><span class="act">Compare</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Plates if the vehicle is swapped before departure.</div><div class="sub">Typically at loading / departure.</div></td><td class="nowrap">Art. 6(3)</td><td class="nowrap">none</td><td><span class="act">Enter</span><div class="sub" style="font-size:14px;color:var(--ink)">Enter tractor and trailer plates, TIR carnet or other customs document numbers.</div></td><td>Appears in the IRU 2007 model; the legacy template has no equivalent box. Helps at controls.</td></tr><tr id="row-box-19"><th scope="row"><span class="boxnum">19</span></th><td><strong>Cash on delivery (reimbursement)</strong><div class="sub">Amount the carrier must collect from the consignee on delivery.</div></td><td><span class="chip c-sender">Sender</span><div class="sub">Sender.</div></td><td><span class="chip c-carrier">Pre-fill: yes</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Sender (order, COD amount)</div></td><td><span class="act">Compare</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Nothing; collect at delivery (Art. 21).</div><div class="sub">Before loading.</div></td><td class="nowrap">Art. 6(2)(c); 21</td><td class="nowrap">15</td><td><span class="act">Check, then collect</span><div class="sub" style="font-size:14px;color:var(--ink)">Check the amount at loading; collect it before releasing the goods.</div></td><td>If goods are delivered without collecting it, you owe the sender compensation up to that amount (Art. 21), keeping your claim against the consignee.</td></tr><tr id="row-box-20"><th scope="row"><span class="boxnum">20</span></th><td><strong>Statement that the CMR Convention applies</strong><div class="sub">Pre-printed reference that the carriage is subject, notwithstanding any clause to the contrary, to the CMR Convention.</div></td><td><span class="chip c-pre">Pre-printed</span><div class="sub">Pre-printed on the form.</div></td><td><span class="chip c-carrier">Pre-fill: yes</span><div class="sub" style="font-size:13.5px;color:var(--ink)">The form itself: pre-printed. Use the IRU model or the national model; Belgium prescribes its own for administrative controls <a class="ref" href="#S3">S3</a></div></td><td><span class="act">Nothing</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Nothing.</div><div class="sub">Already on the blank form.</div></td><td class="nowrap">Art. 6(1)(k)</td><td class="nowrap">header text</td><td><span class="act">Check it is present</span><div class="sub" style="font-size:14px;color:var(--ink)">Use a form that carries the statement.</div></td><td>If it is missing, the carrier is liable for all expenses, loss and damage the person entitled to dispose of the goods suffers through the omission (Art. 7(3)).</td></tr><tr id="row-box-21"><th scope="row"><span class="boxnum">21</span></th><td><strong>Place and date the note is established</strong><div class="sub">Place and date the consignment note is made out.</div></td><td><span class="chip c-shared">Any party</span><div class="sub">Whoever makes out the note.</div></td><td><span class="chip c-carrier">Pre-fill: mostly</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Whoever prepares the note: place and date of making it out</div></td><td><span class="act">Nothing</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Nothing, unless the note is only made out at pickup.</div><div class="sub">When the note is made out.</div></td><td class="nowrap">Art. 6(1)(a)</td><td class="nowrap">21</td><td><span class="act">Verify</span><div class="sub" style="font-size:14px;color:var(--ink)">Check place and date; they also decide whether stamps may replace signatures.</div></td><td>Printed signatures or stamps are valid only if the law of the country where the note is made out permits (Art. 5(1)).</td></tr><tr id="row-box-22"><th scope="row"><span class="boxnum">22</span></th><td><strong>Signature or stamp of the sender</strong><div class="sub">Sender's signature or stamp.</div></td><td><span class="chip c-sender">Sender</span><div class="sub">Sender.</div></td><td><span class="chip c-consignee">Pre-fill: partly</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Sender: signature or stamp can be printed or applied beforehand where the law of the country of issue permits (Art. 5(1))</div></td><td><span class="act">Obtain</span><div class="sub" style="font-size:13.5px;color:var(--ink)">If not pre-applied: the sender signs at loading and the driver does not leave before it is done.</div><div class="sub">At loading, together with the carrier's signature.</div></td><td class="nowrap">Art. 5(1)</td><td class="nowrap">22</td><td><span class="act">Obtain before leaving</span><div class="sub" style="font-size:14px;color:var(--ink)">Do not leave before the sender has signed or stamped. If he does not, ask your employer for instructions or refuse the transport (IRU).</div></td><td>The signed note is your best proof of what you took over. A signed note stays valid even if some boxes are empty (IRU FAQ Q9).</td></tr><tr id="row-box-23"><th scope="row"><span class="boxnum">23</span></th><td><strong>Signature or stamp of the carrier</strong><div class="sub">Carrier's signature or stamp.</div></td><td><span class="chip c-carrier">Carrier</span><div class="sub">Carrier (driver or carrier's representative).</div></td><td><span class="chip c-pre">Pre-fill: no</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Your own company: a printed signature or stamp is allowed where the issuing country permits (Art. 5(1)), but your signature is the receipt, so it follows the checks</div></td><td><span class="act">Sign</span><div class="sub" style="font-size:13.5px;color:var(--ink)">The driver signs after the checks and after reservations are on the note.</div><div class="sub">At loading, after checks and reservations.</div></td><td class="nowrap">Art. 5(1)</td><td class="nowrap">23</td><td><span class="act">Sign last</span><div class="sub" style="font-size:14px;color:var(--ink)">Sign only after the checks are done and reservations are on all copies.</div></td><td>Your signature turns the note into evidence that you received the goods as described (Art. 9(1)), unless specific reservations say otherwise (Art. 9(2)).</td></tr><tr id="row-box-24"><th scope="row"><span class="boxnum">24</span></th><td><strong>Goods received - signature and stamp of the consignee</strong><div class="sub">Consignee's signature and stamp confirming delivery, with place, date, and the vehicle's arrival and departure times.</div></td><td><span class="chip c-consignee">Consignee</span><div class="sub">Consignee.</div></td><td><span class="chip c-pre">Pre-fill: no</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Consignee, via the sender: agree beforehand who signs and stamps and that a confirmed copy counts as proof of delivery</div></td><td><span class="act">Obtain (at delivery)</span><div class="sub" style="font-size:13.5px;color:var(--ink)">Signature, stamp, place, date and times exist only at delivery.</div><div class="sub">At delivery, after unloading.</div></td><td class="nowrap">Art. 13(1); 30</td><td class="nowrap">24</td><td><span class="act">Obtain at delivery</span><div class="sub" style="font-size:14px;color:var(--ink)">Hand over copy 2 and the goods against receipt; get box 24 signed and stamped with place, date, arrival and departure times. Practice: have it confirmed on a copy you keep, because that is the copy you annex to the invoice.</div></td><td>Your proof of delivery for the invoice (IRU FAQ Q27) and evidence for waiting time. A consignee who takes delivery without reservations gives prima facie evidence the goods arrived as described (Art. 30(1)).</td></tr></tbody></table></div>
+ <p class="sub">Sources for the table: Convention Arts. 5-13, 17-24 <a class="ref" href="#S1">S1</a> <a class="ref" href="#S2">S2</a>; IRU box guidance <a class="ref" href="#S4">S4</a>; IRU driver checklist <a class="ref" href="#S5">S5</a>; IRU FAQ <a class="ref" href="#S3">S3</a>; legacy numbering <a class="ref" href="#S9">S9</a>. "Filled by" for boxes the Convention does not allocate follows IRU guidance and the liability rule of Art. 7. The "what to do" and "risk" columns are the file's synthesis.</p>
+</section>
+
+<section id="complete">
+ <h2>When is the CMR "completely filled out"?</h2>
+ <p class="sectionlead">The Convention does not answer this directly. The four levels below are this file's synthesis from Arts. 5, 6, 9 and 13 and the IRU guidance, written for the carrier.</p>
+ <div class="levels"><div class="level"><div class="levelno">1</div><h4>Made out</h4><p>Signed or stamped by sender and carrier with the mandatory particulars of Art. 6(1).</p><p class="sub"><strong>Reached:</strong> End of loading</p></div><div class="level"><div class="levelno">2</div><h4>Ready to leave (carrier gate)</h4><p>Every box that applies is filled and verified against the order, reservations are on all copies, the sender has signed, copies are split and copy 2 is on board.</p><p class="sub"><strong>Reached:</strong> Departure</p></div><div class="level"><div class="levelno">3</div><h4>Delivered, proof secured</h4><p>Consignee signed and stamped box 24 with place, date and times; any reservations are written on the note; a confirmed copy is in your hands.</p><p class="sub"><strong>Reached:</strong> Delivery</p></div><div class="level"><div class="levelno">4</div><h4>Closed</h4><p>Confirmed copy sent or annexed to the invoice, note archived, successive-carrier receipts filed. Claim windows still run: 7/21 days for the consignee, 1 or 3 years for actions.</p><p class="sub"><strong>Reached:</strong> After delivery</p></div></div>
+ <div class="callout">
+  <strong>What the sources do say.</strong> The note is "made out" when three originals are signed or stamped by sender and carrier (Art. 5(1)). It stays valid if some boxes are empty as long as it is signed <a class="ref" href="#S3">S3</a>, and the contract survives even without it (Art. 4). For the carrier, the practical finish line is the consignee's signature in box 24 with place, date and times, because that is the proof of delivery used for invoicing <a class="ref" href="#S3">S3</a>; in some countries only the note counts as proof of delivery <a class="ref" href="#S3">S3</a>.
+ </div>
+</section>
+
+<section id="exposure">
+ <h2>Liability and deadlines: what the note protects</h2>
+ <p class="sectionlead">What the carrier is liable for, what it can claim from others, and which time limits run after delivery.</p>
+ <h3>Carrier exposure map</h3>
+ <div class="scroll"><table><thead><tr><th>Exposure</th><th>Convention</th><th>What it means for the carrier / where to protect yourself</th></tr></thead><tbody><tr><th scope="row">Loss, damage or delay between taking over and delivery</th><td class="nowrap">Art. 17(1), 18(1)</td><td>The burden of proving a relief ground (Art. 17(2)) rests on you. Your best protection is a precise box 8 and recorded times in box 3.</td></tr><tr><th scope="row">Special risks (open vehicle, sender/consignee loading, bad packing, inadequate marks)</th><td class="nowrap">Art. 17(4), 18(2)</td><td>You are relieved only if you establish the circumstances; the open unsheeted vehicle must be expressly agreed and specified in the note (box 16). Write loading by the sender and defective packing into box 8.</td></tr><tr><th scope="row">Compensation ceiling</th><td class="nowrap">Art. 23(3),(5),(6); 24; 26</td><td>8.33 SDR per kg of gross weight short; delay compensation capped at the carriage charges; higher only if value or special interest is declared in the note against a surcharge.</td></tr><tr><th scope="row">Losing the ceiling</th><td class="nowrap">Art. 29; 41(2)</td><td>Wilful misconduct, or default equivalent to it under the law of the court, removes your limits and exclusions. Clauses shifting the burden of proof or giving you the benefit of insurance are null and void.</td></tr><tr><th scope="row">Persons you use</th><td class="nowrap">Art. 3; 34-37</td><td>You answer for your servants and agents as for yourself. Successive carriers each answer for the whole operation, with recourse against each other. Vehicle defects are not a relief ground (Art. 17(3)).</td></tr><tr><th scope="row">Following instructions</th><td class="nowrap">Art. 12(7)</td><td>Acting without copy 1, or ignoring valid instructions, makes you liable.</td></tr><tr><th scope="row">Cash on delivery</th><td class="nowrap">Art. 21</td><td>Delivering without collecting the amount makes you liable to the sender up to that amount.</td></tr><tr><th scope="row">Missing CMR statement</th><td class="nowrap">Art. 7(3)</td><td>You are liable for expenses, loss and damage resulting from its absence.</td></tr><tr><th scope="row">What you can claim from the sender</th><td class="nowrap">Art. 7(1),(2); 8(3); 10; 11(2); 16(1); 22(2)</td><td>Loss from inaccurate particulars, defective packing not apparent to you, missing or inadequate documents, costs of requests for instructions, cost of checks you were asked to do, dangerous goods you did not know about.</td></tr></tbody></table></div>
+ <h3>Time limits after delivery</h3>
+ <div class="scroll"><table><thead><tr><th>What</th><th>Limit</th><th>Convention</th><th>Why it matters to the carrier</th></tr></thead><tbody><tr><th scope="row">Reservation by consignee, apparent loss or damage</th><td>at the latest at delivery</td><td class="nowrap">Art. 30(1)</td><td>Otherwise taking delivery is prima facie evidence the goods were as described in the note.</td></tr><tr><th scope="row">Reservation, non-apparent loss or damage</th><td>in writing within 7 days of delivery (Sundays and public holidays excepted); likewise within 7 days of a joint check</td><td class="nowrap">Art. 30(1),(2)</td><td>After that it is much harder for the claimant.</td></tr><tr><th scope="row">Reservation, delay</th><td>in writing within 21 days from when goods were placed at the consignee's disposal, otherwise no compensation for delay</td><td class="nowrap">Art. 30(3)</td><td>Delay compensation is capped at the carriage charges (Art. 23(5)).</td></tr><tr><th scope="row">Goods treated as lost</th><td>not delivered within 30 days after the agreed time-limit, or 60 days after taking over if none agreed</td><td class="nowrap">Art. 20(1)</td><td>Why the taking-over date in box 3 matters.</td></tr><tr><th scope="row">Limitation of actions</th><td>1 year (3 years for wilful misconduct) from delivery (partial loss/damage/delay); from the 30th day after the agreed time-limit or the 60th day after taking over (total loss); 3 months after the contract (other cases)</td><td class="nowrap">Art. 32(1)</td><td>A written claim suspends the period until you reject it in writing and return the documents (Art. 32(2)).</td></tr></tbody></table></div>
+ <p class="sub">Liability limit (Art. 23(3), as amended by the 1978 Protocol): 8.33 SDR per kilogram of gross weight short, unless a higher value is declared in the note (Arts. 24, 26) <a class="ref" href="#S2">S2</a>. Carriers lose these limits in case of wilful misconduct or equivalent default (Art. 29).</p>
+</section>
+
+<section id="paper">
+ <h2>Where paper is used, from the carrier's side</h2>
+ <p class="sectionlead">Most countries treat the note as a control document that must be on board while it carries goods; its absence can be sanctioned and it is requested in controls and during cabotage <a class="ref" href="#S3">S3</a>. The table follows the carrier through the job and names the paper touchpoints. The last column is the project lens (paper out of the cab and the back office) and is this file's synthesis.</p>
+ <div class="scroll"><table><thead><tr><th>Phase</th><th>Where paper is used</th><th>What the law says</th><th>Pain point (project lens)</th></tr></thead><tbody><tr><th scope="row">Before loading</th><td>Note printed or prepared by sender, forwarder or you</td><td>Someone must produce a multi-copy form with the Art. 6 data.</td><td>Data already exists in the transport order; re-typed by hand or printed.</td></tr><tr><th scope="row">Loading</th><td>Two signatures or stamps; reservations written on all copies; sender countersignature</td><td>Art. 5(1): signatures may be printed or replaced by stamps if the law of the country of issue permits. Art. 8(2): reservations bind the sender only if he agrees in the note.</td><td>The driver waits for the sender's signature; handwritten reservations on every copy.</td></tr><tr><th scope="row">On the road</th><td>Copy 2 on board, shown at road and border controls</td><td>Most countries treat the note as a control document; absence may be sanctioned (IRU FAQ Q8).</td><td>Folder in the cab, handed through the window at each check.</td></tr><tr><th scope="row">On the road</th><td>Customs and other documents travel with the note</td><td>Art. 11(1): the sender attaches them or places them at your disposal; you are liable as an agent for loss (Art. 11(3)).</td><td>Physical folder that can be lost or incomplete.</td></tr><tr><th scope="row">On the road</th><td>Instruction change needs copy 1</td><td>Art. 12(5)(a): the sender must produce copy 1 with the new instructions entered, or you are liable (Art. 12(7)).</td><td>The only proof of the right to instruct is a paper copy held by the sender, not by you.</td></tr><tr><th scope="row">Delivery</th><td>Copy 2 handed over against receipt; consignee signs and stamps box 24 with times</td><td>Art. 13(1); IRU model.</td><td>Waiting at the gate for a signature; stamps and handwriting.</td></tr><tr><th scope="row">After delivery</th><td>Confirmed copy returned and annexed to the invoice</td><td>IRU FAQ Q27: no CMR provision forbids payment against proof of delivery; in some countries only the note counts. Example: a forwarder's order pays against original signed and stamped CMR (S19).</td><td>Posting or scanning copies; payment delayed if the copy is missing or unclear.</td></tr><tr><th scope="row">After delivery</th><td>Scanning, classifying and archiving for audits and claims</td><td>Claim windows of 7/21 days and 1/3 years (Arts. 30, 32).</td><td>Back-office effort. A lost note does not void the contract (Art. 4) but weakens your proof <a class="ref" href="#S15">S15</a>.</td></tr></tbody></table></div>
+ <h3>What the law already allows to be digital</h3>
+ <div class="grid g2"><div class="card"><h4>Signatures</h4><p>Art. 5(1) already allows printed signatures or stamps if the law of the country of issue permits; the eCMR Protocol (Art. 3) allows a reliable electronic signature <a class="ref" href="#S2">S2</a><a class="ref" href="#S7">S7</a>.</p></div><div class="card"><h4>Equivalence</h4><p>eCMR Protocol Art. 2: a compliant electronic note is equivalent to the paper note <a class="ref" href="#S7">S7</a>. Only CMR parties can accede; 38 eCMR parties in Feb 2025 <a class="ref" href="#S8">S8</a>, and the 43rd (Serbia) acceded in Aug 2026 per trade press <a class="ref" href="#S13">S13</a>; UN depositary notices confirm 2026 accessions such as Montenegro <a class="ref" href="#S14">S14</a>.</p></div><div class="card"><h4>Authorities</h4><p>Regulation (EU) 2020/1056 (eFTI): from 9 July 2027 Member State authorities must accept regulatory freight information shared via certified eFTI platforms <a class="ref" href="#S11">S11</a>. Operators are not obliged to use it and keep the right to present paper <a class="ref" href="#S12">S12</a>.</p></div><div class="card"><h4>What the Protocol leaves to the parties</h4><p>The parties must agree procedures for issuing, integrity, proving entitlement, confirming delivery, amendments and a paper fallback (eCMR Art. 5) <a class="ref" href="#S7">S7</a>. For the carrier the open points are: how copy 1 is produced for an instruction change, how reservations are countersigned, how the consignee's box 24 confirmation and times are captured, and what the driver shows at a roadside check. This list is the file's own synthesis.</p></div></div>
+</section>
+
+<section id="special">
+ <h2>Special cases for the carrier</h2>
+ <div class="grid g2"><div class="card"><h4>Successive carriers (Arts. 34-37)</h4><p>One contract, one note, several road carriers. Each becomes a party by accepting goods and note and answers for the whole operation. If you hand on, get a dated signed receipt; if you take over, sign box 7 and enter name and address on copy 2. Claims may be brought against the first, the last or the carrier on whose leg the event happened; the one who paid has recourse against the others.</p></div><div class="card"><h4>You subcontract (IRU FAQ Q23)</h4><p>The subcontracted carrier is not a party to your contract. A new note is made out for it with you entered as the sender, which gives you the sender's duties and liabilities (Arts. 7, 10, 11) towards your subcontractor. You stay liable to your own sender and consignee for the subcontractor's acts and omissions (Art. 3).</p></div><div class="card"><h4>Several vehicles, kinds or lots (Art. 5(2))</h4><p>The sender or the carrier may require a separate note for each vehicle, each kind of goods or each lot.</p></div><div class="card"><h4>Delivery impossible (Arts. 14-16)</h4><p>Ask the person entitled to dispose of the goods; you may unload at their expense and, in defined cases, sell the goods. You recover your costs unless caused by your own wrongful act or neglect.</p></div><div class="card"><h4>Sender will not countersign reservations</h4><p>The Convention has no rule, but the sender is not bound by reservations unless he agrees (Art. 8(2)). Record the refusal, if possible together with the sender; it carries more weight if endorsed by an official such as a customs officer (IRU FAQ Q14).</p></div><div class="card"><h4>Sealed container or sender-loaded goods</h4><p>You cannot check the packages: enter a reservation on all copies (IRU FAQ Q13; driver checklist wording <a class="ref" href="#S5">S5</a>).</p></div><div class="card"><h4>Consignee will not pay the charges</h4><p>If the amount is shown as due on the note and he disputes it, you need not deliver unless security is given (Art. 13(2); IRU FAQ Q25).</p></div><div class="card"><h4>Fine or loss caused by the sender</h4><p>You can claim against the sender for damage from absent, inadequate or irregular documents and information (Art. 11(2); IRU FAQ Q15).</p></div><div class="card"><h4>Dangerous goods (Art. 22)</h4><p>The sender must tell you the exact danger. If it was not entered in the note, the sender or consignee must prove by other means that you knew.</p></div></div>
+</section>
+
+<section id="ecmr">
+ <h2>eCMR: the electronic consignment note</h2>
+ <p class="sectionlead">The 2008 Additional Protocol (in force since 5 June 2011) lets the note be made out electronically without changing the Convention's substance. Only CMR parties can join. 38 parties as of February 2025 <a class="ref" href="#S8">S8</a>; trade press reports Serbia as the 43rd, acceding in August 2026 <a class="ref" href="#S13">S13</a>, and UN depositary notices confirm 2026 accessions <a class="ref" href="#S14">S14</a>.</p>
+ <div class="grid g2"><div class="card"><h4>Equivalence (Art. 2)</h4><p>A compliant electronic note is equivalent to the paper note, with the same evidentiary value and effects.</p></div><div class="card"><h4>Signatures (Art. 3)</h4><p>Authenticated with a reliable electronic signature linked to the note. Reliability is presumed if it is uniquely linked to the signatory, identifies them, is under their sole control, and makes later changes detectable.</p></div><div class="card"><h4>Content and integrity (Art. 4)</h4><p>Same particulars as the paper note. Amendments must be detectable and the original particulars preserved.</p></div><div class="card"><h4>Parties must agree procedures (Art. 5)</h4><p>On issuing and delivering the note, integrity, proving entitlement, confirming delivery, amendments and a possible fallback to paper. The Protocol itself does not define these processes.</p></div><div class="card"><h4>Supporting documents (Art. 6)</h4><p>On request the carrier gives the sender a receipt and the information needed to access the electronic note. Customs and other documents may be supplied electronically if linked to the note with assured integrity.</p></div><div class="card"><h4>Open design question (UNECE)</h4><p>A UNECE paper notes there are no internationally agreed procedures for electronic signature of the note and recommends one international eCMR registry; trust failures would send the market back to paper <a class="ref" href="#S6">S6</a>.</p></div></div>
+ <div class="callout info">
+  <strong>EU context.</strong> Regulation (EU) 2020/1056 (eFTI): from 9 July 2027 Member State authorities must accept regulatory freight information shared by operators via certified eFTI platforms (European Commission) <a class="ref" href="#S11">S11</a>. Operators are not obliged to provide data electronically and keep the right to present paper <a class="ref" href="#S12">S12</a>. This replaces the trade-press source used in version 1.
+ </div>
+</section>
+
+<section id="caveats">
+ <h2>Caveats, gaps and changes from version 1</h2>
+ <div class="grid g2">
+  <div class="card"><h4>Solid (read from the text)</h4><p>Everything attributed to a Convention article was read in the UN Treaty Collection copy of the original text <a class="ref" href="#S1">S1</a> and the consolidated text <a class="ref" href="#S2">S2</a>, which was re-read on 21 October 2026 for the carrier-side articles. IRU statements come from the FAQ <a class="ref" href="#S3">S3</a> and driver checklist <a class="ref" href="#S5">S5</a> (also re-read) and the box guide <a class="ref" href="#S4">S4</a>. The eCMR articles come from <a class="ref" href="#S7">S7</a>; the eFTI date and scope from the European Commission <a class="ref" href="#S11">S11</a> <a class="ref" href="#S12">S12</a>.</p></div>
+  <div class="card"><h4>Synthesis (this file's own)</h4><p>The stage model, the four completion levels, the mapping of IRU colours to the Convention's three originals, the carrier action and risk columns, the checklist, the exposure map's "where to protect yourself" wording, the paper pain points and the digitisation open points.</p></div>
+  <div class="card"><h4>Not covered</h4><p>National rules on what exactly must be carried and how controls work in each country; customs transit systems (TIR, T1) beyond mentioning that their numbers can be written in box 18; insurance of the carrier (CMR liability insurance); the 1978 Protocol beyond Art. 23(3).</p></div>
+  <div class="card"><h4>Known gaps</h4><ul><li>The UNECE website blocked automated access; the Convention text was read from the UN Treaty Collection and University of Oslo copies.</li><li>National enforcement rules (what exactly must be carried, per country) were not researched beyond IRU's statement that most countries require the note on board and that Belgium prescribes its own model for administrative controls.</li><li>The 'Carrier's action' and 'risk if skipped' columns, the checklist, the carrier completion levels and the digitisation points are this file's synthesis from the cited articles and IRU advice. They are not legal advice and not an authority.</li><li>Which copy the consignee signs in box 24 is practice, not fixed by the Convention (Art. 13(1) says copy 2 goes to the consignee). Check how your customers and payers handle it.</li><li>Counts of CMR and eCMR parties come from secondary hosts; check UNECE and the UN Treaty Collection for current numbers.</li><li>IRU FAQ Q26 and Art. 32(2) read differently on whether rejecting a claim keeps limitation suspended; this file follows the Convention text.</li></ul></div>
+ </div>
+ <details>
+  <summary>What changed from version 1 (sender view)</summary>
+  <ul><li>Perspective: the carrier is the primary actor (lane order, colours, wording). The sender is the customer who supplies data and signs.</li><li>New: carrier checklist by phase, carrier exposure map, carrier-side deadlines, and a carrier completion model with a 'proof of delivery secured' and a 'closed' level.</li><li>Box table: new columns 'Carrier's action', 'What to do' and 'Risk if skipped'; the 'Who drafts the note' answer now covers what the carrier must do whoever drafts it.</li><li>Box-by-box now shows, for each box, whether it can be pre-filled before pickup, by whom and from which source, and what is left for the driver; a summary of the minimum the driver does at pickup is added (this replaces a separate 'known in advance' section).</li><li>Added: carrier as 'sender' on a subcontract note, Art. 3 liability for persons used, Art. 11(3) agent liability, Art. 12(5)-(7) instruction rules, Art. 41(2) null clauses.</li><li>Corrected: eFTI application date now from the European Commission (S11, S12) instead of trade press; eCMR party count restated with sources and the unverified '39 states' figure removed.</li><li>Kept unchanged: Convention articles, box numbering (IRU 2007 and legacy), copy colours mapping (still SYNTH), deadlines.</li></ul>
+ </details>
+</section>
+
+<section id="sources">
+ <h2>Sources</h2>
+ <p class="sectionlead">LAW = treaty text, IRU = International Road Transport Union guidance, UNECE / UN = United Nations documents, EC = European Commission / EUR-Lex, SECONDARY = non-official site used only where stated.</p>
+ <ul class="sources"><li id="S1"><span class="tag tag-law">LAW</span> <strong>S1</strong> <a href="https://treaties.un.org/doc/Treaties/1961/07/19610702%2001-56%20AM/Ch_XI_B_11.pdf" rel="noopener">CMR Convention, certified copy of the original 1956 text (UN Treaty Collection, Ch. XI-B-11)</a><div class="sub">Used for: Articles 4-16, 30-36 (Art. 6 particulars, Art. 7 sender liability, Art. 8 checks).</div></li><li id="S2"><span class="tag tag-law">LAW</span> <strong>S2</strong> <a href="https://jus.uio.no/english/services/library/treaties/07/7-02/cmr-consolidated.html" rel="noopener">CMR Convention, consolidated text as amended by the 1978 Protocol (University of Oslo treaty library)</a><div class="sub">Used for: Full text re-read on 21 Oct 2026 for the carrier view: Arts. 3, 7-26, 29-41 (liability, burden of proof, limits, claims, successive carriers); Art. 23(3) as amended (8.33 SDR per kg).</div></li><li id="S3"><span class="tag tag-iru">IRU</span> <strong>S3</strong> <a href="https://www.iru.org/system/files/CMR%20%E2%80%93%20Frequently%20Asked%20Questions.pdf" rel="noopener">IRU - CMR Frequently Asked Questions</a><div class="sub">Used for: Re-read on 21 Oct 2026: purpose of the note (Q8), valid with empty boxes (Q9), carrier checks and reservations (Q12-14), claims against the sender (Q15), successive vs sub-contracted carriers (Q23), carrier's right to withhold goods (Q25), proof of delivery (Q27).</div></li><li id="S4"><span class="tag tag-iru">IRU</span> <strong>S4</strong> <a href="https://www.iru.org/sites/default/files/2017-01/how-to-fill-cmr-model-iru-2007-en.pdf" rel="noopener">IRU - How to fill in the CMR consignment note (IRU model 2007)</a><div class="sub">Used for: Box-by-box guidance (boxes 1-24), the four coloured copies. Read in the first research round (19 Oct 2026).</div></li><li id="S5"><span class="tag tag-iru">IRU</span> <strong>S5</strong> <a href="https://www-int.iru.org/sites/default/files/2017-01/cmr-driver-checklist-en.pdf" rel="noopener">IRU - CMR Driver Checklist</a><div class="sub">Used for: Re-read on 21 Oct 2026: standard reservation wordings, do not leave before the sender has signed, box-numbering footnote.</div></li><li id="S6"><span class="tag tag-unece">UNECE</span> <strong>S6</strong> <a href="https://ecmritaly.unioncamere.it/uploads/normative/ece-trans-sc1-2021-3e%20_0.pdf" rel="noopener">UNECE Working Party on Road Transport, ECE/TRANS/SC.1/2021/3 - High level architecture of future eCMR system (hosted by the Italian eCMR project)</a><div class="sub">Used for: Direct and indirect users of the note, evidential vs control function.</div></li><li id="S7"><span class="tag tag-unece">UNECE</span> <strong>S7</strong> <a href="https://unidroit.org/english/governments/councildocuments/2008session/cd87-14a-e.pdf" rel="noopener">Additional Protocol to the CMR concerning the Electronic Consignment Note (text as ECE/TRANS/2008/14, reproduced in UNIDROIT C.D.(87)14(a))</a><div class="sub">Used for: Articles 1-6 of the eCMR Protocol.</div></li><li id="S8"><span class="tag tag-secondary">SECONDARY</span> <strong>S8</strong> <a href="https://www.sva.nl/blog/ecmr-informatie-14/report-part-i-recommended-conceptual-and-functional-specifications-of-the-future-ecmr-system-s-541" rel="noopener">UN Group of Experts on operationalization of eCMR - report summary (Dutch trade-body host SVA)</a><div class="sub">Used for: 58 CMR contracting parties as of Oct 2025; 38 eCMR parties as of Feb 2025.</div></li><li id="S9"><span class="tag tag-secondary">SECONDARY</span> <strong>S9</strong> <a href="https://incodocs.com/templates/pdfs/CMR%20Consignment%20Note.pdf" rel="noopener">Incodocs - CMR International Consignment Note template (legacy 24-box layout)</a><div class="sub">Used for: Legacy box numbering cross-reference only.</div></li><li id="S10"><span class="tag tag-secondary">SECONDARY</span> <strong>S10</strong> <a href="https://www.mondaq.co.uk/turkey/rail-road--cycling/170492/" rel="noopener">Mondaq - The content and functions of the consignment note under the CMR (legal commentary)</a><div class="sub">Used for: Commentary: no explicit rule on who drafts the note; Art. 7 points to the sender; not a document of title.</div></li><li id="S11"><span class="tag tag-ec">EC</span> <strong>S11</strong> <a href="https://transport.ec.europa.eu/transport-themes/logistics-and-multimodal-transport/efti-regulation_en" rel="noopener">European Commission - eFTI Regulation (transport.ec.europa.eu)</a><div class="sub">Used for: Official: from 9 July 2027 Member State authorities must accept information shared via certified eFTI platforms (confirmed 21 Oct 2026; replaces the trade-press source used in version 1).</div></li><li id="S12"><span class="tag tag-ec">EC</span> <strong>S12</strong> <a href="https://eur-lex.europa.eu/eli/reg_impl/2025/2243/oj" rel="noopener">Commission Implementing Regulation (EU) 2025/2243 on eFTI platforms (EUR-Lex)</a><div class="sub">Used for: Official: operators are not obliged to make data available electronically and keep the right to present paper (referring to Art. 4 of Regulation 2020/1056).</div></li><li id="S13"><span class="tag tag-secondary">SECONDARY</span> <strong>S13</strong> <a href="https://trans.info/pl/serbia-dolacza-do-e-cmr-497496" rel="noopener">trans.info - Serbia joins e-CMR</a><div class="sub">Used for: Serbia acceded 4 Aug 2026, in force 2 Nov 2026, described as the 43rd party; Albania (6 Jul 2026), North Macedonia (26 Jul 2026), Montenegro (4 Oct 2026).</div></li><li id="S14"><span class="tag tag-un">UN</span> <strong>S14</strong> <a href="https://treaties.un.org/doc/Publication/CN/2026/CN.266.2026-Frn.pdf" rel="noopener">UN depositary notification C.N.266.2026.TREATIES-XI.B.11.b (Montenegro accedes to the eCMR Protocol)</a><div class="sub">Used for: Official confirmation of a 2026 eCMR accession (in force for Montenegro 4 Oct 2026); a similar notice exists for Albania (C.N.129.2026).</div></li><li id="S15"><span class="tag tag-secondary">SECONDARY</span> <strong>S15</strong> <a href="https://trans.info/en/you-lost-your-consignment-note-so-you-re-not-getting-paid-by-the-customer-our-lawyer-explains-196822" rel="noopener">trans.info - You lost your consignment note, so you're not getting paid? (lawyer's commentary)</a><div class="sub">Used for: A lost note does not void the contract (Art. 4); other evidence such as a hand-over protocol can prove the handed-over quantity.</div></li><li id="S16"><span class="tag tag-secondary">SECONDARY</span> <strong>S16</strong> <a href="https://www.fieldeas.com/en/?p=16593" rel="noopener">FIELDEAS - Who is responsible for emission of the eCMR?</a><div class="sub">Used for: Reading that the sender provides the data; the carrier is signatory and verifier, not obliged to issue the note.</div></li><li id="S17"><span class="tag tag-secondary">SECONDARY</span> <strong>S17</strong> <a href="https://www.nibusinessinfo.co.uk/content/cmr-note-key-road-transport-document" rel="noopener">NI Business Info - The CMR note: key road transport document (UK government information site)</a><div class="sub">Used for: The trader may have a forwarder or the carrier fill in the note but remains responsible for accuracy.</div></li><li id="S18"><span class="tag tag-secondary">SECONDARY</span> <strong>S18</strong> <a href="https://rtitb.com/what-your-lgv-drivers-need-to-know-about-cmr-notes-for-international-haulage" rel="noopener">RTITB - What your LGV drivers need to know about CMR notes</a><div class="sub">Used for: Driver duty to verify the load, check the note and record reservations; failure exposes the operator to a claim.</div></li><li id="S19"><span class="tag tag-secondary">SECONDARY</span> <strong>S19</strong> <a href="https://www.cargo-partner.com/fileadmin/public/Legal_Downloads/BG/BG_EN_Transport_Order_CP.pdf" rel="noopener">cargo-partner - Transport order terms (Bulgaria), example of a forwarder's payment terms</a><div class="sub">Used for: Example only: payment against original invoice and signed, stamped CMR / POD, a clean CMR without reservations earning a discount.</div></li></ul>
+</section>
+
+<section id="data">
+ <h2>Machine-readable data</h2>
+ <p class="sectionlead">The same content as structured JSON. Use <code>boxes[]</code> for field-level questions (with <code>prefill</code>, <code>carrier_action</code>, <code>carrier_do</code>, <code>carrier_risk</code>), <code>process_steps[]</code> for sequence, <code>prefill_summary</code> for what can be filled before pickup and the driver's minimum, <code>carrier_checklist[]</code> for duties by phase, <code>carrier_exposure[]</code> and <code>deadlines[]</code> for liability, <code>completion_levels[]</code> for completion, <code>paper_touchpoints[]</code> for the project lens and <code>sources[]</code> for citations.</p>
+ <details>
+  <summary>Show JSON</summary>
+  <pre class="json" tabindex="0"><code id="json-view"></code></pre>
+ </details>
+</section>
+
+</main>
+
+<footer>
+ <div class="wrap">Compiled 19 October 2026, revised 21 October 2026 (carrier perspective). This is an explanatory summary, not legal advice; the Convention text prevails.</div>
+</footer>
+
+<script type="application/json" id="cmr-data">
+{
+ "document": "CMR consignment note process - carrier perspective - structured reference",
+ "version": "2 (carrier perspective)",
+ "researched_on": "2026-10-19; revised 2026-10-21",
+ "perspective": "carrier",
+ "scope": "International carriage of goods by road under the CMR Convention (Geneva, 19 May 1956, as amended by the 1978 Protocol). Describes the paper consignment note and, briefly, the eCMR Protocol and EU eFTI, always from the viewpoint of the road carrier ('we').",
+ "how_to_use": [
+  "The reader is the carrier. 'sender' is the customer who gives the order and supplies the data; 'carrier' is us. Fields 'carrier_action', 'carrier_do' and 'carrier_risk' describe what the carrier must do and what it risks if it does not.",
+  "Legal anchors are Convention articles (field 'art'). Box numbers are NOT fixed by the Convention: this file uses the IRU 2007 model numbering; 'legacy_box' gives the older 24-box template numbering.",
+  "Each fact carries a 'basis': LAW (Convention text), IRU (IRU guidance), UNECE, EC (European Commission / EUR-Lex), SECONDARY (non-official source) or SYNTH (synthesis by the author of this file; carrier guidance, completion levels, checklists and digitisation points are SYNTH).",
+  "The Convention does not define when a CMR is 'completely filled out'. See 'completion_levels' for the carrier-oriented synthesis."
+ ],
+ "changes_vs_v1": [
+  "Perspective: the carrier is the primary actor (lane order, colours, wording). The sender is the customer who supplies data and signs.",
+  "New: carrier checklist by phase, carrier exposure map, carrier-side deadlines, and a carrier completion model with a 'proof of delivery secured' and a 'closed' level.",
+  "Box table: new columns 'Carrier's action', 'What to do' and 'Risk if skipped'; the 'Who drafts the note' answer now covers what the carrier must do whoever drafts it.",
+  "Box-by-box now shows, for each box, whether it can be pre-filled before pickup, by whom and from which source, and what is left for the driver; a summary of the minimum the driver does at pickup is added (this replaces a separate 'known in advance' section).",
+  "Added: carrier as 'sender' on a subcontract note, Art. 3 liability for persons used, Art. 11(3) agent liability, Art. 12(5)-(7) instruction rules, Art. 41(2) null clauses.",
+  "Corrected: eFTI application date now from the European Commission (S11, S12) instead of trade press; eCMR party count restated with sources and the unverified '39 states' figure removed.",
+  "Kept unchanged: Convention articles, box numbering (IRU 2007 and legacy), copy colours mapping (still SYNTH), deadlines."
+ ],
+ "applicability": {
+  "article": "Art. 1",
+  "conditions": [
+   "Contract for carriage of goods by road in vehicles, for reward",
+   "Place of taking over and place designated for delivery are in two different countries",
+   "At least one of those countries is a contracting country"
+  ],
+  "excluded": [
+   "Carriage under international postal conventions",
+   "Funeral consignments",
+   "Furniture removal"
+  ],
+  "note_domestic": "Some countries (e.g. Belgium, Austria) apply CMR rules to domestic carriage by national law (IRU FAQ Q6)."
+ },
+ "roles": {
+  "carrier": {
+   "label": "Carrier (our perspective)",
+   "description": "Takes over, checks and carries the goods, enters reservations, signs, delivers and gets paid. Liable from taking over to delivery (Art. 17(1)). Carries copy 2 and shows it at controls."
+  },
+  "sender": {
+   "label": "Sender / consignor (customer)",
+   "description": "The party that gives the order. Supplies the data, signs, hands over the documents and is liable for the accuracy of key particulars (Art. 7). May be a shipper or a forwarder; whoever is named in box 1 is the sender on the note."
+  },
+  "succ": {
+   "label": "Successive carrier",
+   "description": "Carrier that takes over goods and the note from a previous road carrier under the same contract (Art. 34-35); becomes party to the contract and answers for the whole operation."
+  },
+  "pre": {
+   "label": "Sub-contracted carrier",
+   "description": "Carrier hired by you under a separate contract. Needs its own note with you as the sender (IRU FAQ Q23). You remain liable to your own sender and consignee for it (Art. 3)."
+  },
+  "consignee": {
+   "label": "Consignee",
+   "description": "Receiver. May demand copy 2 and the goods after arrival against receipt and must pay the charges shown due (Art. 13). Signs box 24."
+  },
+  "auth": {
+   "label": "Authorities and third parties",
+   "description": "Not parties to the contract, but users of the note: customs, police / road enforcement, tax authorities, banks (documentary credit), insurers, courts."
+  }
+ },
+ "who_makes_out_the_note": "The Convention has no explicit rule. The sender is liable for the particulars (Art. 7); a carrier who enters them at the sender's request is deemed to act on the sender's behalf unless the contrary is proved (Art. 7(2)). The carrier is not obliged to issue the note but should insist that a duly drawn-up one exists (IRU FAQ Q8) and must check, reserve and sign (Art. 8).",
+ "legal_nature": {
+  "contract_confirmation": "Art. 4: contract is confirmed by the note; absence, irregularity or loss does not affect existence or validity of the contract.",
+  "evidence": "Art. 9: prima facie evidence of the contract, its conditions and receipt of the goods by the carrier; without specific reservations it is presumed the goods looked good and package data matched.",
+  "functions": [
+   "evidential document (civil level)",
+   "control document (administrative level; absence may be sanctioned)"
+  ],
+  "basis": "LAW + IRU + UNECE"
+ },
+ "copies": {
+  "convention": {
+   "article": "Art. 5(1)",
+   "originals": 3,
+   "signed_by": [
+    "sender",
+    "carrier"
+   ],
+   "first": "handed to the sender",
+   "second": "accompanies the goods (the carrier carries it; handed to the consignee against receipt, Art. 13(1))",
+   "third": "retained by the carrier"
+  },
+  "iru_model_2007": {
+   "copies": [
+    {
+     "colour": "red",
+     "for": "consignor"
+    },
+    {
+     "colour": "blue",
+     "for": "consignee; accompanies the goods throughout the transport"
+    },
+    {
+     "colour": "green",
+     "for": "carrier"
+    },
+    {
+     "colour": "black",
+     "for": "administrative procedures"
+    }
+   ],
+   "rule": "All copies must be filled out in the same way; data unknown at issue can be added later on the available copies."
+  },
+  "mapping_note": "SYNTH: red/blue/green correspond to the Convention's 1st/2nd/3rd originals by their stated recipients; IRU does not number them.",
+  "proof_of_delivery_note": "SYNTH/practice: the carrier has the consignee sign and stamp box 24 on a copy it keeps and annexes that confirmed copy to the invoice (IRU FAQ Q27). The Convention itself gives copy 2 to the consignee (Art. 13(1))."
+ },
+ "numbering_warning": "Box numbers differ between forms. IRU 2007 model: reservations = box 8. Legacy 24-box template: reservations = box 18. IRU driver checklist footnote: for the English note, box 14. Always map by Convention article, not by number.",
+ "boxes": [
+  {
+   "box": "1",
+   "legacy_box": "1",
+   "name": "Consignor (sender)",
+   "content": "Name and full address of the sender.",
+   "art": "Art. 6(1)(b)",
+   "filled_by": "Sender",
+   "who_detail": "Sender. If the carrier enters it at the sender's request, the carrier is deemed to act on the sender's behalf unless the contrary is proved (Art. 7(2)).",
+   "when": "When the note is made out, before loading.",
+   "stage_first_available": 1,
+   "conditional": false,
+   "prefill": {
+    "level": "Yes",
+    "by_whom_and_source": "Sender, or your dispatch from the transport order",
+    "left_for_driver": "Nothing: the driver only compares.",
+    "driver_task": "Compare"
+   },
+   "carrier_action": "Verify",
+   "carrier_do": "Compare with the transport order. If you type the data in yourself, keep a written trace that the sender asked you to.",
+   "carrier_risk": "The sender answers for wrong particulars (Art. 7(1)(a)), but a carrier who filled the box in has to prove it acted on the sender's behalf (Art. 7(2)).",
+   "basis": "LAW+IRU+SYNTH"
+  },
+  {
+   "box": "2",
+   "legacy_box": "2",
+   "name": "Consignee",
+   "content": "Name and full address of the consignee.",
+   "art": "Art. 6(1)(e)",
+   "filled_by": "Sender",
+   "who_detail": "Sender.",
+   "when": "Before loading.",
+   "stage_first_available": 1,
+   "conditional": false,
+   "prefill": {
+    "level": "Yes",
+    "by_whom_and_source": "Sender, or your dispatch from the transport order; contact details from the sender or consignee",
+    "left_for_driver": "Nothing: compare. The sender can still change the consignee in transit (Art. 12(1)).",
+    "driver_task": "Compare"
+   },
+   "carrier_action": "Verify",
+   "carrier_do": "Check name and full address against the order. Look in boxes 5 and 16 for an entry giving the consignee the right of disposal: then the consignee can instruct you from the moment the note is made out (Art. 12(3)).",
+   "carrier_risk": "Wrong consignee or address leads to failed delivery and requests for instructions (Art. 15); your costs are recoverable (Art. 16(1)) unless you were at fault.",
+   "basis": "LAW+SYNTH"
+  },
+  {
+   "box": "3",
+   "legacy_box": "4",
+   "name": "Place and date of taking over the goods",
+   "content": "Place and date the carrier takes the goods into charge. IRU recommends adding the hour the vehicle arrived at, and left, the loading place.",
+   "art": "Art. 6(1)(d)",
+   "filled_by": "Carrier",
+   "who_detail": "Carrier (the sender may pre-enter it; the sender is liable for the accuracy of Art. 6(1)(d) under Art. 7(1)(a)).",
+   "when": "At loading.",
+   "stage_first_available": 2,
+   "conditional": false,
+   "prefill": {
+    "level": "Partly",
+    "by_whom_and_source": "Your dispatch: place and planned date from the loading appointment",
+    "left_for_driver": "Actual taking-over date and the arrival and departure times: the driver enters them at pickup.",
+    "driver_task": "Enter"
+   },
+   "carrier_action": "Enter",
+   "carrier_do": "Write place, date and the arrival and departure times at the loading place.",
+   "carrier_risk": "Without recorded times you cannot evidence waiting time caused by the sender (IRU). The taking-over date also starts the 60-day lost-goods clock when no time-limit is agreed (Art. 20(1)) and the limitation period for total loss (Art. 32(1)(b)).",
+   "basis": "LAW+IRU+SYNTH"
+  },
+  {
+   "box": "4",
+   "legacy_box": "3",
+   "name": "Place designated for delivery",
+   "content": "The foreseen place of delivery. IRU recommends adding the opening hours of the receiving warehouse.",
+   "art": "Art. 6(1)(d)",
+   "filled_by": "Sender",
+   "who_detail": "Sender.",
+   "when": "Before loading.",
+   "stage_first_available": 1,
+   "conditional": false,
+   "prefill": {
+    "level": "Yes",
+    "by_whom_and_source": "Sender or dispatch (order, delivery appointment); opening hours from the consignee or its warehouse",
+    "left_for_driver": "Nothing: compare.",
+    "driver_task": "Compare"
+   },
+   "carrier_action": "Verify",
+   "carrier_do": "Check the full address and ask for the receiving warehouse's opening hours; add them.",
+   "carrier_risk": "Arriving outside opening hours means waiting and delay exposure (Arts. 17(1), 19).",
+   "basis": "LAW+IRU+SYNTH"
+  },
+  {
+   "box": "5",
+   "legacy_box": "13",
+   "name": "Particular instructions of the sender",
+   "content": "Customs and other formalities, ban on transhipment, insurance instructions, any other instruction the sender considers useful.",
+   "art": "Art. 6(1)(j); 6(2)(a),(e)",
+   "filled_by": "Sender",
+   "who_detail": "Sender.",
+   "when": "Before loading; may be changed later only through the right of disposal (Art. 12).",
+   "stage_first_available": 1,
+   "conditional": false,
+   "prefill": {
+    "level": "Mostly",
+    "by_whom_and_source": "Sender; the sender's forwarder or customs broker for customs and other formalities (Art. 6(1)(j))",
+    "left_for_driver": "Read it. Later changes only through the right of disposal (Art. 12).",
+    "driver_task": "Read"
+   },
+   "carrier_action": "Read and follow",
+   "carrier_do": "Read customs and other instructions and any ban on transhipment. Later changes are valid only under Art. 12.",
+   "carrier_risk": "A carrier who carries out new instructions without requiring copy 1, or who fails to carry out valid ones, is liable for the resulting loss (Art. 12(7)).",
+   "basis": "LAW+SYNTH"
+  },
+  {
+   "box": "6",
+   "legacy_box": "16",
+   "name": "Carrier",
+   "content": "Name and full address of the carrier, other references if applicable.",
+   "art": "Art. 6(1)(c)",
+   "filled_by": "Carrier",
+   "who_detail": "Carrier (or whoever makes out the note for the parties).",
+   "when": "When the note is made out.",
+   "stage_first_available": 1,
+   "conditional": false,
+   "prefill": {
+    "level": "Yes",
+    "by_whom_and_source": "Your dispatch (own master data)",
+    "left_for_driver": "Nothing.",
+    "driver_task": "Nothing"
+   },
+   "carrier_action": "Enter",
+   "carrier_do": "Enter your full legal name and address, identical to the contract and your invoice.",
+   "carrier_risk": "Identifies the carrier liable under Art. 17. Normally known in advance, so it can be pre-filled; the Convention fixes no time.",
+   "basis": "LAW+IRU+SYNTH"
+  },
+  {
+   "box": "7",
+   "legacy_box": "17",
+   "name": "Successive carrier(s)",
+   "content": "Only if several road carriers perform the carriage successively under one contract.",
+   "art": "Art. 34-35",
+   "filled_by": "Successive carrier",
+   "who_detail": "Each successive carrier.",
+   "when": "At the moment it takes over the goods (in transit).",
+   "stage_first_available": 3,
+   "conditional": true,
+   "prefill": {
+    "level": "Partly",
+    "by_whom_and_source": "Your dispatch: next carrier's name and address if a hand-over is planned",
+    "left_for_driver": "Signature, date, receipt and any reservations exist only at the hand-over in transit.",
+    "driver_task": "Later"
+   },
+   "carrier_action": "Hand over / take over",
+   "carrier_do": "If you hand the goods on: obtain a dated, signed receipt (Art. 35(1)). If you are the successive carrier: date and sign box 7, enter your name and address on copy 2, enter any reservations, give the previous carrier a receipt.",
+   "carrier_risk": "Each successive carrier is responsible for the whole operation (Art. 34); a claim can be brought against the first, the last or the carrier on whose leg the event happened (Art. 36), with recourse between carriers (Art. 37).",
+   "basis": "LAW+IRU"
+  },
+  {
+   "box": "8",
+   "legacy_box": "18",
+   "name": "Reservations and observations of the carrier",
+   "content": "Reservations (with grounds) on number of packages, marks and numbers, and on the apparent condition of the goods and packaging.",
+   "art": "Art. 8(2); 9(2)",
+   "filled_by": "Carrier",
+   "who_detail": "Carrier, countersigned by the sender if the sender agrees.",
+   "when": "On taking over the goods, before signing.",
+   "stage_first_available": 2,
+   "conditional": false,
+   "prefill": {
+    "level": "No",
+    "by_whom_and_source": "Only the risks can be anticipated: sender-loaded goods, sealed container or open vehicle in the order, packaging problems the sender announces",
+    "left_for_driver": "Everything: reservations record what the driver finds at loading (Art. 8(1)). No finding, no entry.",
+    "driver_task": "Enter if needed"
+   },
+   "carrier_action": "Enter (critical)",
+   "carrier_do": "Enter specific, reasoned reservations, also where you cannot check (sealed container, sender loaded, weather, large quantity). Write them on all copies and ask the sender to countersign. If the sender refuses, record the refusal, ideally endorsed by an official such as a customs officer (IRU).",
+   "carrier_risk": "Without specific reservations the law presumes the goods and packaging looked good and the package data matched (Art. 9(2)). A reservation binds the sender only if he expressly agrees in the note (Art. 8(2)).",
+   "basis": "LAW+IRU"
+  },
+  {
+   "box": "9",
+   "legacy_box": "5",
+   "name": "Documents handed to the carrier",
+   "content": "List of the documents the sender gives the carrier (e.g. loading list, certificates of origin, customs papers).",
+   "art": "Art. 6(2)(g); 11",
+   "filled_by": "Sender",
+   "who_detail": "Sender.",
+   "when": "Listed when the note is made out; documents are physically handed over at loading.",
+   "stage_first_available": 1,
+   "conditional": false,
+   "prefill": {
+    "level": "Partly",
+    "by_whom_and_source": "Sender, forwarder or customs broker: the announced list of documents",
+    "left_for_driver": "Check the list against the documents actually handed over and keep a receipt (Art. 11(1)).",
+    "driver_task": "Compare"
+   },
+   "carrier_action": "Check against hand-over",
+   "carrier_do": "Compare the list with what you physically received and keep a receipt.",
+   "carrier_risk": "You need not check accuracy (Art. 11(2)) but are liable as an agent for loss or incorrect use, capped at the compensation for loss of the goods (Art. 11(3)). The sender is liable for missing or irregular documents unless you were at fault (Art. 11(2)).",
+   "basis": "LAW+SYNTH"
+  },
+  {
+   "box": "10-15",
+   "legacy_box": "6-12",
+   "name": "Description of the goods",
+   "content": "Nature of goods and method of packing; number of packages, marks and numbers; gross weight or other quantity; dangerous-goods indications. The legacy template splits this into marks/numbers, number of packages, method of packing, nature of goods, statistical number, gross weight, volume, ADR class/number/letter.",
+   "art": "Art. 6(1)(f),(g),(h); 22",
+   "filled_by": "Sender",
+   "who_detail": "Sender states it; the carrier checks it (Art. 8).",
+   "when": "Before loading; checked at loading.",
+   "stage_first_available": 1,
+   "conditional": false,
+   "prefill": {
+    "level": "Mostly",
+    "by_whom_and_source": "Sender: goods, packing, number of packages, marks, gross weight and dangerous-goods data from the order; you can ask for the ADR details beforehand (Art. 22)",
+    "left_for_driver": "Check count, marks and apparent condition (Art. 8(1)); correct deviations by reservation in box 8. Weight and contents only if the sender demands it (Art. 8(3)).",
+    "driver_task": "Compare"
+   },
+   "carrier_action": "Check",
+   "carrier_do": "Check number of packages, marks and numbers and apparent condition of goods and packaging (Art. 8(1)). Check weight or contents only if the sender requires it; then enter the result and claim the cost (Art. 8(3)). Dangerous goods: insist that the exact danger is entered.",
+   "carrier_risk": "Data you did not reserve against is presumed correct against you (Art. 9(2)). Without an entry on dangerous goods the sender or consignee must prove you knew the danger (Art. 22(1)); goods you did not know to be dangerous may be unloaded or destroyed without compensation (Art. 22(2)).",
+   "basis": "LAW+IRU+S9"
+  },
+  {
+   "box": "16",
+   "legacy_box": "19",
+   "name": "Particular agreements between sender and carrier",
+   "content": "Declared value and special interest in delivery, agreed time-limit, use of open unsheeted vehicle, pallets, who loads/stows/unloads, ferry use, jurisdiction, anything else the parties find useful.",
+   "art": "Art. 6(2)(d),(f); 6(3)",
+   "filled_by": "Sender + carrier",
+   "who_detail": "Sender and carrier together.",
+   "when": "Agreed before the note is signed.",
+   "stage_first_available": 1,
+   "conditional": false,
+   "prefill": {
+    "level": "Mostly",
+    "by_whom_and_source": "Contract or transport order: declared value, time-limit, open vehicle, who loads (dispatch with the sender)",
+    "left_for_driver": "Anything agreed on site at loading.",
+    "driver_task": "Compare"
+   },
+   "carrier_action": "Agree and enter",
+   "carrier_do": "Enter what shapes your liability: declared value (Art. 24) and special interest (Art. 26) only with the surcharge agreed, the agreed time-limit, open unsheeted vehicle, who loads, stows and unloads.",
+   "carrier_risk": "Open unsheeted vehicles relieve you only if expressly agreed and specified in the note (Art. 17(4)(a)). A declaration here lifts your liability above the 8.33 SDR/kg ceiling (Arts. 23(3), 23(6), 24, 26). An agreed time-limit defines delay (Art. 19).",
+   "basis": "LAW+IRU+SYNTH"
+  },
+  {
+   "box": "17",
+   "legacy_box": "14, 20",
+   "name": "Payments relating to the contract",
+   "content": "Amounts of the carriage charges and other payments, and which party must pay them. IRU advises at least naming the paying party.",
+   "art": "Art. 6(1)(i); 6(2)(b)",
+   "filled_by": "Sender + carrier",
+   "who_detail": "Per the agreement between sender and carrier.",
+   "when": "Before signing.",
+   "stage_first_available": 1,
+   "conditional": false,
+   "prefill": {
+    "level": "Yes",
+    "by_whom_and_source": "Contract or transport order: freight and who pays; the consignee if it pays on delivery",
+    "left_for_driver": "Nothing; a disputed amount is a matter for delivery (Art. 13(2)).",
+    "driver_task": "Compare"
+   },
+   "carrier_action": "Agree and verify",
+   "carrier_do": "Confirm amounts and who pays (sender or consignee).",
+   "carrier_risk": "The consignee pays the charges shown as due on the note; if disputed, you need not deliver without security (Art. 13(2); IRU FAQ Q25).",
+   "basis": "LAW+IRU"
+  },
+  {
+   "box": "18",
+   "legacy_box": "none",
+   "name": "Other useful indications",
+   "content": "Anything useful to other parties or authorities: vehicle licence plate, load capacity, net weight, TIR carnet number or other customs document number.",
+   "art": "Art. 6(3)",
+   "filled_by": "Any party",
+   "who_detail": "Any party.",
+   "when": "Typically at loading / departure.",
+   "stage_first_available": 2,
+   "conditional": false,
+   "prefill": {
+    "level": "Mostly",
+    "by_whom_and_source": "Your dispatch: tractor and trailer plates, capacity; customs broker or customs: TIR carnet or customs document number",
+    "left_for_driver": "Plates if the vehicle is swapped before departure.",
+    "driver_task": "Compare"
+   },
+   "carrier_action": "Enter",
+   "carrier_do": "Enter tractor and trailer plates, TIR carnet or other customs document numbers.",
+   "carrier_risk": "Appears in the IRU 2007 model; the legacy template has no equivalent box. Helps at controls.",
+   "basis": "LAW+IRU"
+  },
+  {
+   "box": "19",
+   "legacy_box": "15",
+   "name": "Cash on delivery (reimbursement)",
+   "content": "Amount the carrier must collect from the consignee on delivery.",
+   "art": "Art. 6(2)(c); 21",
+   "filled_by": "Sender",
+   "who_detail": "Sender.",
+   "when": "Before loading.",
+   "stage_first_available": 1,
+   "conditional": false,
+   "prefill": {
+    "level": "Yes",
+    "by_whom_and_source": "Sender (order, COD amount)",
+    "left_for_driver": "Nothing; collect at delivery (Art. 21).",
+    "driver_task": "Compare"
+   },
+   "carrier_action": "Check, then collect",
+   "carrier_do": "Check the amount at loading; collect it before releasing the goods.",
+   "carrier_risk": "If goods are delivered without collecting it, you owe the sender compensation up to that amount (Art. 21), keeping your claim against the consignee.",
+   "basis": "LAW+IRU"
+  },
+  {
+   "box": "20",
+   "legacy_box": "header text",
+   "name": "Statement that the CMR Convention applies",
+   "content": "Pre-printed reference that the carriage is subject, notwithstanding any clause to the contrary, to the CMR Convention.",
+   "art": "Art. 6(1)(k)",
+   "filled_by": "Pre-printed",
+   "who_detail": "Pre-printed on the form.",
+   "when": "Already on the blank form.",
+   "stage_first_available": 0,
+   "conditional": false,
+   "prefill": {
+    "level": "Yes",
+    "by_whom_and_source": "The form itself: pre-printed. Use the IRU model or the national model; Belgium prescribes its own for administrative controls [S3]",
+    "left_for_driver": "Nothing.",
+    "driver_task": "Nothing"
+   },
+   "carrier_action": "Check it is present",
+   "carrier_do": "Use a form that carries the statement.",
+   "carrier_risk": "If it is missing, the carrier is liable for all expenses, loss and damage the person entitled to dispose of the goods suffers through the omission (Art. 7(3)).",
+   "basis": "LAW+IRU"
+  },
+  {
+   "box": "21",
+   "legacy_box": "21",
+   "name": "Place and date the note is established",
+   "content": "Place and date the consignment note is made out.",
+   "art": "Art. 6(1)(a)",
+   "filled_by": "Any party",
+   "who_detail": "Whoever makes out the note.",
+   "when": "When the note is made out.",
+   "stage_first_available": 1,
+   "conditional": false,
+   "prefill": {
+    "level": "Mostly",
+    "by_whom_and_source": "Whoever prepares the note: place and date of making it out",
+    "left_for_driver": "Nothing, unless the note is only made out at pickup.",
+    "driver_task": "Nothing"
+   },
+   "carrier_action": "Verify",
+   "carrier_do": "Check place and date; they also decide whether stamps may replace signatures.",
+   "carrier_risk": "Printed signatures or stamps are valid only if the law of the country where the note is made out permits (Art. 5(1)).",
+   "basis": "LAW+IRU"
+  },
+  {
+   "box": "22",
+   "legacy_box": "22",
+   "name": "Signature or stamp of the sender",
+   "content": "Sender's signature or stamp.",
+   "art": "Art. 5(1)",
+   "filled_by": "Sender",
+   "who_detail": "Sender.",
+   "when": "At loading, together with the carrier's signature.",
+   "stage_first_available": 2,
+   "conditional": false,
+   "prefill": {
+    "level": "Partly",
+    "by_whom_and_source": "Sender: signature or stamp can be printed or applied beforehand where the law of the country of issue permits (Art. 5(1))",
+    "left_for_driver": "If not pre-applied: the sender signs at loading and the driver does not leave before it is done.",
+    "driver_task": "Obtain"
+   },
+   "carrier_action": "Obtain before leaving",
+   "carrier_do": "Do not leave before the sender has signed or stamped. If he does not, ask your employer for instructions or refuse the transport (IRU).",
+   "carrier_risk": "The signed note is your best proof of what you took over. A signed note stays valid even if some boxes are empty (IRU FAQ Q9).",
+   "basis": "LAW+IRU"
+  },
+  {
+   "box": "23",
+   "legacy_box": "23",
+   "name": "Signature or stamp of the carrier",
+   "content": "Carrier's signature or stamp.",
+   "art": "Art. 5(1)",
+   "filled_by": "Carrier",
+   "who_detail": "Carrier (driver or carrier's representative).",
+   "when": "At loading, after checks and reservations.",
+   "stage_first_available": 2,
+   "conditional": false,
+   "prefill": {
+    "level": "No",
+    "by_whom_and_source": "Your own company: a printed signature or stamp is allowed where the issuing country permits (Art. 5(1)), but your signature is the receipt, so it follows the checks",
+    "left_for_driver": "The driver signs after the checks and after reservations are on the note.",
+    "driver_task": "Sign"
+   },
+   "carrier_action": "Sign last",
+   "carrier_do": "Sign only after the checks are done and reservations are on all copies.",
+   "carrier_risk": "Your signature turns the note into evidence that you received the goods as described (Art. 9(1)), unless specific reservations say otherwise (Art. 9(2)).",
+   "basis": "LAW+IRU"
+  },
+  {
+   "box": "24",
+   "legacy_box": "24",
+   "name": "Goods received - signature and stamp of the consignee",
+   "content": "Consignee's signature and stamp confirming delivery, with place, date, and the vehicle's arrival and departure times.",
+   "art": "Art. 13(1); 30",
+   "filled_by": "Consignee",
+   "who_detail": "Consignee.",
+   "when": "At delivery, after unloading.",
+   "stage_first_available": 4,
+   "conditional": false,
+   "prefill": {
+    "level": "No",
+    "by_whom_and_source": "Consignee, via the sender: agree beforehand who signs and stamps and that a confirmed copy counts as proof of delivery",
+    "left_for_driver": "Signature, stamp, place, date and times exist only at delivery.",
+    "driver_task": "Obtain (at delivery)"
+   },
+   "carrier_action": "Obtain at delivery",
+   "carrier_do": "Hand over copy 2 and the goods against receipt; get box 24 signed and stamped with place, date, arrival and departure times. Practice: have it confirmed on a copy you keep, because that is the copy you annex to the invoice.",
+   "carrier_risk": "Your proof of delivery for the invoice (IRU FAQ Q27) and evidence for waiting time. A consignee who takes delivery without reservations gives prima facie evidence the goods arrived as described (Art. 30(1)).",
+   "basis": "LAW+IRU+SYNTH"
+  }
+ ],
+ "stages": [
+  {
+   "stage": 0,
+   "label": "Blank form",
+   "state": "Blank form: only the pre-printed Convention statement (box 20) is on it."
+  },
+  {
+   "stage": 1,
+   "label": "Pre-filled before pickup",
+   "state": "Pre-filled before pickup: the sender (or your dispatch on the sender's behalf) has entered the shipment data. Nothing is signed yet. The driver will only have to compare it with the goods and documents."
+  },
+  {
+   "stage": 2,
+   "label": "At pickup: checked and signed",
+   "state": "At pickup: the driver compared, entered times and any reservations, and signed; the sender signed. The note is now 'made out' (Art. 5(1)) and the copies are split. Your liability starts (Art. 17(1))."
+  },
+  {
+   "stage": 3,
+   "label": "In transit",
+   "state": "In transit: only box 7 (successive carrier) can add to the note, plus instruction changes by the sender under Art. 12, which you may follow only against copy 1."
+  },
+  {
+   "stage": 4,
+   "label": "Delivered",
+   "state": "Delivered: the consignee signs box 24 with place, date and times. Your proof of delivery is secured; your liability for the goods ends with delivery, but claim windows run on."
+  }
+ ],
+ "process_steps": [
+  {
+   "n": 0,
+   "actor": "sender + carrier",
+   "is_carrier_step": false,
+   "action": "Conclude the contract of carriage. The note is not a condition of validity: the contract exists even if the note is missing, irregular or lost.",
+   "art": "Art. 4",
+   "basis": "LAW"
+  },
+  {
+   "n": 1,
+   "actor": "carrier",
+   "is_carrier_step": true,
+   "action": "Make sure a duly drawn-up note will exist before loading. IRU recommends demanding it because the indications determine liability. The sender or a forwarder supplies the data; if you type it in, it is on the sender's behalf (Art. 7(2)). Sender or carrier may require a separate note per vehicle, kind or lot (Art. 5(2)).",
+   "art": "Art. 4, 5(2), 6, 7(2)",
+   "basis": "LAW+IRU+SYNTH"
+  },
+  {
+   "n": 2,
+   "actor": "carrier",
+   "is_carrier_step": true,
+   "action": "Pre-fill every box that can be filled before pickup (see the pre-fill column in the box table), from the transport order, your own master data and, where needed, the sender, forwarder or customs broker. Ask the sender to confirm the data and that you may enter it. At pickup the driver then mostly compares.",
+   "art": "Art. 6, 7(1)(c), 7(2)",
+   "basis": "SYNTH"
+  },
+  {
+   "n": 3,
+   "actor": "carrier",
+   "is_carrier_step": true,
+   "action": "Arrive at loading and record the arrival time in box 3.",
+   "art": "-",
+   "basis": "IRU"
+  },
+  {
+   "n": 4,
+   "actor": "carrier",
+   "is_carrier_step": true,
+   "action": "On taking over, check number of packages, marks and numbers, and apparent condition of goods and packaging.",
+   "art": "Art. 8(1)",
+   "basis": "LAW"
+  },
+  {
+   "n": 5,
+   "actor": "carrier + sender",
+   "is_carrier_step": false,
+   "action": "Enter specific reasoned reservations (box 8) on all copies; they bind the sender only if he expressly agrees. If the sender requires weight or contents checks, do them, enter the result and claim the cost.",
+   "art": "Art. 8(2),(3); 9(2)",
+   "basis": "LAW+IRU"
+  },
+  {
+   "n": 6,
+   "actor": "sender + carrier",
+   "is_carrier_step": false,
+   "action": "Both sign or stamp (boxes 22, 23). Do not leave before the sender has signed; otherwise ask your employer or refuse the transport.",
+   "art": "Art. 5(1)",
+   "basis": "LAW+IRU"
+  },
+  {
+   "n": 7,
+   "actor": "carrier",
+   "is_carrier_step": true,
+   "action": "Take your copies: first to the sender, second travels with the goods (you carry it), third stays with you (IRU: red/blue/green plus black administrative).",
+   "art": "Art. 5(1)",
+   "basis": "LAW+IRU"
+  },
+  {
+   "n": 8,
+   "actor": "carrier",
+   "is_carrier_step": true,
+   "action": "Drive with copy 2 and the customs documents; present them at controls; note vehicle and TIR/customs references in box 18.",
+   "art": "Art. 11",
+   "basis": "IRU+UNECE"
+  },
+  {
+   "n": 9,
+   "actor": "sender",
+   "is_carrier_step": false,
+   "action": "Optional: the sender changes instructions by producing copy 1 with the new instructions entered and indemnifying you. You must refuse impossible instructions that disturb your operation or split the consignment, and say so immediately (Art. 12(5)(b),(c),(6)). Acting without copy 1 makes you liable (Art. 12(7)).",
+   "art": "Art. 12",
+   "basis": "LAW"
+  },
+  {
+   "n": 10,
+   "actor": "successive carrier",
+   "is_carrier_step": false,
+   "action": "If applicable: hand over to the next carrier and get a dated, signed receipt; the next carrier signs and dates box 7 and enters name and address on copy 2.",
+   "art": "Art. 34-35",
+   "basis": "LAW+IRU"
+  },
+  {
+   "n": 11,
+   "actor": "carrier",
+   "is_carrier_step": true,
+   "action": "If delivery as agreed becomes impossible, ask the person entitled to dispose of the goods for instructions; if delivery is impeded after arrival, ask the sender. You may unload at their expense and recover the costs; in defined cases you may sell the goods.",
+   "art": "Art. 14-16",
+   "basis": "LAW"
+  },
+  {
+   "n": 12,
+   "actor": "carrier + consignee",
+   "is_carrier_step": false,
+   "action": "On arrival the consignee may require copy 2 and the goods against receipt and pays the charges shown due. Collect any COD amount (box 19). If the charges are disputed you may keep the goods until security is given.",
+   "art": "Art. 13, 21",
+   "basis": "LAW+IRU"
+  },
+  {
+   "n": 13,
+   "actor": "consignee",
+   "is_carrier_step": false,
+   "action": "The consignee checks the goods, may make reservations, and signs and stamps box 24 with place, date and arrival/departure times.",
+   "art": "Art. 13, 30",
+   "basis": "LAW+IRU"
+  },
+  {
+   "n": 14,
+   "actor": "carrier",
+   "is_carrier_step": true,
+   "action": "Return a copy confirmed by the consignee as proof of delivery for invoicing and archive the rest. In some countries only the note counts as proof of delivery, and payers may demand the original.",
+   "art": "-",
+   "basis": "IRU+SYNTH"
+  },
+  {
+   "n": 15,
+   "actor": "customs, tax, banks, insurers, courts",
+   "is_carrier_step": false,
+   "action": "Use the note as proof (export, delivery, documentary credit, claims).",
+   "art": "-",
+   "basis": "UNECE"
+  }
+ ],
+ "carrier_checklist": [
+  {
+   "phase": "1 Before loading",
+   "items": [
+    "Ask who makes out the note and insist that a duly drawn-up note exists: its indications determine who is liable [S3].",
+    "Pre-fill the note before pickup from the transport order and your own data; ask the sender for a confirmed draft so the driver only has to compare, enter times and sign (Arts. 7(1)(c), 7(2)) [S2].",
+    "Ask the receiving warehouse (via the sender) for opening hours and for who signs and stamps box 24 [S4].",
+    "If you type in data at the sender's request, keep a written trace: Art. 7(2) presumes you acted for the sender only 'unless the contrary is proved' [S2].",
+    "Use a form with the CMR statement (Art. 6(1)(k)); if it is missing you are liable (Art. 7(3)) [S2].",
+    "Subcontracting? A new note is needed and you become the sender on it, with the sender's liability towards your subcontractor [S3]."
+   ]
+  },
+  {
+   "phase": "2 At loading",
+   "items": [
+    "Check packages, marks, numbers and apparent condition (Art. 8(1)); enter specific reservations with grounds on all copies and ask for countersignature [S2][S3].",
+    "Where you cannot check (sealed container, sender loaded, weather, large quantity) a reservation is mandatory [S3][S5].",
+    "Weight or contents checks only on the sender's demand: enter the result and claim the cost (Art. 8(3)) [S2].",
+    "Dangerous goods: make sure the exact danger and precautions are entered (Art. 22) [S2].",
+    "Record arrival and departure times in box 3 and enter agreements (declared value, open vehicle, who loads) in box 16 [S4].",
+    "Sign last. Do not leave before the sender has signed; if he will not, ask your employer or refuse the transport [S5]."
+   ]
+  },
+  {
+   "phase": "3 On the road",
+   "items": [
+    "Carry copy 2 and the customs documents; the note is requested at controls and in cabotage [S3].",
+    "You are liable as an agent for loss or misuse of the accompanying documents, capped at the compensation for lost goods (Art. 11(3)) [S2].",
+    "Follow instruction changes only against copy 1 with the new instructions entered, and with indemnity; refuse and notify at once if impossible (Art. 12(5)-(7)) [S2].",
+    "Delivery impossible: ask the person entitled to dispose of the goods (Art. 14); you may recover your costs (Art. 16(1)) [S2].",
+    "Handing on to a successive carrier: get a dated, signed receipt (Art. 35(1)) [S2]."
+   ]
+  },
+  {
+   "phase": "4 At delivery",
+   "items": [
+    "Deliver copy 2 and the goods against receipt (Art. 13(1)) [S2].",
+    "Collect the COD amount first (Art. 21) and the charges shown due on the note; if disputed, you need not deliver without security (Art. 13(2)) [S2][S3].",
+    "Let the consignee check the goods; get box 24 signed and stamped with place, date, arrival and departure times [S3].",
+    "Consignee refuses the goods or delivery is impeded: ask the sender for instructions (Art. 15) [S2]."
+   ]
+  },
+  {
+   "phase": "5 After delivery",
+   "items": [
+    "Annex a copy confirmed by the consignee to the invoice; some countries accept only the note as proof of delivery and some payers require the original [S3][S19].",
+    "Keep copy 3 and any hand-over protocol. A lost note does not void the contract (Art. 4) and other evidence can prove performance, but it makes payment harder [S2][S15].",
+    "Watch the windows: consignee reservations (7 days hidden damage, 21 days delay), lost after 30/60 days, limitation 1 or 3 years (Arts. 30, 20, 32) [S2].",
+    "On a claim: answer in writing; a written claim suspends limitation until you reject it in writing and return the documents (Art. 32(2)) [S2].",
+    "Fines or costs caused by missing or wrong documents: claim against the sender (Art. 11; IRU FAQ Q15) [S3]."
+   ]
+  }
+ ],
+ "prefill_summary": {
+  "note": "SYNTH: the Convention does not regulate pre-filling. Boxes the carrier can have filled before pickup, by whom, and the minimum left for the driver.",
+  "driver_minimum_at_pickup": [
+   "Compare the pre-filled boxes with the goods and documents in front of you (Art. 8(1)); nothing to write if they match.",
+   "Enter the actual arrival and departure times in box 3.",
+   "Enter reservations in box 8 only if the check turns up something, on all copies.",
+   "Sign box 23 last; make sure the sender has signed or stamped box 22 before leaving.",
+   "Later: box 7 at a hand-over and box 24 at delivery."
+  ],
+  "by_party": [
+   {
+    "party": "Sender (customer, or its forwarder), via the transport order",
+    "boxes": [
+     "1",
+     "2",
+     "4",
+     "5",
+     "9 (announced list)",
+     "10-15",
+     "16",
+     "17",
+     "19",
+     "22 (if stamped beforehand)",
+     "3 (planned place and date)"
+    ],
+    "why": "This is the bulk of the note. The Convention makes the sender responsible for these particulars and for 'any other particulars or instructions given by him to enable the consignment note to be made out' (Art. 7(1)(a)-(c)), and requires him to furnish documents and information for customs and other formalities (Art. 11(1)). So you can ask for all of it before pickup, ideally as a pre-filled draft."
+   },
+   {
+    "party": "Your own company (dispatch, fleet, commercial terms)",
+    "boxes": [
+     "6",
+     "3 (planned times)",
+     "18 (plates)",
+     "16 (your standard terms)",
+     "20 (your form)",
+     "21 (place and date, if you prepare the note)",
+     "7 (planned hand-over)"
+    ],
+    "why": "Everything about the carrier itself is known in advance. Pre-fill it. If you type the sender's data in, do it at the sender's request: then you are deemed to act on his behalf (Art. 7(2))."
+   },
+   {
+    "party": "Consignee, directly or through the sender",
+    "boxes": [
+     "4 (opening hours, unloading rules)",
+     "2 (contact details)",
+     "17 (who pays at delivery)",
+     "24 (agree how it signs and stamps)"
+    ],
+    "why": "The carrier rarely has its own contact with the consignee before loading, so this usually goes through the sender. The consignee's signature in box 24 cannot be pre-filled."
+   },
+   {
+    "party": "Previous or next carrier",
+    "boxes": [
+     "7 (identity and address)"
+    ],
+    "why": "Names and addresses can be agreed beforehand. Signature, date, reservations and receipt happen at the hand-over (Art. 35(1))."
+   },
+   {
+    "party": "Customs broker, forwarder or authorities",
+    "boxes": [
+     "5 (customs formalities)",
+     "9 (customs documents)",
+     "18 (TIR carnet or customs document number)"
+    ],
+    "why": "Authorities do not fill the note, but customs formalities and document numbers depend on them. Some countries prescribe their own form for administrative controls (Belgium, for example [S3])."
+   },
+   {
+    "party": "Nobody before the event",
+    "boxes": [
+     "8 (reservations)",
+     "23 (signature, best after the checks)",
+     "24 (receipt)",
+     "7 (signature)",
+     "3 (actual times)"
+    ],
+    "why": "These boxes record what happens at loading, hand-over and delivery. You can only prepare for them, for example by asking whether the goods are sender-loaded or sealed."
+   }
+  ]
+ },
+ "carrier_exposure": [
+  {
+   "risk": "Loss, damage or delay between taking over and delivery",
+   "art": "Art. 17(1), 18(1)",
+   "note": "The burden of proving a relief ground (Art. 17(2)) rests on you. Your best protection is a precise box 8 and recorded times in box 3."
+  },
+  {
+   "risk": "Special risks (open vehicle, sender/consignee loading, bad packing, inadequate marks)",
+   "art": "Art. 17(4), 18(2)",
+   "note": "You are relieved only if you establish the circumstances; the open unsheeted vehicle must be expressly agreed and specified in the note (box 16). Write loading by the sender and defective packing into box 8."
+  },
+  {
+   "risk": "Compensation ceiling",
+   "art": "Art. 23(3),(5),(6); 24; 26",
+   "note": "8.33 SDR per kg of gross weight short; delay compensation capped at the carriage charges; higher only if value or special interest is declared in the note against a surcharge."
+  },
+  {
+   "risk": "Losing the ceiling",
+   "art": "Art. 29; 41(2)",
+   "note": "Wilful misconduct, or default equivalent to it under the law of the court, removes your limits and exclusions. Clauses shifting the burden of proof or giving you the benefit of insurance are null and void."
+  },
+  {
+   "risk": "Persons you use",
+   "art": "Art. 3; 34-37",
+   "note": "You answer for your servants and agents as for yourself. Successive carriers each answer for the whole operation, with recourse against each other. Vehicle defects are not a relief ground (Art. 17(3))."
+  },
+  {
+   "risk": "Following instructions",
+   "art": "Art. 12(7)",
+   "note": "Acting without copy 1, or ignoring valid instructions, makes you liable."
+  },
+  {
+   "risk": "Cash on delivery",
+   "art": "Art. 21",
+   "note": "Delivering without collecting the amount makes you liable to the sender up to that amount."
+  },
+  {
+   "risk": "Missing CMR statement",
+   "art": "Art. 7(3)",
+   "note": "You are liable for expenses, loss and damage resulting from its absence."
+  },
+  {
+   "risk": "What you can claim from the sender",
+   "art": "Art. 7(1),(2); 8(3); 10; 11(2); 16(1); 22(2)",
+   "note": "Loss from inaccurate particulars, defective packing not apparent to you, missing or inadequate documents, costs of requests for instructions, cost of checks you were asked to do, dangerous goods you did not know about."
+  }
+ ],
+ "completion_levels": [
+  {
+   "level": 1,
+   "name": "Made out",
+   "condition": "Signed or stamped by sender and carrier with the mandatory particulars of Art. 6(1).",
+   "when": "End of loading",
+   "art": "Art. 5(1), 6(1)",
+   "basis": "LAW; level is SYNTH"
+  },
+  {
+   "level": 2,
+   "name": "Ready to leave (carrier gate)",
+   "condition": "Every box that applies is filled and verified against the order, reservations are on all copies, the sender has signed, copies are split and copy 2 is on board.",
+   "when": "Departure",
+   "art": "Art. 5(1), 6, 8",
+   "basis": "SYNTH"
+  },
+  {
+   "level": 3,
+   "name": "Delivered, proof secured",
+   "condition": "Consignee signed and stamped box 24 with place, date and times; any reservations are written on the note; a confirmed copy is in your hands.",
+   "when": "Delivery",
+   "art": "Art. 13, 30; IRU FAQ Q27",
+   "basis": "SYNTH+IRU"
+  },
+  {
+   "level": 4,
+   "name": "Closed",
+   "condition": "Confirmed copy sent or annexed to the invoice, note archived, successive-carrier receipts filed. Claim windows still run: 7/21 days for the consignee, 1 or 3 years for actions.",
+   "when": "After delivery",
+   "art": "Art. 30, 32",
+   "basis": "SYNTH"
+  }
+ ],
+ "completion_caveat": "The Convention does not define 'completely filled out'. IRU FAQ Q9: the note remains valid if some boxes are empty, provided it is signed; absence or irregularity of the note never voids the contract (Art. 4). The four levels are a carrier-oriented synthesis.",
+ "deadlines": [
+  {
+   "what": "Reservation by consignee, apparent loss or damage",
+   "limit": "at the latest at delivery",
+   "art": "Art. 30(1)",
+   "carrier_note": "Otherwise taking delivery is prima facie evidence the goods were as described in the note."
+  },
+  {
+   "what": "Reservation, non-apparent loss or damage",
+   "limit": "in writing within 7 days of delivery (Sundays and public holidays excepted); likewise within 7 days of a joint check",
+   "art": "Art. 30(1),(2)",
+   "carrier_note": "After that it is much harder for the claimant."
+  },
+  {
+   "what": "Reservation, delay",
+   "limit": "in writing within 21 days from when goods were placed at the consignee's disposal, otherwise no compensation for delay",
+   "art": "Art. 30(3)",
+   "carrier_note": "Delay compensation is capped at the carriage charges (Art. 23(5))."
+  },
+  {
+   "what": "Goods treated as lost",
+   "limit": "not delivered within 30 days after the agreed time-limit, or 60 days after taking over if none agreed",
+   "art": "Art. 20(1)",
+   "carrier_note": "Why the taking-over date in box 3 matters."
+  },
+  {
+   "what": "Limitation of actions",
+   "limit": "1 year (3 years for wilful misconduct) from delivery (partial loss/damage/delay); from the 30th day after the agreed time-limit or the 60th day after taking over (total loss); 3 months after the contract (other cases)",
+   "art": "Art. 32(1)",
+   "carrier_note": "A written claim suspends the period until you reject it in writing and return the documents (Art. 32(2))."
+  }
+ ],
+ "liability_limit": "Art. 23(3) as amended by the 1978 Protocol: 8.33 SDR per kg of gross weight short, unless a higher value or special interest is declared in the note (Arts. 24, 26). Limits lost on wilful misconduct or equivalent default (Art. 29).",
+ "paper_touchpoints": [
+  {
+   "phase": "Before loading",
+   "touchpoint": "Note printed or prepared by sender, forwarder or you",
+   "basis_in_law": "Someone must produce a multi-copy form with the Art. 6 data.",
+   "pain": "Data already exists in the transport order; re-typed by hand or printed."
+  },
+  {
+   "phase": "Loading",
+   "touchpoint": "Two signatures or stamps; reservations written on all copies; sender countersignature",
+   "basis_in_law": "Art. 5(1): signatures may be printed or replaced by stamps if the law of the country of issue permits. Art. 8(2): reservations bind the sender only if he agrees in the note.",
+   "pain": "The driver waits for the sender's signature; handwritten reservations on every copy."
+  },
+  {
+   "phase": "On the road",
+   "touchpoint": "Copy 2 on board, shown at road and border controls",
+   "basis_in_law": "Most countries treat the note as a control document; absence may be sanctioned (IRU FAQ Q8).",
+   "pain": "Folder in the cab, handed through the window at each check."
+  },
+  {
+   "phase": "On the road",
+   "touchpoint": "Customs and other documents travel with the note",
+   "basis_in_law": "Art. 11(1): the sender attaches them or places them at your disposal; you are liable as an agent for loss (Art. 11(3)).",
+   "pain": "Physical folder that can be lost or incomplete."
+  },
+  {
+   "phase": "On the road",
+   "touchpoint": "Instruction change needs copy 1",
+   "basis_in_law": "Art. 12(5)(a): the sender must produce copy 1 with the new instructions entered, or you are liable (Art. 12(7)).",
+   "pain": "The only proof of the right to instruct is a paper copy held by the sender, not by you."
+  },
+  {
+   "phase": "Delivery",
+   "touchpoint": "Copy 2 handed over against receipt; consignee signs and stamps box 24 with times",
+   "basis_in_law": "Art. 13(1); IRU model.",
+   "pain": "Waiting at the gate for a signature; stamps and handwriting."
+  },
+  {
+   "phase": "After delivery",
+   "touchpoint": "Confirmed copy returned and annexed to the invoice",
+   "basis_in_law": "IRU FAQ Q27: no CMR provision forbids payment against proof of delivery; in some countries only the note counts. Example: a forwarder's order pays against original signed and stamped CMR (S19).",
+   "pain": "Posting or scanning copies; payment delayed if the copy is missing or unclear."
+  },
+  {
+   "phase": "After delivery",
+   "touchpoint": "Scanning, classifying and archiving for audits and claims",
+   "basis_in_law": "Claim windows of 7/21 days and 1/3 years (Arts. 30, 32).",
+   "pain": "Back-office effort. A lost note does not void the contract (Art. 4) but weakens your proof [S15]."
+  }
+ ],
+ "digitisation_points": [
+  {
+   "topic": "Signatures",
+   "text": "Art. 5(1) already allows printed signatures or stamps if the law of the country of issue permits; the eCMR Protocol (Art. 3) allows a reliable electronic signature [S2][S7]."
+  },
+  {
+   "topic": "Equivalence",
+   "text": "eCMR Protocol Art. 2: a compliant electronic note is equivalent to the paper note [S7]. Only CMR parties can accede; 38 eCMR parties in Feb 2025 [S8], and the 43rd (Serbia) acceded in Aug 2026 per trade press [S13]; UN depositary notices confirm 2026 accessions such as Montenegro [S14]."
+  },
+  {
+   "topic": "Authorities",
+   "text": "Regulation (EU) 2020/1056 (eFTI): from 9 July 2027 Member State authorities must accept regulatory freight information shared via certified eFTI platforms [S11]. Operators are not obliged to use it and keep the right to present paper [S12]."
+  },
+  {
+   "topic": "What the Protocol leaves to the parties",
+   "text": "The parties must agree procedures for issuing, integrity, proving entitlement, confirming delivery, amendments and a paper fallback (eCMR Art. 5) [S7]. For the carrier the open points are: how copy 1 is produced for an instruction change, how reservations are countersigned, how the consignee's box 24 confirmation and times are captured, and what the driver shows at a roadside check. This list is the file's own synthesis."
+  }
+ ],
+ "special_cases": [
+  {
+   "case": "Successive carriers (Arts. 34-37)",
+   "text": "One contract, one note, several road carriers. Each becomes a party by accepting goods and note and answers for the whole operation. If you hand on, get a dated signed receipt; if you take over, sign box 7 and enter name and address on copy 2. Claims may be brought against the first, the last or the carrier on whose leg the event happened; the one who paid has recourse against the others."
+  },
+  {
+   "case": "You subcontract (IRU FAQ Q23)",
+   "text": "The subcontracted carrier is not a party to your contract. A new note is made out for it with you entered as the sender, which gives you the sender's duties and liabilities (Arts. 7, 10, 11) towards your subcontractor. You stay liable to your own sender and consignee for the subcontractor's acts and omissions (Art. 3)."
+  },
+  {
+   "case": "Several vehicles, kinds or lots (Art. 5(2))",
+   "text": "The sender or the carrier may require a separate note for each vehicle, each kind of goods or each lot."
+  },
+  {
+   "case": "Delivery impossible (Arts. 14-16)",
+   "text": "Ask the person entitled to dispose of the goods; you may unload at their expense and, in defined cases, sell the goods. You recover your costs unless caused by your own wrongful act or neglect."
+  },
+  {
+   "case": "Sender will not countersign reservations",
+   "text": "The Convention has no rule, but the sender is not bound by reservations unless he agrees (Art. 8(2)). Record the refusal, if possible together with the sender; it carries more weight if endorsed by an official such as a customs officer (IRU FAQ Q14)."
+  },
+  {
+   "case": "Sealed container or sender-loaded goods",
+   "text": "You cannot check the packages: enter a reservation on all copies (IRU FAQ Q13; driver checklist wording [S5])."
+  },
+  {
+   "case": "Consignee will not pay the charges",
+   "text": "If the amount is shown as due on the note and he disputes it, you need not deliver unless security is given (Art. 13(2); IRU FAQ Q25)."
+  },
+  {
+   "case": "Fine or loss caused by the sender",
+   "text": "You can claim against the sender for damage from absent, inadequate or irregular documents and information (Art. 11(2); IRU FAQ Q15)."
+  },
+  {
+   "case": "Dangerous goods (Art. 22)",
+   "text": "The sender must tell you the exact danger. If it was not entered in the note, the sender or consignee must prove by other means that you knew."
+  }
+ ],
+ "ecmr": {
+  "legal_basis": "Additional Protocol to the CMR concerning the Electronic Consignment Note (adopted 2008, in force 5 June 2011). Only CMR parties can join. 38 parties in Feb 2025 (secondary); Serbia reported as 43rd in Aug 2026 (secondary, in force 2 Nov 2026); UN depositary notices confirm 2026 accessions (Albania, Montenegro).",
+  "articles": {
+   "Equivalence (Art. 2)": "A compliant electronic note is equivalent to the paper note, with the same evidentiary value and effects.",
+   "Signatures (Art. 3)": "Authenticated with a reliable electronic signature linked to the note. Reliability is presumed if it is uniquely linked to the signatory, identifies them, is under their sole control, and makes later changes detectable.",
+   "Content and integrity (Art. 4)": "Same particulars as the paper note. Amendments must be detectable and the original particulars preserved.",
+   "Parties must agree procedures (Art. 5)": "On issuing and delivering the note, integrity, proving entitlement, confirming delivery, amendments and a possible fallback to paper. The Protocol itself does not define these processes.",
+   "Supporting documents (Art. 6)": "On request the carrier gives the sender a receipt and the information needed to access the electronic note. Customs and other documents may be supplied electronically if linked to the note with assured integrity.",
+   "Open design question (UNECE)": "A UNECE paper notes there are no internationally agreed procedures for electronic signature of the note and recommends one international eCMR registry; trust failures would send the market back to paper [S6]."
+  },
+  "eu_efti": "Regulation (EU) 2020/1056: from 9 July 2027 Member State authorities must accept regulatory freight information shared via certified eFTI platforms (European Commission). Operators are not obliged to provide data electronically and keep the right to present paper (Implementing Regulation 2025/2243 recital).",
+  "basis": "UNECE + EC + SECONDARY"
+ },
+ "sources": [
+  {
+   "id": "S1",
+   "level": "LAW",
+   "title": "CMR Convention, certified copy of the original 1956 text (UN Treaty Collection, Ch. XI-B-11)",
+   "url": "https://treaties.un.org/doc/Treaties/1961/07/19610702%2001-56%20AM/Ch_XI_B_11.pdf",
+   "used_for": "Articles 4-16, 30-36 (Art. 6 particulars, Art. 7 sender liability, Art. 8 checks)."
+  },
+  {
+   "id": "S2",
+   "level": "LAW",
+   "title": "CMR Convention, consolidated text as amended by the 1978 Protocol (University of Oslo treaty library)",
+   "url": "https://jus.uio.no/english/services/library/treaties/07/7-02/cmr-consolidated.html",
+   "used_for": "Full text re-read on 21 Oct 2026 for the carrier view: Arts. 3, 7-26, 29-41 (liability, burden of proof, limits, claims, successive carriers); Art. 23(3) as amended (8.33 SDR per kg)."
+  },
+  {
+   "id": "S3",
+   "level": "IRU",
+   "title": "IRU - CMR Frequently Asked Questions",
+   "url": "https://www.iru.org/system/files/CMR%20%E2%80%93%20Frequently%20Asked%20Questions.pdf",
+   "used_for": "Re-read on 21 Oct 2026: purpose of the note (Q8), valid with empty boxes (Q9), carrier checks and reservations (Q12-14), claims against the sender (Q15), successive vs sub-contracted carriers (Q23), carrier's right to withhold goods (Q25), proof of delivery (Q27)."
+  },
+  {
+   "id": "S4",
+   "level": "IRU",
+   "title": "IRU - How to fill in the CMR consignment note (IRU model 2007)",
+   "url": "https://www.iru.org/sites/default/files/2017-01/how-to-fill-cmr-model-iru-2007-en.pdf",
+   "used_for": "Box-by-box guidance (boxes 1-24), the four coloured copies. Read in the first research round (19 Oct 2026)."
+  },
+  {
+   "id": "S5",
+   "level": "IRU",
+   "title": "IRU - CMR Driver Checklist",
+   "url": "https://www-int.iru.org/sites/default/files/2017-01/cmr-driver-checklist-en.pdf",
+   "used_for": "Re-read on 21 Oct 2026: standard reservation wordings, do not leave before the sender has signed, box-numbering footnote."
+  },
+  {
+   "id": "S6",
+   "level": "UNECE",
+   "title": "UNECE Working Party on Road Transport, ECE/TRANS/SC.1/2021/3 - High level architecture of future eCMR system (hosted by the Italian eCMR project)",
+   "url": "https://ecmritaly.unioncamere.it/uploads/normative/ece-trans-sc1-2021-3e%20_0.pdf",
+   "used_for": "Direct and indirect users of the note, evidential vs control function."
+  },
+  {
+   "id": "S7",
+   "level": "UNECE",
+   "title": "Additional Protocol to the CMR concerning the Electronic Consignment Note (text as ECE/TRANS/2008/14, reproduced in UNIDROIT C.D.(87)14(a))",
+   "url": "https://unidroit.org/english/governments/councildocuments/2008session/cd87-14a-e.pdf",
+   "used_for": "Articles 1-6 of the eCMR Protocol."
+  },
+  {
+   "id": "S8",
+   "level": "SECONDARY",
+   "title": "UN Group of Experts on operationalization of eCMR - report summary (Dutch trade-body host SVA)",
+   "url": "https://www.sva.nl/blog/ecmr-informatie-14/report-part-i-recommended-conceptual-and-functional-specifications-of-the-future-ecmr-system-s-541",
+   "used_for": "58 CMR contracting parties as of Oct 2025; 38 eCMR parties as of Feb 2025."
+  },
+  {
+   "id": "S9",
+   "level": "SECONDARY",
+   "title": "Incodocs - CMR International Consignment Note template (legacy 24-box layout)",
+   "url": "https://incodocs.com/templates/pdfs/CMR%20Consignment%20Note.pdf",
+   "used_for": "Legacy box numbering cross-reference only."
+  },
+  {
+   "id": "S10",
+   "level": "SECONDARY",
+   "title": "Mondaq - The content and functions of the consignment note under the CMR (legal commentary)",
+   "url": "https://www.mondaq.co.uk/turkey/rail-road--cycling/170492/",
+   "used_for": "Commentary: no explicit rule on who drafts the note; Art. 7 points to the sender; not a document of title."
+  },
+  {
+   "id": "S11",
+   "level": "EC",
+   "title": "European Commission - eFTI Regulation (transport.ec.europa.eu)",
+   "url": "https://transport.ec.europa.eu/transport-themes/logistics-and-multimodal-transport/efti-regulation_en",
+   "used_for": "Official: from 9 July 2027 Member State authorities must accept information shared via certified eFTI platforms (confirmed 21 Oct 2026; replaces the trade-press source used in version 1)."
+  },
+  {
+   "id": "S12",
+   "level": "EC",
+   "title": "Commission Implementing Regulation (EU) 2025/2243 on eFTI platforms (EUR-Lex)",
+   "url": "https://eur-lex.europa.eu/eli/reg_impl/2025/2243/oj",
+   "used_for": "Official: operators are not obliged to make data available electronically and keep the right to present paper (referring to Art. 4 of Regulation 2020/1056)."
+  },
+  {
+   "id": "S13",
+   "level": "SECONDARY",
+   "title": "trans.info - Serbia joins e-CMR",
+   "url": "https://trans.info/pl/serbia-dolacza-do-e-cmr-497496",
+   "used_for": "Serbia acceded 4 Aug 2026, in force 2 Nov 2026, described as the 43rd party; Albania (6 Jul 2026), North Macedonia (26 Jul 2026), Montenegro (4 Oct 2026)."
+  },
+  {
+   "id": "S14",
+   "level": "UN",
+   "title": "UN depositary notification C.N.266.2026.TREATIES-XI.B.11.b (Montenegro accedes to the eCMR Protocol)",
+   "url": "https://treaties.un.org/doc/Publication/CN/2026/CN.266.2026-Frn.pdf",
+   "used_for": "Official confirmation of a 2026 eCMR accession (in force for Montenegro 4 Oct 2026); a similar notice exists for Albania (C.N.129.2026)."
+  },
+  {
+   "id": "S15",
+   "level": "SECONDARY",
+   "title": "trans.info - You lost your consignment note, so you're not getting paid? (lawyer's commentary)",
+   "url": "https://trans.info/en/you-lost-your-consignment-note-so-you-re-not-getting-paid-by-the-customer-our-lawyer-explains-196822",
+   "used_for": "A lost note does not void the contract (Art. 4); other evidence such as a hand-over protocol can prove the handed-over quantity."
+  },
+  {
+   "id": "S16",
+   "level": "SECONDARY",
+   "title": "FIELDEAS - Who is responsible for emission of the eCMR?",
+   "url": "https://www.fieldeas.com/en/?p=16593",
+   "used_for": "Reading that the sender provides the data; the carrier is signatory and verifier, not obliged to issue the note."
+  },
+  {
+   "id": "S17",
+   "level": "SECONDARY",
+   "title": "NI Business Info - The CMR note: key road transport document (UK government information site)",
+   "url": "https://www.nibusinessinfo.co.uk/content/cmr-note-key-road-transport-document",
+   "used_for": "The trader may have a forwarder or the carrier fill in the note but remains responsible for accuracy."
+  },
+  {
+   "id": "S18",
+   "level": "SECONDARY",
+   "title": "RTITB - What your LGV drivers need to know about CMR notes",
+   "url": "https://rtitb.com/what-your-lgv-drivers-need-to-know-about-cmr-notes-for-international-haulage",
+   "used_for": "Driver duty to verify the load, check the note and record reservations; failure exposes the operator to a claim."
+  },
+  {
+   "id": "S19",
+   "level": "SECONDARY",
+   "title": "cargo-partner - Transport order terms (Bulgaria), example of a forwarder's payment terms",
+   "url": "https://www.cargo-partner.com/fileadmin/public/Legal_Downloads/BG/BG_EN_Transport_Order_CP.pdf",
+   "used_for": "Example only: payment against original invoice and signed, stamped CMR / POD, a clean CMR without reservations earning a discount."
+  }
+ ],
+ "known_gaps": [
+  "The UNECE website blocked automated access; the Convention text was read from the UN Treaty Collection and University of Oslo copies.",
+  "National enforcement rules (what exactly must be carried, per country) were not researched beyond IRU's statement that most countries require the note on board and that Belgium prescribes its own model for administrative controls.",
+  "The 'Carrier's action' and 'risk if skipped' columns, the checklist, the carrier completion levels and the digitisation points are this file's synthesis from the cited articles and IRU advice. They are not legal advice and not an authority.",
+  "Which copy the consignee signs in box 24 is practice, not fixed by the Convention (Art. 13(1) says copy 2 goes to the consignee). Check how your customers and payers handle it.",
+  "Counts of CMR and eCMR parties come from secondary hosts; check UNECE and the UN Treaty Collection for current numbers.",
+  "IRU FAQ Q26 and Art. 32(2) read differently on whether rejecting a claim keeps limitation suspended; this file follows the Convention text."
+ ]
+}
+</script>
+
+<script>
+(function(){
+  var stages = {"0": "Blank form: only the pre-printed Convention statement (box 20) is on it.", "1": "Pre-filled before pickup: the sender (or your dispatch on the sender's behalf) has entered the shipment data. Nothing is signed yet. The driver will only have to compare it with the goods and documents.", "2": "At pickup: the driver compared, entered times and any reservations, and signed; the sender signed. The note is now 'made out' (Art. 5(1)) and the copies are split. Your liability starts (Art. 17(1)).", "3": "In transit: only box 7 (successive carrier) can add to the note, plus instruction changes by the sender under Art. 12, which you may follow only against copy 1.", "4": "Delivered: the consignee signs box 24 with place, date and times. Your proof of delivery is secured; your liability for the goods ends with delivery, but claim windows run on."};
+  var btns = document.querySelectorAll('[data-stage-btn]');
+  var cells = document.querySelectorAll('.fcell');
+  var desc = document.getElementById('stage-desc');
+  function setStage(n){
+    cells.forEach(function(c){ c.classList.toggle('pending', Number(c.getAttribute('data-stage')) > n); });
+    btns.forEach(function(b){ b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-stage-btn')) === n)); });
+    if (desc) desc.textContent = stages[String(n)] || '';
+  }
+  btns.forEach(function(b){ b.addEventListener('click', function(){ setStage(Number(b.getAttribute('data-stage-btn'))); }); });
+  setStage(4);
+  var jv = document.getElementById('json-view'), jd = document.getElementById('cmr-data');
+  if (jv && jd) jv.textContent = jd.textContent.trim();
+})();
+</script>
+</body>
+</html>
