@@ -1,0 +1,36 @@
+{
+  "version": "2026-11-02.1",
+  "checkedOn": "2026-11-02",
+  "staleAfterDays": 90,
+  "sources": [
+    {
+      "title": "FIELDEAS - In which countries is the eCMR protocol accepted? (list incl. 2026 accessions)",
+      "url": "https://www.fieldeas.com/en/ecmr-protocol-spain-other-countries/"
+    },
+    {
+      "title": "Netherlands treaty database - e-CMR Protocol parties (entry-into-force dates for 2023-2026 accessions)",
+      "url": "https://treatydatabase.overheid.nl/en/Treaty/Details/011748_w"
+    },
+    {
+      "title": "UN Treaty Collection XI-B-11-b (authoritative; verify before demo)",
+      "url": "https://treaties.un.org/doc/Publication/MTDSG/Volume%20I/Chapter%20XI/XI-B-11-b.en.xml"
+    },
+    {
+      "title": "European Union - EU countries",
+      "url": "https://european-union.europa.eu/principles-countries-history/eu-countries_en"
+    },
+    {
+      "title": "Natural Earth 1:50m Cultural Vectors, Admin 0 - Countries (public domain), GeoJSON via nvkelso/natural-earth-vector",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson",
+      "file": "data/borders/ne_50m_admin_0_countries.geojson",
+      "fetchedOn": "2026-11-02",
+      "license": "public domain",
+      "fetchedBy": "scripts/fetch-borders.ts"
+    }
+  ],
+  "notes": [
+    "Route rules engine arrives in Phase 2",
+    "Rule data files: data/ecmr-parties.json, data/eu-members.json; borders in data/borders/",
+    "Route checker output is advisory only"
+  ]
+}
