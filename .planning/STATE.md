@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 1 UI-SPEC approved
-last_updated: "2026-11-02T16:38:55.010Z"
-last_activity: 2026-11-02 -- Phase 01 planning complete
+stopped_at: Completed 01-01-PLAN.md
+last_updated: "2026-11-02T18:37:37.030Z"
+last_activity: 2026-11-02
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 12
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-02)
 
 **Core value:** A signed paper or digital CMR after delivery (POD, box 24) becomes a checked, order-matched digital record within a minute of DSV first touching it, with no manual typing in the back office.
-**Current focus:** Phase 1 - Kernel and Module B walking skeleton (deployed)
+**Current focus:** Phase 01 — kernel-and-module-b-walking-skeleton-deployed
 
 ## Current Position
 
-Phase: 1 of 4 (Kernel and Module B walking skeleton)
-Plan: 0 of 1 in current phase
+Phase: 01 (kernel-and-module-b-walking-skeleton-deployed) — EXECUTING
+Plan: 2 of 12
 Status: Ready to execute
-Last activity: 2026-11-02 -- Phase 01 planning complete
+Last activity: 2026-11-02
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [█░░░░░░░░░] 8%
 
 ## Performance Metrics
 
@@ -52,6 +52,7 @@ Progress: [░░░░░░░░░░] 0%
 - Trend: -
 
 *Updated after each plan completion*
+| Phase 01 P01 | 45min | 3 tasks | 40 files |
 
 ## Accumulated Context
 
@@ -65,6 +66,8 @@ Recent decisions affecting current work:
 - [Roadmap]: Webhook outbox rows are written by the Phase 1 kernel; the dispatcher, retries and API arrive in Phase 2
 - [Roadmap]: Orders page (FR-O-04) sits in Phase 3 because its create-CMR action needs Module A
 - [Roadmap]: Stretch (v2) items from REQUIREMENTS.md are not mapped to any phase
+- [Phase 01]: Plan 01-01: Spike S1 passed (pg-boss fromPrisma(tx) on Prisma 7.10.1); S2 passed (long-path build in place)
+- [Phase 01]: Plan 01-01: env and prisma are lazy Proxies; package.json type=module; pino-pretty is a runtime dependency
 
 ### Pending Todos
 
@@ -87,6 +90,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-02T15:54:34.624Z
-Stopped at: Phase 1 UI-SPEC approved
-Resume file: .planning/phases/01-kernel-and-module-b-walking-skeleton-deployed/01-UI-SPEC.md
+Last session: 2026-11-02T18:37:36.982Z
+Stopped at: Completed 01-01-PLAN.md
+Resume file: None

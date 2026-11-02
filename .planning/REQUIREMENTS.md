@@ -8,10 +8,10 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 ## v1 Requirements
 
 ### Foundation (FND)
-- [ ] **FND-01**: Repo scaffold: Next.js App Router, TS strict, Tailwind PWA, Prisma 7.10.1 + Postgres (Docker Compose), pg-boss, next-intl skeleton, ESLint/Prettier, Vitest, Playwright, CI, `.env.example`, `.gitattributes`, `docs/PROGRESS.md`, all `pnpm` commands from CLAUDE.md
+- [x] **FND-01**: Repo scaffold: Next.js App Router, TS strict, Tailwind PWA, Prisma 7.10.1 + Postgres (Docker Compose), pg-boss, next-intl skeleton, ESLint/Prettier, Vitest, Playwright, CI, `.env.example`, `.gitattributes`, `docs/PROGRESS.md`, all `pnpm` commands from CLAUDE.md
 - [ ] **FND-02**: Single mutation kernel (`mutate()`) is the only writer of versions, audit events, projection columns, webhook delivery rows and jobs, in one transaction (SPEC §24.1)
 - [ ] **FND-03**: `Storage` interface with Postgres `bytea` implementation; originals stored as exact received bytes with sha256 (NFR-06 reworded)
-- [ ] **FND-04**: pg-boss worker bootstrap via `instrumentation.ts` (nodejs only, `globalThis` singleton), queues `extract`, `route`, `webhook`, `email`, short job expiry, stuck-`PROCESSING` sweeper
+- [x] **FND-04**: pg-boss worker bootstrap via `instrumentation.ts` (nodejs only, `globalThis` singleton), queues `extract`, `route`, `webhook`, `email`, short job expiry, stuck-`PROCESSING` sweeper
 - [ ] **FND-05**: Data files `data/ecmr-parties.json`, `eu-members.json`, `route-rules-meta.json`, Natural Earth borders, each with `checkedOn` and sources
 - [ ] **FND-06**: Seed of the 10 mock DSV orders (SPEC §19), an API key and back-office users
 - [ ] **FND-07**: Fixture generator (`scripts/make-fixture-cmrs.ts`) and `pnpm eval:extract` with per-field accuracy and false-signature rate
@@ -134,10 +134,10 @@ Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FND-01 | Phase 1 | Pending |
+| FND-01 | Phase 1 | Complete |
 | FND-02 | Phase 1 | Pending |
 | FND-03 | Phase 1 | Pending |
-| FND-04 | Phase 1 | Pending |
+| FND-04 | Phase 1 | Complete |
 | FND-05 | Phase 1 | Pending |
 | FND-06 | Phase 1 | Pending |
 | FND-07 | Phase 1 | Pending |
