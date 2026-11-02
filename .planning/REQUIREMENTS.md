@@ -42,8 +42,8 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [x] **FR-B-14**: Order matching (exact ref, then scored candidates MATCHED / SUGGESTED / UNMATCHED)
 - [x] **FR-B-15**: Compare extracted data with matched order, mismatches become issues
 - [x] **FR-B-16**: Status polling and "finish in background" message with receipt
-- [ ] **FR-B-17**: Confirm screen with key fields, amber low-confidence fields, version 2
-- [ ] **FR-B-18**: Done screen with receipt number and verify QR
+- [x] **FR-B-17**: Confirm screen with key fields, amber low-confidence fields, version 2
+- [x] **FR-B-18**: Done screen with receipt number and verify QR
 - [x] **FR-B-19**: Blocking POD hint when box 24 signature not found
 - [x] **FR-B-20**: Auto-approval on independent signals (SPEC §24.3), webhooks `cmr.approved` / `cmr.needs_review`
 
@@ -164,8 +164,8 @@ Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped
 | FR-B-14 | Phase 1 | Complete |
 | FR-B-15 | Phase 1 | Complete |
 | FR-B-16 | Phase 1 | Complete |
-| FR-B-17 | Phase 1 | Pending |
-| FR-B-18 | Phase 1 | Pending |
+| FR-B-17 | Phase 1 | Complete |
+| FR-B-18 | Phase 1 | Complete |
 | FR-B-19 | Phase 1 | Complete |
 | FR-B-20 | Phase 1 | Complete |
 | FR-O-01 | Phase 1 | Complete |
