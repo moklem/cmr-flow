@@ -1,0 +1,29 @@
+{
+  "id": "mock-fixture",
+  "model": "mock/failure",
+  "provider": "mock",
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "call_mock",
+            "type": "function",
+            "function": {
+              "name": "submit_cmr_extraction",
+              "arguments": "{\"senderName\":12345,\"senderAddress\":\"Speicherstrasse 9\",\"senderPostcode\":\"20457\",\"senderCity\":\"Hamburg\",\"senderCountry\":\"DE\",\"consigneeName\":{\"v\":\"Wartha Hurtownia Test Sp. z o.o.\",\"c\":0.95},\"consigneeAddress\":\"ulica Magazynowa 4\",\"consigneePostcode\":\"61-001\",\"consigneeCity\":\"Poznań\",\"consigneeCountry\":\"PL\",\"carrierName\":\"Rheinbogen Frachtkontor Test GmbH\",\"carrierAddress\":\"Zollhofstrasse 7\",\"carrierPostcode\":\"47119\",\"carrierCity\":\"Duisburg\",\"carrierCountry\":\"DE\",\"takingOverAddress\":null,\"takingOverPostcode\":\"20457\",\"takingOverCity\":\"Hamburg\",\"takingOverCountry\":\"DE\",\"takingOverDate\":\"@today-3d\",\"takingOverArrivalTime\":null,\"takingOverDepartureTime\":null,\"deliveryAddress\":\"ulica Magazynowa 4\",\"deliveryPostcode\":\"61-001\",\"deliveryCity\":{\"v\":\"Poznań\",\"c\":0.95},\"deliveryCountry\":{\"v\":\"PL\",\"c\":0.96},\"deliveryOpeningHours\":null,\"establishedPlace\":\"Hamburg\",\"establishedDate\":\"@today-3d\",\"senderInstructions\":null,\"documentsHandedOver\":[\"delivery note\"],\"agreements\":null,\"paymentsPayer\":\"sender\",\"paymentsText\":\"Carriage paid\",\"codAmount\":null,\"codCurrency\":null,\"tractorPlate\":[\"HH-TS 1002\"],\"trailerPlate\":\"HH-TR 2002\",\"customsDocNo\":null,\"dsvOrderRef\":{\"v\":\"DSV-RD-2026-100002\",\"c\":0.93},\"carrierReservationsPresent\":{\"v\":false,\"c\":0.9},\"carrierReservationsText\":null,\"carrierReservationsCountersigned\":null,\"consigneeReservationsPresent\":{\"v\":false,\"c\":0.9},\"consigneeReservationsText\":null,\"consigneeReservationsTextEn\":null,\"senderSignaturePresent\":{\"v\":true,\"c\":0.92},\"senderStampPresent\":null,\"senderSignerName\":null,\"senderSignedAt\":\"@today-3d\",\"carrierSignaturePresent\":{\"v\":true,\"c\":0.92},\"carrierStampPresent\":null,\"carrierSignerName\":null,\"carrierSignedAt\":\"@today-3d\",\"consigneeSignaturePresent\":{\"v\":true,\"c\":0.9},\"consigneeStampPresent\":{\"v\":true,\"c\":0.88},\"consigneeSignerName\":null,\"consigneeSignedAt\":null,\"consigneeReceiptPlace\":\"Poznań\",\"consigneeReceiptDate\":{\"v\":\"@today-1d\",\"c\":0.9},\"consigneeArrivalTime\":\"09:30\",\"consigneeDepartureTime\":null,\"documentType\":\"cmr\",\"formLayout\":\"IRU2007\",\"cmrPrintedNumber\":\"T-0002\",\"languageDetected\":\"en\",\"documentTypeConfidence\":0.97,\"goods\":[{\"marks\":\"EH 1-24\",\"packages\":24,\"packing\":\"pallets\",\"nature\":\"Household goods\",\"grossWeightText\":\"12.500 kg\",\"grossWeightKg\":12500,\"volumeM3\":48,\"unNumber\":null,\"adrClass\":null}],\"goodsConfidence\":0.92,\"pageNotes\":[]}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0
+  }
+}

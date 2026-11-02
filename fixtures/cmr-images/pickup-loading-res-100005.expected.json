@@ -1,0 +1,134 @@
+{
+  "referenceDate": "2026-11-02",
+  "documentType": "cmr",
+  "handwritten": [
+    "consigneeReceiptPlace",
+    "consigneeReceiptDate",
+    "consigneeArrivalTime",
+    "consigneeReservationsText",
+    "carrierReservationsText",
+    "consigneeSignaturePresent",
+    "consigneeStampPresent",
+    "consigneeReservationsPresent",
+    "carrierReservationsPresent"
+  ],
+  "wire": {
+    "senderName": "Rhodanie Cuir Test SAS",
+    "senderAddress": "Rue du Port 8",
+    "senderPostcode": "69007",
+    "senderCity": "Lyon",
+    "senderCountry": "FR",
+    "consigneeName": {
+      "v": "Costa Calzado Test S.L.",
+      "c": 0.95
+    },
+    "consigneeAddress": "Calle Almacen 22",
+    "consigneePostcode": "08040",
+    "consigneeCity": "Barcelona",
+    "consigneeCountry": "ES",
+    "carrierName": "Noordwind Wegtransport Test BV",
+    "carrierAddress": "Kadeweg 12",
+    "carrierPostcode": "3198",
+    "carrierCity": "Europoort",
+    "carrierCountry": "NL",
+    "takingOverAddress": null,
+    "takingOverPostcode": "69007",
+    "takingOverCity": "Lyon",
+    "takingOverCountry": "FR",
+    "takingOverDate": "@today-3d",
+    "takingOverArrivalTime": null,
+    "takingOverDepartureTime": null,
+    "deliveryAddress": "Calle Almacen 22",
+    "deliveryPostcode": "08040",
+    "deliveryCity": {
+      "v": "Barcelona",
+      "c": 0.95
+    },
+    "deliveryCountry": {
+      "v": "ES",
+      "c": 0.96
+    },
+    "deliveryOpeningHours": null,
+    "establishedPlace": "Lyon",
+    "establishedDate": "@today-3d",
+    "senderInstructions": null,
+    "documentsHandedOver": [
+      "delivery note"
+    ],
+    "agreements": null,
+    "paymentsPayer": "sender",
+    "paymentsText": "Carriage paid",
+    "codAmount": null,
+    "codCurrency": null,
+    "tractorPlate": "LY-TS 1005",
+    "trailerPlate": "LY-TR 2005",
+    "customsDocNo": null,
+    "dsvOrderRef": {
+      "v": "DSV-RD-2026-100005",
+      "c": 0.93
+    },
+    "carrierReservationsPresent": {
+      "v": true,
+      "c": 0.9
+    },
+    "carrierReservationsText": "Cartons wet on loading, 3 cartons torn",
+    "carrierReservationsCountersigned": null,
+    "consigneeReservationsPresent": {
+      "v": false,
+      "c": 0.9
+    },
+    "consigneeReservationsText": null,
+    "consigneeReservationsTextEn": null,
+    "senderSignaturePresent": {
+      "v": true,
+      "c": 0.92
+    },
+    "senderStampPresent": null,
+    "senderSignerName": null,
+    "senderSignedAt": "@today-3d",
+    "carrierSignaturePresent": {
+      "v": true,
+      "c": 0.92
+    },
+    "carrierStampPresent": null,
+    "carrierSignerName": null,
+    "carrierSignedAt": "@today-3d",
+    "consigneeSignaturePresent": {
+      "v": false,
+      "c": 0.9
+    },
+    "consigneeStampPresent": {
+      "v": false,
+      "c": 0.9
+    },
+    "consigneeSignerName": null,
+    "consigneeSignedAt": null,
+    "consigneeReceiptPlace": null,
+    "consigneeReceiptDate": {
+      "v": null,
+      "c": 0.1
+    },
+    "consigneeArrivalTime": null,
+    "consigneeDepartureTime": null,
+    "documentType": "cmr",
+    "formLayout": "IRU2007",
+    "cmrPrintedNumber": "T-0005",
+    "languageDetected": "en",
+    "documentTypeConfidence": 0.97,
+    "goods": [
+      {
+        "marks": "RC 1-20",
+        "packages": 20,
+        "packing": "cartons",
+        "nature": "Leather goods",
+        "grossWeightText": "5.200 kg",
+        "grossWeightKg": 5200,
+        "volumeM3": 30,
+        "unNumber": null,
+        "adrClass": null
+      }
+    ],
+    "goodsConfidence": 0.92,
+    "pageNotes": []
+  }
+}

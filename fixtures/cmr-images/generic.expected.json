@@ -1,0 +1,132 @@
+{
+  "referenceDate": "2026-11-02",
+  "documentType": "cmr",
+  "handwritten": [
+    "consigneeReceiptPlace",
+    "consigneeReceiptDate",
+    "consigneeArrivalTime",
+    "consigneeReservationsText",
+    "carrierReservationsText",
+    "consigneeSignaturePresent",
+    "consigneeStampPresent",
+    "consigneeReservationsPresent",
+    "carrierReservationsPresent"
+  ],
+  "wire": {
+    "senderName": "Hansekai Logistik Test GmbH",
+    "senderAddress": null,
+    "senderPostcode": null,
+    "senderCity": "Hamburg",
+    "senderCountry": "DE",
+    "consigneeName": {
+      "v": "Seehof Gastro Test GmbH",
+      "c": 0.6
+    },
+    "consigneeAddress": null,
+    "consigneePostcode": null,
+    "consigneeCity": "Bremen",
+    "consigneeCountry": "DE",
+    "carrierName": null,
+    "carrierAddress": null,
+    "carrierPostcode": null,
+    "carrierCity": null,
+    "carrierCountry": null,
+    "takingOverAddress": null,
+    "takingOverPostcode": null,
+    "takingOverCity": null,
+    "takingOverCountry": null,
+    "takingOverDate": "@today-2d",
+    "takingOverArrivalTime": null,
+    "takingOverDepartureTime": null,
+    "deliveryAddress": null,
+    "deliveryPostcode": null,
+    "deliveryCity": {
+      "v": "Bremen",
+      "c": 0.8
+    },
+    "deliveryCountry": {
+      "v": "DE",
+      "c": 0.9
+    },
+    "deliveryOpeningHours": null,
+    "establishedPlace": null,
+    "establishedDate": null,
+    "senderInstructions": null,
+    "documentsHandedOver": null,
+    "agreements": null,
+    "paymentsPayer": null,
+    "paymentsText": null,
+    "codAmount": null,
+    "codCurrency": null,
+    "tractorPlate": null,
+    "trailerPlate": null,
+    "customsDocNo": null,
+    "dsvOrderRef": {
+      "v": null,
+      "c": 0.1
+    },
+    "carrierReservationsPresent": {
+      "v": false,
+      "c": 0.85
+    },
+    "carrierReservationsText": null,
+    "carrierReservationsCountersigned": null,
+    "consigneeReservationsPresent": {
+      "v": false,
+      "c": 0.85
+    },
+    "consigneeReservationsText": null,
+    "consigneeReservationsTextEn": null,
+    "senderSignaturePresent": {
+      "v": true,
+      "c": 0.85
+    },
+    "senderStampPresent": null,
+    "senderSignerName": null,
+    "senderSignedAt": null,
+    "carrierSignaturePresent": {
+      "v": true,
+      "c": 0.85
+    },
+    "carrierStampPresent": null,
+    "carrierSignerName": null,
+    "carrierSignedAt": null,
+    "consigneeSignaturePresent": {
+      "v": true,
+      "c": 0.7
+    },
+    "consigneeStampPresent": {
+      "v": true,
+      "c": 0.7
+    },
+    "consigneeSignerName": null,
+    "consigneeSignedAt": null,
+    "consigneeReceiptPlace": "Bremen",
+    "consigneeReceiptDate": {
+      "v": "@today-1d",
+      "c": 0.7
+    },
+    "consigneeArrivalTime": null,
+    "consigneeDepartureTime": null,
+    "documentType": "cmr",
+    "formLayout": "IRU2007",
+    "cmrPrintedNumber": null,
+    "languageDetected": "de",
+    "documentTypeConfidence": 0.9,
+    "goods": [
+      {
+        "marks": "SG 1-8",
+        "packages": 8,
+        "packing": "pallets",
+        "nature": "Catering supplies",
+        "grossWeightText": "3.200 kg",
+        "grossWeightKg": 3200,
+        "volumeM3": null,
+        "unNumber": null,
+        "adrClass": null
+      }
+    ],
+    "goodsConfidence": 0.75,
+    "pageNotes": []
+  }
+}

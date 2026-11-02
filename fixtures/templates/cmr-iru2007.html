@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Invented CMR fixture (not a real document)</title>
+<style>
+  /* Caveat (SIL OFL 1.1) is bundled in fonts/ for the handwriting look. */
+  @font-face { font-family: 'Caveat'; src: url('fonts/Caveat.ttf'); font-weight: 400 700; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1240px; height: 1754px; position: relative; overflow: hidden;
+    background: #f6f3ec; color: #1b1b1b; font-family: Arial, Helvetica, sans-serif;
+  }
+  .sheet { position: absolute; left: 40px; top: 36px; width: 1160px; height: 1682px; border: 3px solid #b3262b; }
+  .red { color: #b3262b; }
+  .row { display: flex; border-bottom: 2px solid #b3262b; }
+  .col { display: flex; flex-direction: column; }
+  .cell { position: relative; border-right: 2px solid #b3262b; padding: 6px 10px; overflow: hidden; }
+  .cell:last-child { border-right: 0; }
+  .stack > .cell { border-right: 0; border-bottom: 2px solid #b3262b; }
+  .stack > .cell:last-child { border-bottom: 0; }
+  .lab { font-size: 12px; line-height: 14px; color: #b3262b; }
+  .lab b { font-size: 15px; margin-right: 5px; }
+  .typed { font-family: 'Courier New', Courier, monospace; font-size: 21px; line-height: 25px; color: #222; white-space: pre-wrap; }
+  .hw { font-family: 'Caveat', cursive; font-size: 33px; line-height: 34px; color: #1a2f8f; white-space: pre-wrap; transform: rotate(-1.2deg); transform-origin: left top; }
+  .head { height: 92px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 2px solid #b3262b; }
+  .head h1 { margin: 0; font-size: 26px; letter-spacing: 1px; }
+  .head .big { font-size: 56px; font-weight: 700; letter-spacing: 6px; }
+  .goods { display: grid; grid-template-columns: 1.1fr 0.7fr 0.9fr 2fr 1fr 0.8fr; }
+  .goods .gc { border-right: 2px solid #b3262b; padding: 6px 10px; min-height: 190px; }
+  .goods .gc:last-child { border-right: 0; }
+  .sigbox { position: absolute; left: 14px; right: 14px; bottom: 10px; height: 96px; }
+  .sigbox svg { width: 100%; height: 100%; }
+  .stamp {
+    position: absolute; right: 24px; bottom: 30px; width: 170px; height: 170px; border-radius: 50%;
+    border: 5px double #7b1fa2; color: #7b1fa2; display: flex; align-items: center; justify-content: center;
+    text-align: center; font: 700 17px/19px Arial, sans-serif; text-transform: uppercase; opacity: .82; transform: rotate(-11deg); padding: 24px;
+  }
+  .sticker { position: absolute; right: 14px; bottom: 10px; border: 2px dashed #555; padding: 4px 8px; font: 17px 'Courier New', monospace; background: #fffdf0; transform: rotate(1.5deg); }
+  .legacy .lab b { color: #1d4a8c; }
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet"></div>
+<script>
+(function () {
+  var D = window.__DATA__ || { wire: {}, layout: 'IRU2007', hw: [] };
+  var W = D.wire || {};
+  var legacy = D.layout === 'LEGACY24';
+  var HW = {}; (D.hw || []).forEach(function (k) { HW[k] = 1; });
+
+  function val(k) {
+    var v = W[k];
+    if (v && typeof v === 'object' && !Array.isArray(v)) v = v.v;
+    return v === undefined || v === null ? '' : v;
+  }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function txt(k, extra) {
+    var v = val(k);
+    if (v === '' || v === false) return '';
+    return '<div class="' + (HW[k] ? 'hw' : 'typed') + '"' + (extra || '') + '>' + esc(v) + '</div>';
+  }
+  function lines() {
+    var parts = Array.prototype.slice.call(arguments).map(function (k) { return val(k); }).filter(Boolean);
+    return parts;
+  }
+  function party(prefix, hwKey) {
+    var name = val(prefix + 'Name'), addr = val(prefix + 'Address');
+    var l2 = [val(prefix + 'Postcode'), val(prefix + 'City')].filter(Boolean).join(' ');
+    var c = val(prefix + 'Country');
+    var out = [name, addr, l2, c].filter(Boolean).join('\n');
+    return out ? '<div class="' + (hwKey ? 'hw' : 'typed') + '">' + esc(out) + '</div>' : '';
+  }
+  function cell(style, num, label, body, cls) {
+    return '<div class="cell ' + (cls || '') + '" style="' + style + '"><div class="lab"><b>' + num + '</b>' + label + '</div>' + (body || '') + '</div>';
+  }
+  function scribble(seed) {
+    var d = 'M8 62';
+    var x = 8, y = 62, s = seed;
+    for (var i = 0; i < 9; i++) {
+      s = (s * 9301 + 49297) % 233280;
+      var dx = 18 + (s % 22);
+      var up = (i % 2 === 0) ? -1 : 1;
+      var dy = up * (14 + (s % 38));
+      d += ' q ' + (dx / 2) + ' ' + (dy * 1.6) + ' ' + dx + ' ' + (dy * 0.2);
+      x += dx; y += dy * 0.2;
+    }
+    d += ' l 40 -10';
+    return '<div class="sigbox"><svg viewBox="0 0 360 96" preserveAspectRatio="none"><path d="' + d + '" fill="none" stroke="#1a2f8f" stroke-width="3.2" stroke-linecap="round"/></svg></div>';
+  }
+  function sig(k, seed) { return W[k] && (W[k].v === true) ? scribble(seed) : ''; }
+
+  var consigneeStamp = W.consigneeStampPresent && W.consigneeStampPresent.v === true
+    ? '<div class="stamp">' + esc((val('consigneeName') || 'Consignee') + '\n' + (val('consigneeReceiptPlace') || val('deliveryCity'))) + '</div>' : '';
+
+  var res = legacy ? { num: '18', title: "Carrier's reservations and observations / Vorbehalte" }
+                   : { num: '8', title: "Carrier's reservations and observations / Vorbehalte" };
+  var other = legacy ? { num: '8', title: 'Other indications: plates, customs, order ref / Sonstige Angaben' }
+                     : { num: '18', title: 'Other indications: plates, customs, order ref / Sonstige Angaben' };
+
+  var plates = [val('tractorPlate'), val('trailerPlate')].filter(Boolean).join(' / ');
+  var otherBody = '';
+  if (plates || val('customsDocNo')) {
+    otherBody += '<div class="typed">' + esc([plates && ('Plates: ' + plates), val('customsDocNo') && ('Customs: ' + val('customsDocNo'))].filter(Boolean).join('\n')) + '</div>';
+  }
+  if (val('dsvOrderRef')) otherBody += '<div class="sticker">' + esc(val('dsvOrderRef')) + '</div>';
+
+  var carrierRes = val('carrierReservationsText');
+  var resBody = carrierRes ? '<div class="hw">' + esc(carrierRes) + '</div>' : '';
+
+  var g = (W.goods || []);
+  function gcol(key) { return g.map(function (l) { return l[key] === null || l[key] === undefined ? '' : String(l[key]); }).join('\n'); }
+  var weightCol = g.map(function (l) { return l.grossWeightText || (l.grossWeightKg != null ? String(l.grossWeightKg) : ''); }).join('\n');
+
+  var html = '';
+  html += '<div class="head ' + (legacy ? 'legacy' : '') + '"><h1>INTERNATIONAL CONSIGNMENT NOTE<br/><span style="font-size:17px">INTERNATIONALER FRACHTBRIEF</span></h1><div class="big red">CMR</div><div class="typed" style="font-size:18px">No. ' + esc(val('cmrPrintedNumber') || '') + '<br/>' + (legacy ? 'Form 24 (older layout)' : 'IRU 2007') + '</div></div>';
+
+  html += '<div class="row" style="height:660px"><div class="col stack" style="width:56%; border-right:2px solid #b3262b">';
+  html += cell('height:170px', '1', "Sender (name, address, country) / Absender", party('sender', HW.senderName));
+  html += cell('height:170px', '2', "Consignee (name, address, country) / Empfaenger", party('consignee', HW.consigneeName));
+  html += cell('height:120px', '3', "Place of delivery of the goods / Ablieferungsort", '<div class="typed">' + esc([val('deliveryAddress'), [val('deliveryPostcode'), val('deliveryCity')].filter(Boolean).join(' '), val('deliveryCountry')].filter(Boolean).join('\n')) + '</div>');
+  html += cell('height:120px', '4', "Place and date of taking over the goods / Ort und Tag der Uebernahme", '<div class="typed">' + esc([[val('takingOverPostcode'), val('takingOverCity')].filter(Boolean).join(' '), val('takingOverCountry'), val('takingOverDate')].filter(Boolean).join('\n')) + '</div>');
+  html += cell('height:80px', '5', "Documents attached / Beigefuegte Dokumente", '<div class="typed">' + esc((W.documentsHandedOver || []).join(', ')) + '</div>');
+  html += '</div><div class="col stack" style="width:44%">';
+  html += cell('height:150px', '16', "Carrier (name, address, country) / Frachtfuehrer", party('carrier', false));
+  html += cell('height:80px', '17', "Successive carriers / Nachfolgende Frachtfuehrer", '');
+  html += cell('height:260px', res.num, res.title, resBody);
+  html += cell('height:170px', other.num, other.title, otherBody);
+  html += '</div></div>';
+
+  html += '<div class="row goods" style="height:230px">' +
+    '<div class="gc"><div class="lab"><b>6</b>Marks and Nos</div><div class="typed">' + esc(gcol('marks')) + '</div></div>' +
+    '<div class="gc"><div class="lab"><b>7</b>Number of packages</div><div class="typed">' + esc(gcol('packages')) + '</div></div>' +
+    '<div class="gc"><div class="lab"><b>9</b>Method of packing</div><div class="typed">' + esc(gcol('packing')) + '</div></div>' +
+    '<div class="gc"><div class="lab"><b>10</b>Nature of the goods</div><div class="typed">' + esc(gcol('nature') + (gcol('unNumber') ? '\nUN ' + gcol('unNumber') + ' class ' + gcol('adrClass') : '')) + '</div></div>' +
+    '<div class="gc"><div class="lab"><b>11</b>Gross weight, kg</div><div class="typed">' + esc(weightCol) + '</div></div>' +
+    '<div class="gc"><div class="lab"><b>12</b>Volume, m3</div><div class="typed">' + esc(gcol('volumeM3')) + '</div></div></div>';
+
+  html += '<div class="row" style="height:120px">' +
+    cell('width:55%', '13', "Sender's instructions / Anweisungen des Absenders", txt('senderInstructions')) +
+    cell('width:45%', '14', "Instructions as to payment of carriage / Frachtzahlung", '<div class="typed">' + esc([val('paymentsPayer'), val('paymentsText')].filter(Boolean).join(': ')) + '</div>') + '</div>';
+  html += '<div class="row" style="height:96px">' +
+    cell('width:30%', '15', "Cash on delivery / Nachnahme", '') +
+    cell('width:70%', '19', "Special agreements / Besondere Vereinbarungen", txt('agreements')) + '</div>';
+  html += '<div class="row" style="height:64px">' +
+    cell('width:100%', '21', "Established in / Ausgefertigt in", '<div class="typed">' + esc([val('establishedPlace'), val('establishedDate')].filter(Boolean).join('   ')) + '</div>') + '</div>';
+
+  html += '<div class="row" style="border-bottom:0; height:386px">' +
+    cell('width:28%; height:100%', '22', "Signature and stamp of the sender / Unterschrift Absender", sig('senderSignaturePresent', 11)) +
+    cell('width:28%; height:100%', '23', "Signature and stamp of the carrier / Unterschrift Frachtfuehrer", sig('carrierSignaturePresent', 23)) +
+    cell('width:44%; height:100%', '24', "Goods received / Gut empfangen. Place, date, times, reservations, signature and stamp of the consignee",
+      '<div style="display:flex;gap:18px"><div><div class="lab">Place</div>' + txt('consigneeReceiptPlace') + '</div><div><div class="lab">Date</div>' + txt('consigneeReceiptDate') + '</div><div><div class="lab">Times</div>' + txt('consigneeArrivalTime') + '</div></div>' +
+      (val('consigneeReservationsText') ? '<div class="lab" style="margin-top:6px">Reservations</div><div class="hw" style="font-size:30px">' + esc(val('consigneeReservationsText')) + '</div>' : '') +
+      sig('consigneeSignaturePresent', 37) + consigneeStamp) + '</div>';
+
+  var sheet = document.getElementById('sheet');
+  if (legacy) sheet.className = 'sheet legacy';
+  sheet.innerHTML = html;
+})();
+</script>
+</body>
+</html>

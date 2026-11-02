@@ -1,0 +1,134 @@
+{
+  "referenceDate": "2026-11-02",
+  "documentType": "cmr",
+  "handwritten": [
+    "consigneeReceiptPlace",
+    "consigneeReceiptDate",
+    "consigneeArrivalTime",
+    "consigneeReservationsText",
+    "carrierReservationsText",
+    "consigneeSignaturePresent",
+    "consigneeStampPresent",
+    "consigneeReservationsPresent",
+    "carrierReservationsPresent"
+  ],
+  "wire": {
+    "senderName": "Ruhrstahl Zulieferer Test GmbH",
+    "senderAddress": "Hafenstrasse 40",
+    "senderPostcode": "47119",
+    "senderCity": "Duisburg",
+    "senderCountry": "DE",
+    "consigneeName": {
+      "v": "Flandre Metaux Test SARL",
+      "c": 0.95
+    },
+    "consigneeAddress": "Rue de l Usine 17",
+    "consigneePostcode": "59000",
+    "consigneeCity": "Lille",
+    "consigneeCountry": "FR",
+    "carrierName": "Rheinbogen Frachtkontor Test GmbH",
+    "carrierAddress": "Zollhofstrasse 7",
+    "carrierPostcode": "47119",
+    "carrierCity": "Duisburg",
+    "carrierCountry": "DE",
+    "takingOverAddress": null,
+    "takingOverPostcode": "47119",
+    "takingOverCity": "Duisburg",
+    "takingOverCountry": "DE",
+    "takingOverDate": "@today-3d",
+    "takingOverArrivalTime": null,
+    "takingOverDepartureTime": null,
+    "deliveryAddress": "Rue de l Usine 17",
+    "deliveryPostcode": "59000",
+    "deliveryCity": {
+      "v": "Lille",
+      "c": 0.95
+    },
+    "deliveryCountry": {
+      "v": "FR",
+      "c": 0.96
+    },
+    "deliveryOpeningHours": null,
+    "establishedPlace": "Duisburg",
+    "establishedDate": "@today-3d",
+    "senderInstructions": null,
+    "documentsHandedOver": [
+      "delivery note"
+    ],
+    "agreements": null,
+    "paymentsPayer": "sender",
+    "paymentsText": "Carriage paid",
+    "codAmount": null,
+    "codCurrency": null,
+    "tractorPlate": "DU-TS 1008",
+    "trailerPlate": "DU-TR 2008",
+    "customsDocNo": null,
+    "dsvOrderRef": {
+      "v": "DSV-RD-2026-100008",
+      "c": 0.93
+    },
+    "carrierReservationsPresent": {
+      "v": false,
+      "c": 0.9
+    },
+    "carrierReservationsText": null,
+    "carrierReservationsCountersigned": null,
+    "consigneeReservationsPresent": {
+      "v": true,
+      "c": 0.88
+    },
+    "consigneeReservationsText": "2 pallets damaged on arrival",
+    "consigneeReservationsTextEn": "2 pallets damaged on arrival",
+    "senderSignaturePresent": {
+      "v": true,
+      "c": 0.92
+    },
+    "senderStampPresent": null,
+    "senderSignerName": null,
+    "senderSignedAt": "@today-3d",
+    "carrierSignaturePresent": {
+      "v": true,
+      "c": 0.92
+    },
+    "carrierStampPresent": null,
+    "carrierSignerName": null,
+    "carrierSignedAt": "@today-3d",
+    "consigneeSignaturePresent": {
+      "v": true,
+      "c": 0.9
+    },
+    "consigneeStampPresent": {
+      "v": true,
+      "c": 0.88
+    },
+    "consigneeSignerName": null,
+    "consigneeSignedAt": null,
+    "consigneeReceiptPlace": "Lille",
+    "consigneeReceiptDate": {
+      "v": "@today-1d",
+      "c": 0.9
+    },
+    "consigneeArrivalTime": "09:30",
+    "consigneeDepartureTime": null,
+    "documentType": "cmr",
+    "formLayout": "IRU2007",
+    "cmrPrintedNumber": "T-0008",
+    "languageDetected": "en",
+    "documentTypeConfidence": 0.97,
+    "goods": [
+      {
+        "marks": "RZ 1-10",
+        "packages": 9,
+        "packing": "bundles",
+        "nature": "Steel profiles",
+        "grossWeightText": "19.800 kg",
+        "grossWeightKg": 19800,
+        "volumeM3": 20,
+        "unNumber": null,
+        "adrClass": null
+      }
+    ],
+    "goodsConfidence": 0.92,
+    "pageNotes": []
+  }
+}

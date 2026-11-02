@@ -1,0 +1,134 @@
+{
+  "referenceDate": "2026-11-02",
+  "documentType": "cmr",
+  "handwritten": [
+    "consigneeReceiptPlace",
+    "consigneeReceiptDate",
+    "consigneeArrivalTime",
+    "consigneeReservationsText",
+    "carrierReservationsText",
+    "consigneeSignaturePresent",
+    "consigneeStampPresent",
+    "consigneeReservationsPresent",
+    "carrierReservationsPresent"
+  ],
+  "wire": {
+    "senderName": "Neckartal Praezision Test AG",
+    "senderAddress": "Werkstrasse 2",
+    "senderPostcode": "70469",
+    "senderCity": "Stuttgart",
+    "senderCountry": "DE",
+    "consigneeName": {
+      "v": "Limmat Instrumente Test AG",
+      "c": 0.95
+    },
+    "consigneeAddress": "Industriestrasse 30",
+    "consigneePostcode": "8005",
+    "consigneeCity": "Zürich",
+    "consigneeCountry": "CH",
+    "carrierName": "Rheinbogen Frachtkontor Test GmbH",
+    "carrierAddress": "Zollhofstrasse 7",
+    "carrierPostcode": "47119",
+    "carrierCity": "Duisburg",
+    "carrierCountry": "DE",
+    "takingOverAddress": null,
+    "takingOverPostcode": "70469",
+    "takingOverCity": "Stuttgart",
+    "takingOverCountry": "DE",
+    "takingOverDate": "@today-3d",
+    "takingOverArrivalTime": null,
+    "takingOverDepartureTime": null,
+    "deliveryAddress": "Industriestrasse 30",
+    "deliveryPostcode": "8005",
+    "deliveryCity": {
+      "v": "Zürich",
+      "c": 0.95
+    },
+    "deliveryCountry": {
+      "v": "CH",
+      "c": 0.96
+    },
+    "deliveryOpeningHours": null,
+    "establishedPlace": "Stuttgart",
+    "establishedDate": "@today-3d",
+    "senderInstructions": null,
+    "documentsHandedOver": [
+      "delivery note"
+    ],
+    "agreements": null,
+    "paymentsPayer": "sender",
+    "paymentsText": "Carriage paid",
+    "codAmount": null,
+    "codCurrency": null,
+    "tractorPlate": "ST-TS 1004",
+    "trailerPlate": "ST-TR 2004",
+    "customsDocNo": null,
+    "dsvOrderRef": {
+      "v": "DSV-RD-2026-100004",
+      "c": 0.93
+    },
+    "carrierReservationsPresent": {
+      "v": false,
+      "c": 0.9
+    },
+    "carrierReservationsText": null,
+    "carrierReservationsCountersigned": null,
+    "consigneeReservationsPresent": {
+      "v": false,
+      "c": 0.9
+    },
+    "consigneeReservationsText": null,
+    "consigneeReservationsTextEn": null,
+    "senderSignaturePresent": {
+      "v": true,
+      "c": 0.92
+    },
+    "senderStampPresent": null,
+    "senderSignerName": null,
+    "senderSignedAt": "@today-3d",
+    "carrierSignaturePresent": {
+      "v": true,
+      "c": 0.92
+    },
+    "carrierStampPresent": null,
+    "carrierSignerName": null,
+    "carrierSignedAt": "@today-3d",
+    "consigneeSignaturePresent": {
+      "v": false,
+      "c": 0.9
+    },
+    "consigneeStampPresent": {
+      "v": false,
+      "c": 0.9
+    },
+    "consigneeSignerName": null,
+    "consigneeSignedAt": null,
+    "consigneeReceiptPlace": null,
+    "consigneeReceiptDate": {
+      "v": null,
+      "c": 0.1
+    },
+    "consigneeArrivalTime": null,
+    "consigneeDepartureTime": null,
+    "documentType": "cmr",
+    "formLayout": "IRU2007",
+    "cmrPrintedNumber": "T-0004",
+    "languageDetected": "en",
+    "documentTypeConfidence": 0.97,
+    "goods": [
+      {
+        "marks": "NP 1-6",
+        "packages": 6,
+        "packing": "crates",
+        "nature": "Measuring instruments",
+        "grossWeightText": "2.400 kg",
+        "grossWeightKg": 2400,
+        "volumeM3": 12,
+        "unNumber": null,
+        "adrClass": null
+      }
+    ],
+    "goodsConfidence": 0.92,
+    "pageNotes": []
+  }
+}

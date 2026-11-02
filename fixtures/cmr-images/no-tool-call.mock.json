@@ -1,0 +1,19 @@
+{
+  "id": "mock-fixture",
+  "model": "mock/failure",
+  "provider": "mock",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": "I am sorry, I cannot read this document."
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0
+  }
+}

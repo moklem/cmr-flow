@@ -1,0 +1,29 @@
+{
+  "id": "mock-fixture",
+  "model": "mock/failure",
+  "provider": "mock",
+  "choices": [
+    {
+      "finish_reason": "length",
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "call_mock",
+            "type": "function",
+            "function": {
+              "name": "submit_cmr_extraction",
+              "arguments": "{\"documentType\": \"cmr\", \"senderName\": \"Elbstrom"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0
+  }
+}

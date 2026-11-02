@@ -1,0 +1,134 @@
+{
+  "referenceDate": "2026-11-02",
+  "documentType": "cmr",
+  "handwritten": [
+    "consigneeReceiptPlace",
+    "consigneeReceiptDate",
+    "consigneeArrivalTime",
+    "consigneeReservationsText",
+    "carrierReservationsText",
+    "consigneeSignaturePresent",
+    "consigneeStampPresent",
+    "consigneeReservationsPresent",
+    "carrierReservationsPresent"
+  ],
+  "wire": {
+    "senderName": "Elbstrom Handelskontor Test GmbH",
+    "senderAddress": "Speicherstrasse 9",
+    "senderPostcode": "20457",
+    "senderCity": "Hamburg",
+    "senderCountry": "DE",
+    "consigneeName": {
+      "v": "Warta Hurtownie Sp. z o.o.",
+      "c": 0.95
+    },
+    "consigneeAddress": "ulica Magazynowa 4",
+    "consigneePostcode": "61-001",
+    "consigneeCity": "Poznań",
+    "consigneeCountry": "PL",
+    "carrierName": "Rheinbogen Frachtkontor Test GmbH",
+    "carrierAddress": "Zollhofstrasse 7",
+    "carrierPostcode": "47119",
+    "carrierCity": "Duisburg",
+    "carrierCountry": "DE",
+    "takingOverAddress": null,
+    "takingOverPostcode": "20457",
+    "takingOverCity": "Hamburg",
+    "takingOverCountry": "DE",
+    "takingOverDate": "@today-3d",
+    "takingOverArrivalTime": null,
+    "takingOverDepartureTime": null,
+    "deliveryAddress": "ulica Magazynowa 4",
+    "deliveryPostcode": "61-001",
+    "deliveryCity": {
+      "v": "Poznań",
+      "c": 0.95
+    },
+    "deliveryCountry": {
+      "v": "PL",
+      "c": 0.96
+    },
+    "deliveryOpeningHours": null,
+    "establishedPlace": "Hamburg",
+    "establishedDate": "@today-3d",
+    "senderInstructions": null,
+    "documentsHandedOver": [
+      "delivery note"
+    ],
+    "agreements": null,
+    "paymentsPayer": "sender",
+    "paymentsText": "Carriage paid",
+    "codAmount": null,
+    "codCurrency": null,
+    "tractorPlate": null,
+    "trailerPlate": null,
+    "customsDocNo": null,
+    "dsvOrderRef": {
+      "v": null,
+      "c": 0.1
+    },
+    "carrierReservationsPresent": {
+      "v": false,
+      "c": 0.9
+    },
+    "carrierReservationsText": null,
+    "carrierReservationsCountersigned": null,
+    "consigneeReservationsPresent": {
+      "v": false,
+      "c": 0.9
+    },
+    "consigneeReservationsText": null,
+    "consigneeReservationsTextEn": null,
+    "senderSignaturePresent": {
+      "v": true,
+      "c": 0.92
+    },
+    "senderStampPresent": null,
+    "senderSignerName": null,
+    "senderSignedAt": "@today-3d",
+    "carrierSignaturePresent": {
+      "v": true,
+      "c": 0.92
+    },
+    "carrierStampPresent": null,
+    "carrierSignerName": null,
+    "carrierSignedAt": "@today-3d",
+    "consigneeSignaturePresent": {
+      "v": true,
+      "c": 0.9
+    },
+    "consigneeStampPresent": {
+      "v": true,
+      "c": 0.88
+    },
+    "consigneeSignerName": null,
+    "consigneeSignedAt": null,
+    "consigneeReceiptPlace": "Poznań",
+    "consigneeReceiptDate": {
+      "v": "@today-1d",
+      "c": 0.9
+    },
+    "consigneeArrivalTime": "09:30",
+    "consigneeDepartureTime": null,
+    "documentType": "cmr",
+    "formLayout": "IRU2007",
+    "cmrPrintedNumber": "T-0002",
+    "languageDetected": "en",
+    "documentTypeConfidence": 0.97,
+    "goods": [
+      {
+        "marks": "EH 1-24",
+        "packages": 24,
+        "packing": "pallets",
+        "nature": "Household goods",
+        "grossWeightText": "12.500 kg",
+        "grossWeightKg": 12500,
+        "volumeM3": 48,
+        "unNumber": null,
+        "adrClass": null
+      }
+    ],
+    "goodsConfidence": 0.92,
+    "pageNotes": []
+  }
+}

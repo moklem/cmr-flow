@@ -1,0 +1,122 @@
+{
+  "referenceDate": "2026-11-02",
+  "documentType": "other",
+  "handwritten": [
+    "consigneeReceiptPlace",
+    "consigneeReceiptDate",
+    "consigneeArrivalTime",
+    "consigneeReservationsText",
+    "carrierReservationsText",
+    "consigneeSignaturePresent",
+    "consigneeStampPresent",
+    "consigneeReservationsPresent",
+    "carrierReservationsPresent"
+  ],
+  "wire": {
+    "senderName": null,
+    "senderAddress": null,
+    "senderPostcode": null,
+    "senderCity": null,
+    "senderCountry": null,
+    "consigneeName": {
+      "v": null,
+      "c": 0
+    },
+    "consigneeAddress": null,
+    "consigneePostcode": null,
+    "consigneeCity": null,
+    "consigneeCountry": null,
+    "carrierName": null,
+    "carrierAddress": null,
+    "carrierPostcode": null,
+    "carrierCity": null,
+    "carrierCountry": null,
+    "takingOverAddress": null,
+    "takingOverPostcode": null,
+    "takingOverCity": null,
+    "takingOverCountry": null,
+    "takingOverDate": null,
+    "takingOverArrivalTime": null,
+    "takingOverDepartureTime": null,
+    "deliveryAddress": null,
+    "deliveryPostcode": null,
+    "deliveryCity": {
+      "v": null,
+      "c": 0
+    },
+    "deliveryCountry": {
+      "v": null,
+      "c": 0
+    },
+    "deliveryOpeningHours": null,
+    "establishedPlace": null,
+    "establishedDate": null,
+    "senderInstructions": null,
+    "documentsHandedOver": null,
+    "agreements": null,
+    "paymentsPayer": null,
+    "paymentsText": null,
+    "codAmount": null,
+    "codCurrency": null,
+    "tractorPlate": null,
+    "trailerPlate": null,
+    "customsDocNo": null,
+    "dsvOrderRef": {
+      "v": null,
+      "c": 0
+    },
+    "carrierReservationsPresent": {
+      "v": null,
+      "c": 0
+    },
+    "carrierReservationsText": null,
+    "carrierReservationsCountersigned": null,
+    "consigneeReservationsPresent": {
+      "v": null,
+      "c": 0
+    },
+    "consigneeReservationsText": null,
+    "consigneeReservationsTextEn": null,
+    "senderSignaturePresent": {
+      "v": null,
+      "c": 0
+    },
+    "senderStampPresent": null,
+    "senderSignerName": null,
+    "senderSignedAt": null,
+    "carrierSignaturePresent": {
+      "v": null,
+      "c": 0
+    },
+    "carrierStampPresent": null,
+    "carrierSignerName": null,
+    "carrierSignedAt": null,
+    "consigneeSignaturePresent": {
+      "v": null,
+      "c": 0
+    },
+    "consigneeStampPresent": {
+      "v": null,
+      "c": 0
+    },
+    "consigneeSignerName": null,
+    "consigneeSignedAt": null,
+    "consigneeReceiptPlace": null,
+    "consigneeReceiptDate": {
+      "v": null,
+      "c": 0
+    },
+    "consigneeArrivalTime": null,
+    "consigneeDepartureTime": null,
+    "documentType": "other",
+    "formLayout": null,
+    "cmrPrintedNumber": null,
+    "languageDetected": null,
+    "documentTypeConfidence": 0.96,
+    "goods": [],
+    "goodsConfidence": null,
+    "pageNotes": [
+      "Delivery note, not a CMR"
+    ]
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "referenceDate": "2026-11-02",
+  "documentType": "cmr",
+  "handwritten": [
+    "consigneeReceiptPlace",
+    "consigneeReceiptDate",
+    "consigneeArrivalTime",
+    "consigneeReservationsText",
+    "carrierReservationsText",
+    "consigneeSignaturePresent",
+    "consigneeStampPresent",
+    "consigneeReservationsPresent",
+    "carrierReservationsPresent"
+  ],
+  "wire": {
+    "senderName": "Domblick Moebel Test GmbH",
+    "senderAddress": "Ehrenfeldgürtel 3",
+    "senderPostcode": "50823",
+    "senderCity": "Cologne",
+    "senderCountry": "DE",
+    "consigneeName": {
+      "v": "Quellbach Haushaltswaren Test GmbH",
+      "c": 0.95
+    },
+    "consigneeAddress": "Lagerstrasse 31",
+    "consigneePostcode": "28217",
+    "consigneeCity": "Bremen",
+    "consigneeCountry": "DE",
+    "carrierName": "Rheinbogen Frachtkontor Test GmbH",
+    "carrierAddress": "Zollhofstrasse 7",
+    "carrierPostcode": "47119",
+    "carrierCity": "Duisburg",
+    "carrierCountry": "DE",
+    "takingOverAddress": null,
+    "takingOverPostcode": "50823",
+    "takingOverCity": "Cologne",
+    "takingOverCountry": "DE",
+    "takingOverDate": "@today-3d",
+    "takingOverArrivalTime": null,
+    "takingOverDepartureTime": null,
+    "deliveryAddress": "Lagerallee 12",
+    "deliveryPostcode": "80939",
+    "deliveryCity": {
+      "v": "Munich",
+      "c": 0.95
+    },
+    "deliveryCountry": {
+      "v": "DE",
+      "c": 0.96
+    },
+    "deliveryOpeningHours": null,
+    "establishedPlace": "Cologne",
+    "establishedDate": "@today-3d",
+    "senderInstructions": null,
+    "documentsHandedOver": [
+      "delivery note"
+    ],
+    "agreements": null,
+    "paymentsPayer": "sender",
+    "paymentsText": "Carriage paid",
+    "codAmount": null,
+    "codCurrency": null,
+    "tractorPlate": null,
+    "trailerPlate": null,
+    "customsDocNo": null,
+    "dsvOrderRef": {
+      "v": null,
+      "c": 0.1
+    },
+    "carrierReservationsPresent": {
+      "v": false,
+      "c": 0.9
+    },
+    "carrierReservationsText": null,
+    "carrierReservationsCountersigned": null,
+    "consigneeReservationsPresent": {
+      "v": false,
+      "c": 0.9
+    },
+    "consigneeReservationsText": null,
+    "consigneeReservationsTextEn": null,
+    "senderSignaturePresent": {
+      "v": true,
+      "c": 0.92
+    },
+    "senderStampPresent": null,
+    "senderSignerName": null,
+    "senderSignedAt": "@today-3d",
+    "carrierSignaturePresent": {
+      "v": true,
+      "c": 0.92
+    },
+    "carrierStampPresent": null,
+    "carrierSignerName": null,
+    "carrierSignedAt": "@today-3d",
+    "consigneeSignaturePresent": {
+      "v": true,
+      "c": 0.9
+    },
+    "consigneeStampPresent": {
+      "v": true,
+      "c": 0.88
+    },
+    "consigneeSignerName": null,
+    "consigneeSignedAt": null,
+    "consigneeReceiptPlace": "Munich",
+    "consigneeReceiptDate": {
+      "v": "@today-1d",
+      "c": 0.9
+    },
+    "consigneeArrivalTime": "09:30",
+    "consigneeDepartureTime": null,
+    "documentType": "cmr",
+    "formLayout": "IRU2007",
+    "cmrPrintedNumber": "T-none",
+    "languageDetected": "en",
+    "documentTypeConfidence": 0.97,
+    "goods": [
+      {
+        "marks": "QH 1-5",
+        "packages": 5,
+        "packing": "cartons",
+        "nature": "Household goods",
+        "grossWeightText": "1.800 kg",
+        "grossWeightKg": 1800,
+        "volumeM3": 9,
+        "unNumber": null,
+        "adrClass": null
+      }
+    ],
+    "goodsConfidence": 0.92,
+    "pageNotes": []
+  }
+}
