@@ -50,6 +50,12 @@ function buildFiles(): StoredFile[] {
   }));
 }
 
+function at<T>(arr: T[], i: number): T {
+  const v = arr[i];
+  if (v === undefined) throw new Error('test fixture index out of range');
+  return v;
+}
+
 type Data = { events: StoredEvent[]; versions: StoredVersion[]; files: StoredFile[] };
 
 function run(mutate?: (d: Data) => void) {
@@ -68,7 +74,7 @@ describe('verifyChain (FR-T-03)', () => {
       versionsValid: true,
       filesValid: true,
       entries: 3,
-      headHash: events[2].hash,
+      headHash: at(events, 2).hash,
     });
     expect(v.problems).toEqual([]);
   });
@@ -84,7 +90,7 @@ describe('verifyChain (FR-T-03)', () => {
 
   it('detects a tampered payload at seq 2', () => {
     const v = run((d) => {
-      d.events[1] = { ...d.events[1], payload: { model: 'mock', score: 0.99 } };
+      d.events[1] = { ...at(d.events, 1), payload: { model: 'mock', score: 0.99 } };
     });
     expect(v.valid).toBe(false);
     expect(v.brokenAtSeq).toBe(2);
@@ -92,7 +98,7 @@ describe('verifyChain (FR-T-03)', () => {
 
   it('detects an altered prevHash', () => {
     const v = run((d) => {
-      d.events[2] = { ...d.events[2], prevHash: 'f'.repeat(64) };
+      d.events[2] = { ...at(d.events, 2), prevHash: 'f'.repeat(64) };
     });
     expect(v.valid).toBe(false);
     expect(v.brokenAtSeq).toBe(3);
@@ -100,7 +106,7 @@ describe('verifyChain (FR-T-03)', () => {
 
   it('detects a first prevHash that is not GENESIS', () => {
     const v = run((d) => {
-      d.events[0] = { ...d.events[0], prevHash: 'f'.repeat(64) };
+      d.events[0] = { ...at(d.events, 0), prevHash: 'f'.repeat(64) };
     });
     expect(v.brokenAtSeq).toBe(1);
   });
@@ -113,7 +119,7 @@ describe('verifyChain (FR-T-03)', () => {
 
   it('detects an edited stored canonical string when the hash is untouched', () => {
     const v = run((d) => {
-      d.events[1] = { ...d.events[1], canonical: d.events[1].canonical.replace('mock', 'real') };
+      d.events[1] = { ...at(d.events, 1), canonical: at(d.events, 1).canonical.replace('mock', 'real') };
     });
     expect(v.valid).toBe(false);
     expect(v.brokenAtSeq).toBe(2);
@@ -121,7 +127,7 @@ describe('verifyChain (FR-T-03)', () => {
 
   it('detects a jsonb payload that differs from the canonical string', () => {
     const v = run((d) => {
-      d.events[0] = { ...d.events[0], payload: { pages: 3 } };
+      d.events[0] = { ...at(d.events, 0), payload: { pages: 3 } };
     });
     expect(v.valid).toBe(false);
     expect(v.brokenAtSeq).toBe(1);
@@ -129,14 +135,14 @@ describe('verifyChain (FR-T-03)', () => {
 
   it('detects a hash replaced without recomputation', () => {
     const v = run((d) => {
-      d.events[0] = { ...d.events[0], hash: '0'.repeat(64) };
+      d.events[0] = { ...at(d.events, 0), hash: '0'.repeat(64) };
     });
     expect(v.brokenAtSeq).toBe(1);
   });
 
   it('reports versionsValid false when version data changed', () => {
     const v = run((d) => {
-      d.versions[1] = { ...d.versions[1], data: { id: 2, extra: 'changed' } };
+      d.versions[1] = { ...at(d.versions, 1), data: { id: 2, extra: 'changed' } };
     });
     expect(v.versionsValid).toBe(false);
     expect(v.valid).toBe(false);
@@ -145,14 +151,14 @@ describe('verifyChain (FR-T-03)', () => {
 
   it('reports versionsValid false when dataHash does not match canonical', () => {
     const v = run((d) => {
-      d.versions[0] = { ...d.versions[0], dataHash: 'a'.repeat(64) };
+      d.versions[0] = { ...at(d.versions, 0), dataHash: 'a'.repeat(64) };
     });
     expect(v.versionsValid).toBe(false);
   });
 
   it('reports filesValid false when file bytes changed', () => {
     const v = run((d) => {
-      d.files[0] = { ...d.files[0], bytes: new Uint8Array([1, 2, 4]) };
+      d.files[0] = { ...at(d.files, 0), bytes: new Uint8Array([1, 2, 4]) };
     });
     expect(v.filesValid).toBe(false);
     expect(v.valid).toBe(false);
