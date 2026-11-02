@@ -44,6 +44,9 @@ const schema = z
     RUN_WORKERS: bool(true),
     RETENTION_DAYS: num(3650),
     ALLOW_DEMO_RESET: bool(false),
+
+    RESEND_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    MAIL_FROM: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   })
   .superRefine((v, ctx) => {
     if (v.EXTRACTION_MODE === 'live' && !v.EXTRACTION_MODEL) {

@@ -1,0 +1,123 @@
+import 'dotenv/config';
+import pg from 'pg';
+import { PgBoss } from 'pg-boss';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createPrismaClient } from '@/lib/db';
+import { getBoss } from '@/lib/jobs/boss';
+import { QUEUES } from '@/lib/jobs/queues';
+import { createCmr } from '@/lib/cmr/service';
+import { runSeed } from '@/prisma/seed';
+import { assertResetAllowed, PROTECTED_TABLES, resetDemo, truncateCaptured } from '../../scripts/demo-reset';
+import { clientConfig } from '../../scripts/tamper-demo';
+import { captureInput, TEST_URL } from './helpers';
+
+process.env.DATABASE_URL = TEST_URL;
+
+const db = createPrismaClient(TEST_URL, 10);
+let client: pg.Client;
+
+async function count(table: string): Promise<number> {
+  const res = await client.query<{ n: string }>(`SELECT count(*)::text AS n FROM "${table}"`);
+  return Number(res.rows[0]!.n);
+}
+
+async function triggerStates(): Promise<{ table: string; tgenabled: string }[]> {
+  const out: { table: string; tgenabled: string }[] = [];
+  for (const t of PROTECTED_TABLES) {
+    const res = await client.query<{ tgenabled: string }>(
+      `SELECT tgenabled FROM pg_trigger WHERE tgrelid = $1::regclass AND NOT tgisinternal`,
+      [`"${t}"`],
+    );
+    for (const row of res.rows) out.push({ table: t, tgenabled: row.tgenabled });
+  }
+  return out;
+}
+
+beforeAll(async () => {
+  await getBoss();
+  client = new pg.Client(clientConfig(TEST_URL));
+  await client.connect();
+});
+
+afterAll(async () => {
+  await client.end();
+  await (await getBoss()).stop({ graceful: false });
+  await db.$disconnect();
+});
+
+describe('demo reset', () => {
+  it('refuses to run without ALLOW_DEMO_RESET=true and touches nothing', async () => {
+    const seeded = await runSeed(db, { APP_BASE_URL: 'http://localhost:3000' });
+    const { record } = await createCmr(captureInput(), { db });
+    const before = await count('CmrRecord');
+
+    expect(() => assertResetAllowed(undefined)).toThrow(/ALLOW_DEMO_RESET/);
+    expect(() => assertResetAllowed('false')).toThrow(/ALLOW_DEMO_RESET/);
+    await expect(resetDemo({ url: TEST_URL, allowDemoReset: undefined })).rejects.toThrow(/ALLOW_DEMO_RESET/);
+
+    expect(await count('CmrRecord')).toBe(before);
+    expect(await db.cmrRecord.findUnique({ where: { id: record.id } })).not.toBeNull();
+    expect(seeded.orders).toBe(10);
+  });
+
+  it('removes records, history and queued jobs, keeps orders and capture links, re-enables the triggers', async () => {
+    const seeded = await runSeed(db, { APP_BASE_URL: 'http://localhost:3000' });
+    await createCmr(captureInput(), { db });
+    await createCmr(captureInput(), { db });
+    expect(await count('CmrRecord')).toBeGreaterThanOrEqual(2);
+    expect(await count('AuditEvent')).toBeGreaterThanOrEqual(2);
+    expect(await count('Blob')).toBeGreaterThanOrEqual(2);
+
+    // createCmr queued extract jobs in the same transaction; they must be gone afterwards.
+    const probe = new PgBoss({ connectionString: TEST_URL, max: 2, supervise: false, schedule: false });
+    probe.on('error', () => undefined);
+    await probe.start();
+    try {
+      const queued = await probe.findJobs(QUEUES.extract);
+      expect(queued.length).toBeGreaterThan(0);
+
+      const result = await resetDemo({ url: TEST_URL, allowDemoReset: 'true', appBaseUrl: 'http://localhost:3000' });
+
+      for (const table of ['CmrRecord', 'CmrVersion', 'AuditEvent', 'FileRef', 'Blob', 'ShareLink', 'ActorProfile', 'WebhookDelivery']) {
+        expect(await count(table), table).toBe(0);
+      }
+      expect(await count('Order')).toBe(10);
+      expect(await count('CaptureLink')).toBeGreaterThanOrEqual(1);
+      expect(await count('ApiKey')).toBeGreaterThanOrEqual(1);
+      // printed QR codes stay valid: the Demo dock token did not change
+      expect(result.captureLink.token).toBe(seeded.captureLink.token);
+      expect(result.captureLink.created).toBe(false);
+
+      expect(await probe.findJobs(QUEUES.extract)).toHaveLength(0);
+    } finally {
+      await probe.stop({ graceful: false });
+    }
+
+    for (const t of await triggerStates()) expect(t.tgenabled, t.table).toBe('O');
+    await expect(client.query(`TRUNCATE "AuditEvent" CASCADE`)).rejects.toThrow(/immutable table/);
+
+    // the database is usable again: a new capture works, its chain starts at seq 1 and is guarded
+    const { record } = await createCmr(captureInput(), { db });
+    await expect(client.query(`UPDATE "AuditEvent" SET type = 'x' WHERE "cmrId" = $1`, [record.id])).rejects.toThrow(
+      /immutable table/,
+    );
+    const first = await client.query<{ seq: number }>(`SELECT min(seq) AS seq FROM "AuditEvent" WHERE "cmrId" = $1`, [record.id]);
+    expect(first.rows[0]!.seq).toBe(1);
+  });
+
+  it('re-enables the triggers when the truncate fails halfway', async () => {
+    // a client whose TRUNCATE statement fails after the triggers were disabled
+    const failing = {
+      query: async (sql: string, params?: unknown[]) => {
+        if (sql.startsWith('TRUNCATE')) throw new Error('simulated truncate failure');
+        return client.query(sql, params);
+      },
+    };
+    await expect(truncateCaptured(failing as unknown as pg.Client)).rejects.toThrow(/simulated/);
+    for (const t of await triggerStates()) expect(t.tgenabled, t.table).toBe('O');
+    const { record } = await createCmr(captureInput(), { db });
+    await expect(client.query(`UPDATE "AuditEvent" SET type = 'x' WHERE "cmrId" = $1`, [record.id])).rejects.toThrow(
+      /immutable table/,
+    );
+  });
+});

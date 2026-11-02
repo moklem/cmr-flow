@@ -4,6 +4,23 @@
 
 - [x] 01-01 Scaffold, tooling, local Postgres, runtime spike (Next 16 + Prisma 7 + pg-boss 12)
 - [x] 01-02 Full Phase 1 schema, DB immutability triggers, pure hash chain, failing skeleton e2e (RED until 01-03)
+- [x] 01-03 Kernel createCmr (idempotent, byte-identical originals, genesis event, extract job), capture endpoint, thin field shell, SSR verify page; skeleton e2e green
+- [x] 01-04 General kernel write path mutate() (row lock, hash chain, webhook outbox, jobs), History on the verify page, tamper demo and e2e scenario 6
+- [x] 01-05 SPEC §8 field model and registry, flat wire schema, validation rules, rules-as-data files, idempotent seed
+- [x] 01-06 Field capture flow: language and name, moment, 1-4 pages, on-device quality check, IndexedDB offline queue with exactly-once upload
+- [x] 01-07 OpenRouter extraction client (live path unverified), mock client, fixtures and eval script, extract worker, stuck-PROCESSING sweeper, status endpoint
+- [x] 01-08 Order matching, order comparison, flags and the strict auto-approval rule inside the kernel (decideInTx)
+- [x] 01-09 Office session auth, review inbox with filters, record page with approve and reject
+- [x] 01-10 Record tabs (fields, flags, versions, audit trail), office field edits as versions, order link and search
+- [x] 01-11 Phone confirmation as version user_confirmed with box-24 assertions, processing/confirm/POD hint/done screens, driver status page
+- [ ] 01-12 Deployment artifacts done (render.yaml, Mailer, demo reset, smoke script, keep-alive, docs/DEPLOY.md); Render deploy and real-phone check pending (human steps)
+
+### Deployment status
+
+- Deployed URL: (pending, Task 2)
+- Postgres created / expires: (pending)
+- Hosted smoke check: (pending, Task 3)
+- Real-phone walkthrough: (pending, Task 3)
 
 ### Spike results (2026-11-02)
 
@@ -116,3 +133,12 @@
 - Specs that depend on order of execution: `office-review` rejects its clean record at the end so `scan-pod-approved` (the only UI upload of `pod-clean-100002`) is not a duplicate.
 - Not verified: DE copy is not native-reviewed; nothing ran on a real phone or in WebKit; no service worker yet, so the confirm step needs a connection (a failed confirm shows a retry message, the draft is kept); Edit exists only on amber rows (as in the UI-SPEC), so a wrong value that the model was sure about cannot be fixed on the phone, only by the office; "Possible order {ref}: tap to check" shows the printed reference only and has no tap action (the status document carries no order data on purpose).
 
+
+
+### 01-12 notes
+
+- `render.yaml` Blueprint: free web service `cmr-flow` and free Postgres 17 `cmr-flow-db`, both Frankfurt. Start command `pnpm prisma migrate deploy && pnpm db:seed && pnpm start` (no pre-deploy step on Free). Secrets are not in the file: `SESSION_SECRET` is generated, `APP_BASE_URL`, `BACKOFFICE_USERS`, `RESEND_API_KEY`, `OPENROUTER_API_KEY`, `EXTRACTION_MODEL` are `sync: false`. Build uses `pnpm install --frozen-lockfile --prod=false`.
+- `lib/mail`: `Mailer` interface, `ResendMailer` (plain fetch to api.resend.com, 15 s timeout, no new dependency) and `ConsoleMailer` (metadata only). `RESEND_API_KEY` and `MAIL_FROM` are now in `lib/env.ts`. Not wired into any flow yet.
+- `pnpm db:reset-demo` (`scripts/demo-reset.ts`): needs `ALLOW_DEMO_RESET=true` always; one transaction with `DISABLE TRIGGER USER` on the four protected tables, `TRUNCATE` of records and history, `ENABLE TRIGGER USER` in `finally`; purges pg-boss jobs via `deleteAllJobs(queue)`; re-runs the seed. Orders, capture links, users and API keys are kept. The kernel-guard allow-list already named this script, so it was not changed.
+- `scripts/smoke-deploy.ts`: health (90 s cold-start retry), upload with mock scenario `generic`, extraction DONE, confirm, verify page. `.github/workflows/keepalive.yml` is the fallback pinger; UptimeRobot every 5 minutes is the primary.
+- Not verified without a real Render environment: the start command end to end, memory limit under extraction, TLS from the app and from the scripts to Render Postgres, the cold-start behaviour, the Free tier limits quoted in `docs/DEPLOY.md`.
