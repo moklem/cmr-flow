@@ -117,6 +117,7 @@ test.describe('office review', () => {
     await expect(page.getByRole('link', { name: clean.publicId })).toBeVisible();
     await page.goto(`/cmr/${clean.id}`);
     await expect(page.getByRole('button', { name: 'Approve', exact: true })).toBeDisabled();
+    await page.getByRole('tab', { name: 'Flags' }).click();
     await expect(page.getByText('No flags.', { exact: false })).toBeVisible();
 
     // Blocking flag: the button is disabled, the reason is shown and the API refuses too.
