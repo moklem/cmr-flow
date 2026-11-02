@@ -1,0 +1,13 @@
+node_modules
+.next
+generated
+coverage
+playwright-report
+test-results
+pnpm-lock.yaml
+.planning
+Extra Info
+*.pdf
+*.html
+data/borders
+prisma/migrations

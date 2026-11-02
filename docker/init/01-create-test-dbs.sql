@@ -1,0 +1,2 @@
+CREATE DATABASE cmr_test;
+CREATE DATABASE cmr_e2e;
