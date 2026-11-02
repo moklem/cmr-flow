@@ -105,6 +105,35 @@ test.describe('office review', () => {
     await expect(page.getByRole('link', { name: toApprove.publicId })).toHaveCount(0);
   });
 
+  test('a clean signed POD is approved by the system; a record with a blocking flag cannot be approved', async ({ page, request }) => {
+    const clean = await createRecordInReview(request, 'pod-clean-100002', 'Review Test Driver', 'APPROVED');
+    const unsigned = await createRecordInReview(request, 'pod-unsigned-100004');
+
+    await login(page);
+    // The auto-approved record is not in the default queue but under Approved.
+    await expect(page.getByRole('link', { name: unsigned.publicId })).toBeVisible();
+    await expect(page.getByRole('link', { name: clean.publicId })).toHaveCount(0);
+    await page.goto('/inbox?status=APPROVED');
+    await expect(page.getByRole('link', { name: clean.publicId })).toBeVisible();
+    await page.goto(`/cmr/${clean.id}`);
+    await expect(page.getByRole('button', { name: 'Approve', exact: true })).toBeDisabled();
+    await expect(page.getByText('No flags.', { exact: false })).toBeVisible();
+
+    // Blocking flag: the button is disabled, the reason is shown and the API refuses too.
+    await page.goto(`/cmr/${unsigned.id}`);
+    await expect(page.getByText('No receiver signature', { exact: false }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Approve', exact: true })).toBeDisabled();
+    await expect(page.getByText('Resolve the red flags before approving.')).toBeVisible();
+    const refused = await page.request.post(`/api/internal/office/cmrs/${unsigned.id}/approve`, {
+      data: {},
+      headers: { origin: 'http://localhost:3100' },
+    });
+    expect(refused.status()).toBe(422);
+    expect(((await refused.json()) as { error: { code: string } }).error.code).toBe('BLOCKING_FLAGS');
+    // Rejecting stays possible.
+    await expect(page.getByRole('button', { name: 'Reject', exact: true })).toBeEnabled();
+  });
+
   test('inbox free-text search and Clear filters', async ({ page, request }) => {
     const rec = await createRecordInReview(request, 'pod-reservations-100008');
     await login(page);

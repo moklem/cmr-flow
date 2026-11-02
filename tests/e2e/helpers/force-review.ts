@@ -14,12 +14,14 @@ export type ReviewRecord = { id: string; publicId: string; statusToken: string }
  * review status itself is decided by the real pipeline, so this helper never writes to the
  * database. Scenarios used by the office specs end in review both before and after plan 01-08:
  * `pod-unsigned-100004` (blocking flag once matching exists) and `pod-reservations-100008`
- * (warn flags only).
+ * (warn flags only). Pass `expected: 'APPROVED'` for a scenario the rules auto-approve
+ * (`pod-clean-100002`, plan 01-08).
  */
 export async function createRecordInReview(
   request: APIRequestContext,
   scenario: string,
   actorName = 'Review Test Driver',
+  expected: 'NEEDS_REVIEW' | 'APPROVED' = 'NEEDS_REVIEW',
 ): Promise<ReviewRecord> {
   const { captureToken } = JSON.parse(readFileSync(path.resolve('tests/e2e/.state.json'), 'utf8')) as {
     captureToken: string;
@@ -58,9 +60,9 @@ export async function createRecordInReview(
           row = r.rows[0];
           return row?.reviewStatus;
         },
-        { timeout: 30_000, message: `record ${publicId} should reach NEEDS_REVIEW` },
+        { timeout: 30_000, message: `record ${publicId} should reach ${expected}` },
       )
-      .toBe('NEEDS_REVIEW');
+      .toBe(expected);
     return { id: row!.id, publicId, statusToken: row!.statusToken };
   } finally {
     await client.end();
