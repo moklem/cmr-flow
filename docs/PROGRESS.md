@@ -106,3 +106,13 @@
 - Versions tab shows the field-level diff from `lib/cmr/diff.ts` (pure) with text prefixes "was" / "now"; the Audit tab runs `verifyRecord` on every page view (it reads all stored page bytes), which is fine for a record of a few pages but would need caching for large volumes.
 - E2E `office-edit-verify`: scenario 5 (edit packages 9 to 10, version 2, chain verified, `/v/{token}` still passes), order link by search, accept suggestion, tab keyboard use. Specs that link a record to a seeded order reject it at the end so later clean-POD specs are not flagged as duplicates.
 - Not verified: DE copy is not native-reviewed; the page was not checked visually beyond Playwright assertions at 1280 x 800 (no screenshot review, no axe/Lighthouse run); tabs and inline edit were only exercised with Chromium.
+
+### 01-11 notes
+
+- Server: `lib/cmr/confirm.ts` (`confirmCapture`) writes version `user_confirmed` through `mutate()` + `decideInTx`, event `confirmed { paths, reviewed, podAssertion, box24Acknowledged }`; `lib/cmr/capture-status.ts` is now the one builder of the status document (GET poll, confirm response). Rules are in SPEC 24.3.
+- `lib/validation/evaluate.ts`: a `not_signed` statement from the phone now always yields POD_INCOMPLETE, also when a signature was detected (the 01-08 code ignored it in that case). Unit-tested.
+- Phone UI (components/field): `PostSendFlow` follows the status document through ProcessingStep (F5), ConfirmStep + ConfirmFieldRow (F6), PodHint (F7) and DoneStep + VerifyQr (F8). `lib/client/status-poll.ts` (2 s, survives network errors), `lib/client/confirm-draft.ts` (edits and ticks kept in localStorage per status token), `lib/client/edit-input.ts` (typed input to value; "3.200" is read as 3200). The `fields` namespace labels the rows.
+- `/status/{token}` is a thin client shell (no Prisma) polling every 5 s until the office decided. Scan again marks the finished capture as seen so the capture page does not reopen it.
+- Specs that depend on order of execution: `office-review` rejects its clean record at the end so `scan-pod-approved` (the only UI upload of `pod-clean-100002`) is not a duplicate.
+- Not verified: DE copy is not native-reviewed; nothing ran on a real phone or in WebKit; no service worker yet, so the confirm step needs a connection (a failed confirm shows a retry message, the draft is kept); Edit exists only on amber rows (as in the UI-SPEC), so a wrong value that the model was sure about cannot be fixed on the phone, only by the office; "Possible order {ref}: tap to check" shows the printed reference only and has no tap action (the status document carries no order data on purpose).
+
