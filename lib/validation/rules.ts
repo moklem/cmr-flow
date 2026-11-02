@@ -103,7 +103,9 @@ export function validateFields(
     const kgPath = `goods[${i}].grossWeightKg`;
     const kg: Field<number> = line.grossWeightKg;
     const text = line.grossWeightText.value;
-    if (kg.value !== null && text !== null) {
+    // A weight a human typed or confirmed is never replaced by the printed text (it would undo the edit).
+    const human = kg.source === 'user' || kg.source === 'office';
+    if (kg.value !== null && text !== null && !human) {
       const parsed = parseEuropeanNumber(text);
       if (parsed !== null && Math.abs(parsed - kg.value) > 1e-6) {
         issues.push({

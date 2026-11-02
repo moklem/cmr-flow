@@ -296,6 +296,14 @@ describe('confidence and user confirmation', () => {
     expect(confirmed.decision).toBe('NEEDS_REVIEW');
   });
 
+  it('a signature typed in by the person at the phone (source user) is a claim, not evidence', () => {
+    const d = unsigned();
+    d.consigneeReceipt.present = f(true, 1, 'user');
+    const r = evaluate(base({ data: d }));
+    expect(codes(r)).toEqual(['POD_SIGNATURE_DISPUTED']);
+    expect(r.decision).toBe('NEEDS_REVIEW');
+  });
+
   it('a stamp alone is box-24 evidence (the unsigned signature field is exempt)', () => {
     const d = cleanData();
     d.consigneeReceipt.present = f(false, 0.9);

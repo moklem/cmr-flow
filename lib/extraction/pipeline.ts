@@ -1,6 +1,6 @@
 import { dataHash } from '@/lib/audit/canonical';
-import { keyValues } from '@/lib/cmr/fields';
-import type { ProjectionPatch } from '@/lib/cmr/kernel-types';
+import { decideInTx, type DecideOutput } from '@/lib/cmr/decide';
+import type { MutateCtx } from '@/lib/cmr/kernel-types';
 import type { CmrFields } from '@/lib/cmr/schema';
 import { SYSTEM_ACTOR } from '@/lib/cmr/actors';
 import { mutate } from '@/lib/cmr/service';
@@ -35,23 +35,17 @@ export function buildExtractedVersion(wire: Wire, parseStatus: 'ok' | 'partial')
 }
 
 /**
- * Step 5b: what happens to the record after extraction. Plan 01-08 replaces this with matching,
- * flags and auto-approval; in this slice every extracted record lands in NEEDS_REVIEW.
+ * Step 5b: what happens to the record after extraction. Runs INSIDE the mutate callback (same
+ * transaction, same eventKey): validators, order match, comparison, duplicate check, flags and the
+ * auto-approval decision (plan 01-08). The model call has already happened; nothing here does I/O
+ * beyond reads through the transaction. The returned data is the calibrated version to write.
  */
-export function decideAfterExtraction(data: CmrFields): {
-  projection: ProjectionPatch;
-  events: { type: string; payload: unknown }[];
-} {
-  const kv = keyValues(data);
-  return {
-    projection: {
-      reviewStatus: 'NEEDS_REVIEW',
-      consigneeName: kv.consigneeName.value,
-      deliveryCity: kv.deliveryCity.value,
-      orderRef: kv.dsvOrderRef.value,
-    },
-    events: [],
-  };
+export function decideAfterExtraction(
+  ctx: MutateCtx,
+  data: CmrFields,
+  parseStatus: 'ok' | 'partial',
+): Promise<DecideOutput> {
+  return decideInTx(ctx, { data, parseStatus, reason: 'extracted' });
 }
 
 async function setState(cmrId: string, state: PipelineState, onState?: (s: PipelineState) => void) {
@@ -101,6 +95,19 @@ export async function failExtraction(cmrId: string, reason: string, onState?: (s
               pipelineState: 'FAILED',
               reviewStatus: 'NEEDS_REVIEW',
             },
+            webhooks: [
+              {
+                event: 'cmr.needs_review',
+                data: {
+                  cmrId: ctx.record.id,
+                  publicId: ctx.record.publicId,
+                  reviewStatus: 'NEEDS_REVIEW',
+                  stage: ctx.record.stage,
+                  orderId: null,
+                  flags: [flag],
+                },
+              },
+            ],
           }
         : null,
     { eventKey: 'extracted:' + cmrId },
@@ -153,12 +160,11 @@ export async function runExtraction(cmrId: string, opts: RunExtractionOptions = 
   const res = await mutate(
     cmrId,
     SYSTEM_ACTOR,
-    (ctx) => {
+    async (ctx) => {
       if (ctx.record.reviewStatus !== 'PROCESSING') return null;
-      const data = buildExtractedVersion(wire, parseStatus);
-      const decision = decideAfterExtraction(data);
+      const decision = await decideAfterExtraction(ctx, buildExtractedVersion(wire, parseStatus), parseStatus);
       return {
-        version: { data, reason: 'extracted' },
+        version: { data: decision.data, reason: 'extracted' },
         events: [
           {
             type: 'extracted',
@@ -188,6 +194,7 @@ export async function runExtraction(cmrId: string, opts: RunExtractionOptions = 
           pipelineState: 'DONE',
           ...decision.projection,
         },
+        webhooks: decision.webhooks,
       };
     },
     { eventKey: 'extracted:' + cmrId },

@@ -87,6 +87,15 @@ function relevantKeyPaths(moment: EvaluateInput['moment'], kv: KeyValues): strin
   });
 }
 
+/**
+ * Box-24 evidence must come from the document (or a clerk who looked at the image). A value the
+ * person at the phone typed in is that person's claim, not evidence (T-01-41).
+ */
+function hasDocumentEvidence(kv: KeyValues): boolean {
+  const ok = (f: KeyValues['box24Signature']) => f.value === true && f.source !== 'user';
+  return ok(kv.box24Signature) || ok(kv.box24Stamp);
+}
+
 export function evaluate(input: EvaluateInput): EvaluateResult {
   const { data, config } = input;
   const kv = keyValues(data);
@@ -122,9 +131,12 @@ export function evaluate(input: EvaluateInput): EvaluateResult {
   // --- content level (meaningless for a non-CMR photo) -------------------------------------
   if (!isOther) {
     if (input.moment === 'DELIVERY_POD') {
-      const evidence = kv.box24Signature.value === true || kv.box24Stamp.value === true;
-      if (!evidence) {
-        if (input.podAssertion === 'present') {
+      if (!hasDocumentEvidence(kv)) {
+        const userClaim =
+          input.podAssertion === 'present' ||
+          (kv.box24Signature.value === true && kv.box24Signature.source === 'user') ||
+          (kv.box24Stamp.value === true && kv.box24Stamp.source === 'user');
+        if (userClaim) {
           flags.push(
             flag(
               'POD_SIGNATURE_DISPUTED',
@@ -165,10 +177,12 @@ export function evaluate(input: EvaluateInput): EvaluateResult {
 
     // LOW_CONFIDENCE: one flag naming every shaky field. Key fields below the confirm threshold
     // that nobody confirmed, validator findings on fields nobody confirmed, an undecided document type.
+    // A field that already carries a DATA_MISMATCH is not flagged a second time.
+    const mismatched = new Set(input.compareIssues.map((i) => i.path));
     const shaky: string[] = [];
     for (const path of relevantKeyPaths(input.moment, kv)) {
       const prop = KEY_PROP[path];
-      if (!prop) continue;
+      if (!prop || mismatched.has(path)) continue;
       if (kv[prop].confidence < config.confirmThreshold && !confirmed(path)) shaky.push(path);
     }
     for (const issue of input.ruleIssues) {
@@ -218,7 +232,7 @@ export function evaluate(input: EvaluateInput): EvaluateResult {
   if (weak.length > 0) reasons.push(`key fields below the auto-approve threshold: ${weak.join(', ')}`);
 
   // The assertion of the person at the phone is never evidence (T-01-41).
-  if (input.moment === 'DELIVERY_POD' && !(kv.box24Signature.value === true || kv.box24Stamp.value === true)) {
+  if (input.moment === 'DELIVERY_POD' && !hasDocumentEvidence(kv)) {
     reasons.push('no box-24 signature or stamp found in the document');
   }
 

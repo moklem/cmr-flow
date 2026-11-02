@@ -176,3 +176,18 @@ describe('flag severities', () => {
     expect(FLAG_SEVERITY.QUALITY_OVERRIDE).toBe('info');
   });
 });
+
+describe('re-parse and human edits', () => {
+  it('a weight edited by a user or the office is not replaced by the printed text', () => {
+    for (const source of ['user', 'office'] as const) {
+      const d = emptyCmrFields();
+      const line = emptyGoodsLine();
+      line.grossWeightKg = { value: 6400, confidence: 1, source };
+      line.grossWeightText = f('1.800 kg');
+      d.goods.push(line);
+      const { data, issues } = validateFields(d, opts);
+      expect(data.goods[0]!.grossWeightKg.value).toBe(6400);
+      expect(issues).toEqual([]);
+    }
+  });
+});

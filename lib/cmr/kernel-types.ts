@@ -44,7 +44,12 @@ export type MutateCtx = {
 /** What a mutation wants to happen. The kernel performs it atomically. */
 export type MutationPlan = {
   version?: { data: unknown; reason: VersionReason };
-  events: { type: string; payload: unknown }[];
+  /**
+   * `asSystem` makes the kernel record that event under the system actor, even when the mutation
+   * runs on behalf of a field user (the auto-approval follows a user's confirmation, FR-B-20).
+   * Only server code builds plans; it is never part of any request body (T-01-44).
+   */
+  events: { type: string; payload: unknown; asSystem?: true }[];
   projection?: ProjectionPatch;
   webhooks?: { event: string; data: unknown }[];
   jobs?: { queue: QueueName; data: object; options?: SendOptions }[];

@@ -203,13 +203,18 @@ export type MatchOptions = {
   refPattern?: RegExp;
 };
 
-function printedRef(raw: string | null, pattern: RegExp | undefined): string {
+/** The reference as printed, cut out of surrounding text when the pattern finds it. */
+export function cutReference(raw: string | null | undefined, pattern?: RegExp): string {
   if (!raw) return '';
   if (pattern) {
     const m = new RegExp(pattern.source, pattern.flags.replace('g', '')).exec(raw);
-    if (m) return compact(m[0]);
+    if (m) return m[0].trim();
   }
-  return compact(raw);
+  return raw.trim();
+}
+
+function printedRef(raw: string | null, pattern: RegExp | undefined): string {
+  return compact(cutReference(raw, pattern));
 }
 
 /**

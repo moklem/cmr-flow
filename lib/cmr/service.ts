@@ -6,7 +6,7 @@ import { fromPrisma } from 'pg-boss';
 import { canonicalJson, dataHash, sha256Hex, toPlainJson } from '@/lib/audit/canonical';
 import { GENESIS, hashEvent } from '@/lib/audit/hash';
 import type { ChainActor, JsonValue } from '@/lib/audit/types';
-import { resolveActorRef, type ActorInput } from '@/lib/cmr/actors';
+import { SYSTEM_ACTOR, resolveActorRef, type ActorInput } from '@/lib/cmr/actors';
 import { newPublicId, newToken, nowIso } from '@/lib/cmr/ids';
 import { prisma } from '@/lib/db';
 import type { CaptureMoment } from '@/generated/prisma/enums';
@@ -49,7 +49,7 @@ export async function appendEventsTx(
   tx: TxClient,
   rec: HeadRef,
   actor: ChainActor,
-  events: { type: string; payload: unknown; eventKey?: string }[],
+  events: { type: string; payload: unknown; eventKey?: string; actor?: ChainActor }[],
   recordPatch: Prisma.CmrRecordUncheckedUpdateInput = {},
 ): Promise<{ headSeq: number; headHash: string }> {
   let seq = rec.headSeq;
@@ -63,7 +63,7 @@ export async function appendEventsTx(
       cmrId: rec.id,
       seq,
       type: e.type,
-      actor: { ref: actor.ref, kind: actor.kind },
+      actor: { ref: (e.actor ?? actor).ref, kind: (e.actor ?? actor).kind },
       payload,
       at,
       prevHash,
@@ -73,7 +73,7 @@ export async function appendEventsTx(
         cmrId: rec.id,
         seq,
         type: e.type,
-        actor: { ref: actor.ref, kind: actor.kind },
+        actor: { ref: (e.actor ?? actor).ref, kind: (e.actor ?? actor).kind },
         payload: payload as JsonValue as object,
         at: new Date(at),
         prevHash,
@@ -339,6 +339,10 @@ export async function mutate(
         }
 
         const actor = await resolveActorRef(tx, actorInput);
+        // Events flagged asSystem are hashed under the system actor (T-01-44).
+        const systemActor = plan.events.some((e) => e.asSystem)
+          ? await resolveActorRef(tx, SYSTEM_ACTOR)
+          : null;
         const patch: Prisma.CmrRecordUncheckedUpdateInput = projectionData(plan.projection);
 
         let versionInfo: { versionNo: number; dataHash: string } | null = null;
@@ -372,7 +376,12 @@ export async function mutate(
               ? { ...(payload as object), version: versionInfo }
               : { value: payload, version: versionInfo };
           }
-          return { type: e.type, payload, eventKey: i === 0 ? opts.eventKey : undefined };
+          return {
+            type: e.type,
+            payload,
+            eventKey: i === 0 ? opts.eventKey : undefined,
+            actor: e.asSystem && systemActor ? systemActor : undefined,
+          };
         });
         // Head and projection move in one update.
         const head = await appendEventsTx(tx, record, actor, events, patch);
