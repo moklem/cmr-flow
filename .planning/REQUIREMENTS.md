@@ -68,9 +68,9 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [ ] **FR-R-08**: Pure rules engine `evaluateRoute` with rules R1-R7, F1-F4, transport-date string logic, fail-closed on unknown countries; all 10 seeded verdicts and Serbia date case as unit tests (SPEC §11.3, §19)
 
 ### Back office (O)
-- [ ] **FR-O-01**: Login with env-defined users and roles (`clerk`, `admin`)
-- [ ] **FR-O-02**: Inbox table with filters and default "Needs review"
-- [ ] **FR-O-03**: Detail page: images/PDF, fields with confidence colors, inline edit, order match panel, tabs, approve/reject
+- [x] **FR-O-01**: Login with env-defined users and roles (`clerk`, `admin`)
+- [x] **FR-O-02**: Inbox table with filters and default "Needs review"
+- [x] **FR-O-03**: Detail page: images/PDF, fields with confidence colors, inline edit, order match panel, tabs, approve/reject
 - [ ] **FR-O-04**: Orders page with create-CMR action and linked CMRs
 - [ ] **FR-O-05**: Capture QR codes page with printable A4 sheet in 4 languages
 - [ ] **FR-O-06**: KPI header (records today, % auto-approved, median minutes, open reviews by flag)
@@ -87,7 +87,7 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [x] **FR-X-03**: `documentType` guard and `NOT_A_CMR` flag
 - [ ] **FR-X-04**: Duplicate detection (sha256, order + moment)
 - [ ] **FR-X-05**: Void of issued digital CMR
-- [ ] **FR-X-06**: Driver status page shows rejection reason and re-scan
+- [x] **FR-X-06**: Driver status page shows rejection reason and re-scan
 - [ ] **FR-X-07**: Final signed PDF emailed after delivery and storable on device
 
 ### Non-functional (NFR)
@@ -168,12 +168,12 @@ Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped
 | FR-B-18 | Phase 1 | Pending |
 | FR-B-19 | Phase 1 | Pending |
 | FR-B-20 | Phase 1 | Pending |
-| FR-O-01 | Phase 1 | Pending |
-| FR-O-02 | Phase 1 | Pending |
-| FR-O-03 | Phase 1 | Pending |
+| FR-O-01 | Phase 1 | Complete |
+| FR-O-02 | Phase 1 | Complete |
+| FR-O-03 | Phase 1 | Complete |
 | FR-X-03 | Phase 1 | Complete |
 | FR-X-04 | Phase 1 | Pending |
-| FR-X-06 | Phase 1 | Pending |
+| FR-X-06 | Phase 1 | Complete |
 | FR-R-01 | Phase 2 | Pending |
 | FR-R-02 | Phase 2 | Pending |
 | FR-R-03 | Phase 2 | Pending |

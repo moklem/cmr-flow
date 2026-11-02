@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-07-PLAN.md
-last_updated: "2026-11-02T21:18:20.772Z"
+stopped_at: Completed 01-09-PLAN.md
+last_updated: "2026-11-02T21:44:38.280Z"
 last_activity: 2026-11-02
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 12
-  completed_plans: 7
+  completed_plans: 8
   percent: 0
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-11-02)
 ## Current Position
 
 Phase: 01 (kernel-and-module-b-walking-skeleton-deployed) — EXECUTING
-Plan: 8 of 12
+Plan: 9 of 12
 Status: Ready to execute
 Last activity: 2026-11-02
 
-Progress: [██████░░░░] 58%
+Progress: [███████░░░] 67%
 
 ## Performance Metrics
 
@@ -59,6 +59,7 @@ Progress: [██████░░░░] 58%
 | Phase 01 P05 | 60min | 3 tasks | 24 files |
 | Phase 01 P06 | 110min | 3 tasks | 34 files |
 | Phase 01 P07 | 35min | 3 tasks | 38 files |
+| Phase 01 P09 | 50min | 3 tasks | 39 files |
 
 ## Accumulated Context
 
@@ -83,6 +84,7 @@ Recent decisions affecting current work:
 - [Phase 01]: 01-06: upload via XMLHttpRequest for real progress, 90 s timeout kept; client quality thresholds uncalibrated until real phone photos exist
 - [Phase 01]: 01-07: provider.data_collection defaults to allow for free-tier slugs, deny otherwise; explicit OPENROUTER_DATA_COLLECTION wins; boot check warns for free-tier + deny
 - [Phase 01]: 01-07: kernel mutate() accepts projection-only plans (events []) for transient pipeline states; rawSha256 is the sha256 of the canonical JSON of the raw model body
+- [Phase 01]: 01-09: office session is a stateless HS256 JWT cookie; CSRF via Origin == APP_BASE_URL; approve blocked by block flags; no proxy.ts
 
 ### Pending Todos
 
@@ -105,6 +107,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-11-02T21:18:20.736Z
-Stopped at: Completed 01-07-PLAN.md
+Last session: 2026-11-02T21:44:38.233Z
+Stopped at: Completed 01-09-PLAN.md
 Resume file: None
