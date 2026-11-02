@@ -1,44 +1,31 @@
 'use client';
 
-import { Camera, LoaderCircle, Trash2 } from 'lucide-react';
 import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
-import { useParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui/Button';
-
-const MAX_PAGES = 4;
-const NAME_KEY = 'cmr.actorName';
-const DEVICE_KEY = 'cmr.deviceId';
+import { useTranslations, useLocale } from 'next-intl';
+import { useParams, useSearchParams } from 'next/navigation';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { FieldHeader } from '@/components/field/FieldHeader';
+import { LanguageNameStep } from '@/components/field/LanguageNameStep';
+import { MOMENTS, MomentStep, type Moment } from '@/components/field/MomentStep';
+import { PagesStep } from '@/components/field/PagesStep';
+import {
+  getActorName,
+  getDeviceId,
+  newCaptureKey,
+  setActorName,
+  subscribeActorName,
+} from '@/lib/client/device';
+import type { PageItem } from '@/lib/client/types';
 
 type LinkState = 'checking' | 'ok' | 'invalid';
+type Step = 'language' | 'moment' | 'pages';
 type SendState =
   | { kind: 'idle' }
   | { kind: 'sending' }
   | { kind: 'error'; message: 'networkError' | 'serverError' | 'uploadRejected' | 'linkInvalid' }
   | { kind: 'sent'; publicId: string; viewUrl: string };
 
-/** randomUUID needs a secure context; fall back to getRandomValues so old browsers still work. */
-function uuid(): string {
-  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
-  const b = crypto.getRandomValues(new Uint8Array(16));
-  b[6] = (b[6]! & 0x0f) | 0x40;
-  b[8] = (b[8]! & 0x3f) | 0x80;
-  const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
-}
-
-function readStored(key: string, make: () => string): string {
-  try {
-    const existing = localStorage.getItem(key);
-    if (existing) return existing;
-    const value = make();
-    localStorage.setItem(key, value);
-    return value;
-  } catch {
-    return make();
-  }
-}
+const STEP_NUMBER: Record<Step, number> = { language: 1, moment: 2, pages: 3 };
 
 async function sha256Hex(file: File): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
@@ -49,18 +36,32 @@ function narrowLocale(l: string): 'en' | 'de' | 'nl' | 'pl' {
   return l === 'de' || l === 'nl' || l === 'pl' ? l : 'en';
 }
 
+function asMoment(value: string | null): Moment {
+  return (MOMENTS as readonly string[]).includes(value ?? '') ? (value as Moment) : 'delivery_pod';
+}
+
 export function CaptureShell() {
   const t = useTranslations('field');
-  const tc = useTranslations('common');
   const locale = useLocale();
   const { token } = useParams<{ token: string }>();
+  const search = useSearchParams();
 
+  // null on the server and before hydration: render nothing step-specific until the stored name is known.
+  const storedName = useSyncExternalStore(
+    subscribeActorName,
+    getActorName,
+    () => null,
+  );
+  const [stepOverride, setStepOverride] = useState<Step | null>(null);
+  const [moment, setMoment] = useState<Moment>(() => asMoment(search.get('moment')));
   const [linkState, setLinkState] = useState<LinkState>('checking');
-  const [pages, setPages] = useState<File[]>([]);
+  const [pages, setPages] = useState<PageItem[]>([]);
   const [send, setSend] = useState<SendState>({ kind: 'idle' });
-  const inputRef = useRef<HTMLInputElement>(null);
   // One captureKey per attempt set: a retry after a lost response must not create a second record.
   const captureKeyRef = useRef<string | null>(null);
+
+  const orderRef = search.get('order')?.trim().slice(0, 80) || undefined;
+  const mockScenario = search.get('mock')?.trim().slice(0, 80) || undefined;
 
   useEffect(() => {
     let cancelled = false;
@@ -77,36 +78,31 @@ export function CaptureShell() {
     };
   }, [token]);
 
-  function onPick(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
+  // Any change to the pages makes the previous captureKey stale.
+  function updatePages(updater: React.SetStateAction<PageItem[]>) {
     captureKeyRef.current = null;
-    setSend({ kind: 'idle' });
-    setPages((prev) => (prev.length >= MAX_PAGES ? prev : [...prev, file]));
-  }
-
-  function removePage(index: number) {
-    captureKeyRef.current = null;
-    setPages((prev) => prev.filter((_, i) => i !== index));
+    setSend((s) => (s.kind === 'error' ? { kind: 'idle' } : s));
+    setPages(updater);
   }
 
   async function submit() {
     if (pages.length === 0 || send.kind === 'sending') return;
     setSend({ kind: 'sending' });
-    captureKeyRef.current ??= uuid();
+    captureKeyRef.current ??= newCaptureKey();
     try {
       const form = new FormData();
       form.set('captureKey', captureKeyRef.current);
       form.set('captureToken', token);
-      form.set('moment', 'delivery_pod');
-      form.set('actorName', readStored(NAME_KEY, () => t('defaultName')));
-      form.set('deviceId', readStored(DEVICE_KEY, uuid));
+      form.set('moment', moment);
+      form.set('actorName', storedName || t('defaultName'));
+      form.set('deviceId', getDeviceId());
       form.set('locale', narrowLocale(locale));
       form.set('qualityOverrides', '[]');
-      for (const file of pages) {
-        form.append('pageSha256', await sha256Hex(file));
-        form.append('pages', file, file.name);
+      if (orderRef) form.set('orderHint', orderRef);
+      if (mockScenario) form.set('mockScenario', mockScenario);
+      for (const item of pages) {
+        form.append('pageSha256', await sha256Hex(item.file));
+        form.append('pages', item.file, item.file.name);
       }
       const res = await fetch('/api/internal/captures', { method: 'POST', body: form });
       if (res.status === 200 || res.status === 201) {
@@ -122,16 +118,20 @@ export function CaptureShell() {
     }
   }
 
-  const header = (
-    <header className="py-4">
-      <p className="text-2xl font-semibold">{tc('appName')}</p>
-    </header>
-  );
+  const shellClass = 'mx-auto w-full max-w-[480px] px-4 pb-8';
+
+  if (storedName === null) {
+    return (
+      <main className={shellClass}>
+        <FieldHeader />
+      </main>
+    );
+  }
 
   if (linkState === 'invalid') {
     return (
-      <main className="mx-auto w-full max-w-[480px] px-4">
-        {header}
+      <main className={shellClass}>
+        <FieldHeader />
         <p role="alert" className="rounded-lg bg-bad-bg p-4 text-lg text-bad">
           {t('linkInvalid')}
         </p>
@@ -141,8 +141,9 @@ export function CaptureShell() {
 
   if (send.kind === 'sent') {
     return (
-      <main className="mx-auto w-full max-w-[480px] px-4 pt-8">
-        <h1 className="text-2xl font-semibold" aria-live="polite">
+      <main className={shellClass}>
+        <FieldHeader />
+        <h1 className="mt-4 text-2xl font-semibold" aria-live="polite">
           {t('sentHeading')}
         </h1>
         <p className="mt-6 text-base text-ink-muted">{t('receiptLabel')}</p>
@@ -162,79 +163,39 @@ export function CaptureShell() {
     );
   }
 
-  const sending = send.kind === 'sending';
+  const step: Step = stepOverride ?? (storedName === '' ? 'language' : 'moment');
 
   return (
-    <main className="mx-auto w-full max-w-[480px] px-4 pb-8">
-      {header}
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        onChange={onPick}
-        className="sr-only"
-        tabIndex={-1}
-        aria-hidden="true"
-      />
-
-      {pages.length === 0 ? (
-        <section className="flex flex-col gap-6">
-          <div>
-            <h1 className="text-2xl font-semibold">{t('emptyHeading')}</h1>
-            <p className="mt-2 text-lg">{t('emptyBody')}</p>
-          </div>
-          <Button onClick={() => inputRef.current?.click()} disabled={linkState === 'checking'}>
-            <Camera aria-hidden="true" size={24} />
-            {t('takePhoto')}
-          </Button>
-        </section>
-      ) : (
-        <section className="flex flex-col gap-6">
-          <ul className="flex flex-col gap-2">
-            {pages.map((file, i) => (
-              <li
-                key={`${file.name}-${file.lastModified}-${i}`}
-                className="flex min-h-12 items-center justify-between gap-2 rounded-lg bg-panel px-4 py-2"
-              >
-                <span className="text-lg">{t('pageOf', { n: i + 1, total: pages.length })}</span>
-                <button
-                  type="button"
-                  onClick={() => removePage(i)}
-                  disabled={sending}
-                  aria-label={t('removePage', { n: i + 1 })}
-                  className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-lg border-2 border-bad text-bad"
-                >
-                  <Trash2 aria-hidden="true" size={24} />
-                </button>
-              </li>
-            ))}
-          </ul>
-
-          <div className="flex flex-col gap-2">
-            <Button
-              variant="secondary"
-              onClick={() => inputRef.current?.click()}
-              disabled={pages.length >= MAX_PAGES || sending}
-            >
-              <Camera aria-hidden="true" size={24} />
-              {t('addPage')}
-            </Button>
-            {pages.length >= MAX_PAGES ? <p className="text-base text-ink-muted">{t('maxPages')}</p> : null}
-          </div>
-
-          {send.kind === 'error' ? (
-            <p role="alert" className="rounded-lg bg-bad-bg p-4 text-lg text-bad">
-              {t(send.message)}
-            </p>
-          ) : null}
-
-          <Button onClick={submit} disabled={sending}>
-            {sending ? <LoaderCircle aria-hidden="true" size={24} className="animate-spin" /> : null}
-            {sending ? t('sending') : t('sendCmr', { n: pages.length })}
-          </Button>
-        </section>
-      )}
+    <main className={shellClass}>
+      <FieldHeader onChangeName={() => setStepOverride('language')} />
+      <p className="mb-4 text-base text-ink-muted">{t('stepOf', { n: STEP_NUMBER[step] })}</p>
+      {step === 'language' ? (
+        <LanguageNameStep
+          initialName={storedName}
+          onDone={(name) => {
+            setActorName(name);
+            setStepOverride('moment');
+          }}
+        />
+      ) : null}
+      {step === 'moment' ? (
+        <MomentStep
+          value={moment}
+          onChange={setMoment}
+          onNext={() => setStepOverride('pages')}
+          orderRef={orderRef}
+        />
+      ) : null}
+      {step === 'pages' ? (
+        <PagesStep
+          pages={pages}
+          setPages={updatePages}
+          onSend={() => void submit()}
+          sending={send.kind === 'sending'}
+          errorKey={send.kind === 'error' ? send.message : undefined}
+          linkReady={linkState !== 'checking'}
+        />
+      ) : null}
     </main>
   );
 }

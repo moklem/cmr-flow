@@ -13,6 +13,11 @@ test.describe('walking skeleton', () => {
     ) as { captureToken: string };
     await page.goto('/s/' + captureToken);
 
+    // First visit: language is preselected from the browser, the name is typed once.
+    await page.getByLabel('Your name').fill('Test Driver');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: 'Next' }).click();
+
     await page
       .locator('input[type=file]')
       .setInputFiles(path.resolve('fixtures/cmr-images/skeleton-sample.jpg'));

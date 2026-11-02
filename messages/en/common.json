@@ -2,5 +2,10 @@
   "appName": "CMR Flow",
   "language": "Language",
   "loading": "Loading",
-  "retry": "Try again"
+  "retry": "Try again",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "zoomReset": "Reset zoom",
+  "zoomClose": "Close",
+  "close": "Close"
 }
