@@ -133,6 +133,14 @@ test.describe('office review', () => {
     expect(((await refused.json()) as { error: { code: string } }).error.code).toBe('BLOCKING_FLAGS');
     // Rejecting stays possible.
     await expect(page.getByRole('button', { name: 'Reject', exact: true })).toBeEnabled();
+
+    // Leave the shared database clean for scan-pod-approved: a rejected record is no duplicate of
+    // the next clean POD for the same order and moment.
+    const cleanup = await page.request.post(`/api/internal/office/cmrs/${clean.id}/reject`, {
+      data: { reason: 'cleanup after the auto-approval check' },
+      headers: { origin: 'http://localhost:3100' },
+    });
+    expect(cleanup.status()).toBe(200);
   });
 
   test('inbox free-text search and Clear filters', async ({ page, request }) => {

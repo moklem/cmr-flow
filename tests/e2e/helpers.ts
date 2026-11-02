@@ -39,3 +39,46 @@ export async function withDb<T>(fn: (client: pg.Client) => Promise<T>): Promise<
     await client.end();
   }
 }
+
+export const RECEIPT_RE = /CMR-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}/;
+
+/** One of the generated scenario images; its file stem picks the mock extraction scenario. */
+export function fixtureImage(stem: string): Buffer {
+  return readFileSync(path.resolve('fixtures/cmr-images', `${stem}.jpg`));
+}
+
+/** Waits for the confirm screen (reading finished) and returns its heading locator. */
+export async function waitForConfirm(page: Page): Promise<void> {
+  await expect(page.getByRole('heading', { name: 'Check these details' })).toBeVisible({ timeout: 30_000 });
+}
+
+/**
+ * Delivery capture, extraction done: tick the box-24 acknowledgement, Confirm and send, and return
+ * the receipt number shown on the done screen.
+ */
+export async function confirmDelivery(page: Page): Promise<string> {
+  await waitForConfirm(page);
+  await page.getByRole('checkbox', { name: /Box 24 on this page shows the receiver/ }).check();
+  await page.getByRole('button', { name: 'Confirm and send' }).click();
+  const receipt = page.getByTestId('receipt-number');
+  await expect(receipt).toBeVisible({ timeout: 30_000 });
+  return (await receipt.textContent())!.trim();
+}
+
+export type RecordRow = {
+  id: string;
+  statusToken: string;
+  reviewStatus: string;
+  flagCodes: string[];
+  currentVersion: number;
+};
+
+export async function recordByPublicId(publicId: string): Promise<RecordRow> {
+  return withDb(async (db) => {
+    const res = await db.query<RecordRow>(
+      'SELECT id, "statusToken", "reviewStatus", "flagCodes", "currentVersion" FROM "CmrRecord" WHERE "publicId" = $1',
+      [publicId],
+    );
+    return res.rows[0]!;
+  });
+}

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { addPhoto, reachPages, withDb } from './helpers';
+import { addPhoto, confirmDelivery, reachPages, waitForConfirm, withDb } from './helpers';
 
 const RECEIPT = /CMR-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}/;
 
@@ -59,8 +59,9 @@ test.describe('offline capture queue', () => {
     await context.setOffline(false);
     await page.evaluate(() => window.dispatchEvent(new Event('online')));
 
-    await expect(page.getByText(RECEIPT).first()).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByText(RECEIPT)).toHaveCount(1);
+    // Acknowledged by the server: reading starts, then the confirm screen. No receipt before the person confirmed.
+    await waitForConfirm(page);
+    await expect(page.getByText(RECEIPT)).toHaveCount(0);
     expect(await countRecords(captureKey)).toBe(1);
 
     // The phone keeps the receipt but no photo bytes once the server acknowledged the upload.
@@ -68,6 +69,11 @@ test.describe('offline capture queue', () => {
     expect(after).toHaveLength(1);
     expect(after[0]!.status).toBe('SENT');
     expect(after[0]!.pages).toHaveLength(0);
+
+    // Confirming ends the flow with the receipt, still exactly one record.
+    await confirmDelivery(page);
+    await expect(page.getByText(RECEIPT)).toHaveCount(1);
+    expect(await countRecords(captureKey)).toBe(1);
   });
 
   test('a lost response is retried with the same captureKey and creates exactly one record', async ({ page }) => {
@@ -90,8 +96,10 @@ test.describe('offline capture queue', () => {
     await expect(page.getByText('Could not reach the server.')).toBeVisible();
     await expect(page.getByText(RECEIPT)).toHaveCount(0);
 
-    // The jittered backoff timer (about 5 s) retries on its own.
-    await expect(page.getByText(RECEIPT).first()).toBeVisible({ timeout: 30_000 });
+    // The jittered backoff timer (about 5 s) retries on its own; the replay is acknowledged, so
+    // reading and then the confirm screen follow, and the receipt appears once after confirming.
+    await waitForConfirm(page);
+    await confirmDelivery(page);
     await expect(page.getByText(RECEIPT)).toHaveCount(1);
 
     // 201 for the first (lost) response, 200 for the replay of the same captureKey.

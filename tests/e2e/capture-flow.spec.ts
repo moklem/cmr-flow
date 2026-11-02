@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
-import { addPhoto, captureToken, pageOrder, reachPages, withDb } from './helpers';
+import { addPhoto, captureToken, confirmDelivery, pageOrder, reachPages, withDb } from './helpers';
 
 test.describe('capture flow', () => {
   test('moment is preselected, pages can be reordered, removed and restored', async ({ page }) => {
@@ -85,9 +85,8 @@ test.describe('capture flow', () => {
     await sheet.getByRole('button', { name: 'Use anyway' }).click();
     await expect(page.locator('li[data-file-name="blurred.jpg"]')).toHaveCount(1);
     await page.getByRole('button', { name: /Send CMR/ }).click();
-    const receipt = page.getByText(/CMR-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}/).first();
-    await expect(receipt).toBeVisible({ timeout: 30_000 });
-    const publicId = (await receipt.textContent())!.trim();
+    // After sending: reading, then the confirm screen; the receipt follows on the done screen.
+    const publicId = await confirmDelivery(page);
 
     const payload = await withDb(async (db) => {
       const res = await db.query<{ payload: { qualityOverrides: { page: number; reason: string; metric?: number }[] } }>(
@@ -113,9 +112,8 @@ test.describe('capture flow', () => {
     await reachPages(page);
     await addPhoto(page, 'IMG_0001.jpg', big);
     await page.getByRole('button', { name: /Send CMR/ }).click();
-    const receipt = page.getByText(/CMR-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}/).first();
-    await expect(receipt).toBeVisible({ timeout: 30_000 });
-    const publicId = (await receipt.textContent())!.trim();
+    // After sending: reading, then the confirm screen; the receipt follows on the done screen.
+    const publicId = await confirmDelivery(page);
 
     const stored = await withDb(async (db) => {
       const res = await db.query<{ data: Buffer; mime: string }>(
