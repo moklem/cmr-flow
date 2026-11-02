@@ -37,3 +37,11 @@
 - `/s/{token}` is a thin client shell; `/v/{token}` is SSR and runs `verifyChain` on every view. Wording only via `lib/legal/labels.ts`; `tests/unit/legal-labels.test.ts` scans app, lib, components and messages for forbidden claims.
 - The walking skeleton e2e (`tests/e2e/skeleton.spec.ts`) is green on `next build && next start`.
 - Not yet built (later plans): offline queue and quality checks, language/name screen, status page, QR on the Done screen, History section on the verify page.
+
+### 01-04 notes
+
+- `mutate(cmrId, actor, fn, { eventKey?, db? })` in `lib/cmr/service.ts` is the general write path. It takes `SELECT ... FOR UPDATE` on the CmrRecord row, lets `fn` return a `MutationPlan` (version, events, projection patch, webhooks, jobs) and writes everything in one transaction with the hash chain; webhook outbox rows (`WebhookDelivery` with the exact body) and pg-boss jobs (`fromPrisma(tx)`) commit or roll back with it. The `eventKey` check runs under the lock, so a replay writes nothing. Retries (max 3) on P2002/P2034/23505/40001/40P01.
+- Proven by tests: 20 parallel mutations give seq 1..21 / versions 1..20 with a valid chain; unicode, floats, nulls and nested arrays verify through a fresh Prisma client; a throwing `fn` or a failing job send leaves no version, event or delivery.
+- `tests/unit/kernel-guard.test.ts` fails when anything outside `lib/cmr/service.ts` (plus `lib/storage/postgres.ts`, the tamper/reset scripts and `prisma/seed.ts`) creates history rows or writes CmrRecord, or calls `storage.put`.
+- Verify page now has a History section (role plus name from ActorProfile, "Name removed" after redaction) and the data-version fingerprint.
+- `pnpm tamper:demo -- <publicId|cmrId> [--seq N]` edits an AuditEvent payload inside one transaction with `DISABLE TRIGGER USER` and always runs `ENABLE TRIGGER USER` afterwards. It refuses non-local databases unless `ALLOW_DEMO_RESET=true`. E2E scenario 6 is `tests/e2e/tamper.spec.ts`.
