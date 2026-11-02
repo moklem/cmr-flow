@@ -1,0 +1,667 @@
+# Build Spec: CMR Digitalization App (prototype)
+
+Version 1.0 · 2026-10-30 · Owner: project team "Efficient Documentation Handling" (TIDE course, University of Antwerp) · Case company: DSV
+
+This document is the single source of truth for the prototype. Requirement IDs (`FR-…`, `NFR-…`) are stable: reference them in commits, tests and PRs. **Must** = required for the demo. **Should** = build if time allows. **Could** = nice to have.
+
+---
+
+## 1. Goal and success criteria
+
+**Problem.** Paper CMRs travel in truck cabs and end in DSV's back office, where staff scan, classify, type and archive them by hand. The most valuable document is the **signed CMR after delivery**, the proof of delivery (POD). It is needed to invoice the customer, pay the subcontracted haulier and defend claims.
+
+**Goal.** Every CMR becomes a checked digital record, with the image, structured data, flags, order match and audit trail, **within a minute of DSV first touching it**, with no manual typing in the back office.
+
+**Demo success criteria (acceptance):**
+1. A driver photographs a signed paper CMR on a mid-range phone. Within **60 s** the back office shows the record with the correct DSV order match, the key fields and the correct flags.
+2. A clean, matched POD is **auto-approved**. A POD with reservations or a missing box-24 signature lands in the review queue with the right flag.
+3. A Module A CMR is created from a seeded order. It is completed and signed on the phone at pickup, shared via QR code and email, printed via the OS print dialog, and signed by the consignee at delivery. The POD then appears in the back office **without any scan**.
+4. The route checker shows the correct verdict and reasons for all 10 seeded orders (§19), including the date-dependent Serbia case.
+5. An external client can list, fetch and approve CMRs through the REST API and receives signed webhooks.
+6. `/verify` detects a manually tampered audit entry.
+
+---
+
+## 2. Users and constraints
+
+| Persona | Device and context | Needs | Auth |
+|---|---|---|---|
+| Subcontracted driver (main user) | Own Android or iPhone, often older; in the cab or at the dock; gloves, sunlight, weak signal; may not speak EN/DE | Scan the POD fast, confirm a few fields, get a receipt (proof for payment). Module A: fill the remaining boxes, collect signatures | None (link or QR) |
+| DSV dock or warehouse staff | Company or own phone | Scan inbound CMRs; create outbound CMRs from orders | None for the field app |
+| Sender or consignee staff | Use the driver's phone, or their own phone via a link | Sign box 22 / box 24, add reservations | None (scoped share link) |
+| DSV back-office clerk (billing, admin, claims) | Desktop browser | Review queue, correct, approve, export, see the audit trail | Login (env-defined users, prototype) |
+| DSV IT / systems | Server-to-server | Push orders, pull records, receive events | API key |
+
+Constraints: no install, no account for field users; EU hosting; no real personal data in fixtures.
+
+---
+
+## 3. Glossary
+
+- **CMR**: consignment note under the CMR Convention (international road carriage). Three originals plus an optional fourth.
+- **e-CMR Protocol**: the 2008 Additional Protocol that makes an electronic CMR equivalent to paper when its requirements are met (reliable e-signature, agreed procedures).
+- **POD**: proof of delivery. In this app, a CMR with box 24 signed and/or stamped by the consignee.
+- **Paper-origin record**: a record created by scanning a paper CMR (Module B). The output is a *verified digital copy*.
+- **Digital-origin record**: a record created in Module A. The output is a *digital CMR (eCMR-ready)*.
+- **Capture moment**: when a paper CMR is scanned: `first_contact` | `terminal_inbound` | `delivery_pod` | `other`.
+- **Verdict**: the route checker result: `DIGITAL_OK` < `PRINT_RECOMMENDED` < `PRINT_REQUIRED`.
+
+---
+
+## 4. Scope
+
+**In (must):**
+- Module A (full flow)
+- Module B (full flow including offline queue)
+- Full route checker (geocoding, truck route, countries crossed, all rules)
+- Back-office review with auto-approval
+- REST API, webhooks and OpenAPI documentation
+- Hash-chained audit trail with verification
+- PDF, QR, email and print
+- i18n: EN, DE, NL, PL
+- Seeded mock DSV orders
+- Deployment to Render
+
+**Out (later):**
+- Integration with DSV's real TMS
+- Qualified or advanced e-signatures
+- eFTI platform connection or certification
+- Native app (printer discovery)
+- DSV single sign-on
+- Successive-carrier hand-over flow (box 7). The field exists, but there is no dedicated UI.
+- Instruction changes under Art. 12
+
+---
+
+## 5. Architecture
+
+```
+[Phone browser: PWA]
+  Module A screens ─┐
+  Module B capture ─┼─> Next.js API routes ──> PostgreSQL (data, files, jobs via pg-boss)
+  Verify page ──────┘          │
+                               ├─> Extraction worker ──> OpenRouter API (Claude vision)
+                               ├─> Route service ──> OpenRouteService (geocode, route) + Natural Earth polygons (bundled)
+                               ├─> PDF / QR / email (SMTP or Resend)
+                               └─> Webhook dispatcher ──> DSV endpoints
+[Desktop browser] Back-office screens (login)
+[DSV systems] REST API (API key) + webhooks (HMAC)
+```
+
+- One Next.js app (App Router). Route groups:
+  - `(field)` for the public mobile UI
+  - `(office)` for the authenticated back office
+  - `api/v1` for the external API
+  - `api/internal` for the app's own client calls
+- Workers: pg-boss in the same Node process for the prototype (`instrumentation.ts` starts the worker). Queues: `extract`, `route-check`, `webhook`, `pdf`.
+- Storage: a `Storage` interface (`put`, `get`, `delete`) with a `PostgresBlobStorage` implementation (table `Blob`).
+
+---
+
+## 6. Repository layout
+
+```
+/app/(field)/s/[token]/...        Module B scan flow (token = capture link, optional order hint)
+/app/(field)/c/[token]/...        Module A driver flow (pickup, delivery)
+/app/(field)/v/[token]/page.tsx   public read-only verify view
+/app/(office)/...                 back office (inbox, detail, orders, settings)
+/app/api/v1/...                   external API
+/app/api/internal/...             internal endpoints (upload, confirm, sign)
+/lib/cmr/schema.ts                zod schema of CMR fields (§8)
+/lib/extraction/                  prompt, tool schema, client, post-processing
+/lib/validation/                  field rules, order matching
+/lib/route/                       geocode, route, countries-crossed, rules engine (pure)
+/lib/audit/                       canonical JSON, hashing, chain append/verify (pure)
+/lib/pdf/                         CMR PDF renderer
+/lib/storage/                     Storage interface + Postgres impl
+/lib/webhooks/                    dispatcher, HMAC signing
+/data/ecmr-parties.json           provided (§11.4)
+/data/eu-members.json             create (§11.4)
+/data/route-rules-meta.json       version, checkedOn, sources
+/data/borders/ne_50m_admin_0_countries.geojson   Natural Earth (public domain)
+/prisma/schema.prisma, /prisma/seed.ts
+/fixtures/cmr-images/*.jpg + *.expected.json
+/scripts/eval-extraction.ts, /scripts/make-fixture-cmrs.ts
+/docs/SPEC.md, /docs/PROGRESS.md, /docs/openapi.yaml (generated)
+```
+
+---
+
+## 7. Data model (Prisma, abbreviated)
+
+```prisma
+model Order {            // mock of a DSV TMS order
+  id                    String   @id @default(cuid())
+  dsvOrderId            String   @unique      // e.g. "DSV-RD-2026-100001"
+  customerRef           String?
+  sender                Json     // Party
+  consignee             Json     // Party
+  carrier               Json     // Party (subcontracted haulier)
+  takingOverPlace       Json     // Place {address, city, postcode, countryIso2, lat?, lon?}
+  deliveryPlace         Json     // Place + openingHours?
+  plannedPickupDate     DateTime
+  goods                 Json     // GoodsLine[]
+  tractorPlate          String?
+  trailerPlate          String?
+  dangerousGoods        Boolean  @default(false)
+  consigneeAcceptsDigital Boolean @default(true)
+  agreements            String?  // box 16
+  payments              Json?    // box 17
+  cod                   Json?    // box 19 {amount, currency}
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  cmrs                  CmrRecord[]
+}
+
+model CmrRecord {
+  id             String   @id @default(cuid())
+  publicId       String   @unique            // short human ID, e.g. "CMR-7F3K-92QD" (receipt number)
+  origin         Origin                       // PAPER | DIGITAL
+  captureMoment  CaptureMoment?               // paper only
+  stage          Stage                        // DRAFT | ISSUED | DELIVERED | CLOSED (digital); CAPTURED for paper
+  reviewStatus   ReviewStatus                 // PROCESSING | NEEDS_REVIEW | APPROVED | REJECTED
+  orderId        String?
+  order          Order?   @relation(fields: [orderId], references: [id])
+  matchStatus    MatchStatus                  // MATCHED | SUGGESTED | UNMATCHED
+  matchScore     Float?
+  currentVersion Int      @default(0)
+  flags          Json     // Flag[] (see §9.6)
+  routeCheck     Json?    // RouteCheckResult (§11)
+  extraction     Json?    // raw model output + timings + model id
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  versions       CmrVersion[]
+  files          FileRef[]
+  events         AuditEvent[]
+  shareLinks     ShareLink[]
+}
+
+model CmrVersion {
+  id          String   @id @default(cuid())
+  cmrId       String
+  versionNo   Int
+  data        Json     // CmrFields (§8), with per-field {value, confidence, source}
+  dataHash    String   // sha256 of canonical JSON of data
+  reason      String   // "extracted" | "user_confirmed" | "office_edit" | "prefill" | "pickup_completed" | "delivered"
+  actor       Json     // Actor
+  createdAt   DateTime @default(now())
+  @@unique([cmrId, versionNo])
+}
+
+model FileRef {
+  id        String   @id @default(cuid())
+  cmrId     String
+  kind      FileKind // ORIGINAL_PAGE | SIGNATURE_SENDER | SIGNATURE_CARRIER | SIGNATURE_CONSIGNEE | DAMAGE_PHOTO | PDF
+  page      Int?
+  mime      String
+  sha256    String
+  blobId    String
+  bytes     Int
+  createdAt DateTime @default(now())
+}
+
+model Blob { id String @id @default(cuid()) data Bytes }
+
+model AuditEvent {
+  id        String   @id @default(cuid())
+  cmrId     String
+  seq       Int                      // 1..n per cmr
+  type      String                   // see §14
+  actor     Json
+  payload   Json
+  at        DateTime @default(now())
+  prevHash  String                   // "GENESIS" for seq 1
+  hash      String                   // sha256(prevHash + canonical({seq,type,actor,payload,at}))
+  @@unique([cmrId, seq])
+}
+
+model ShareLink {
+  token     String   @id             // 32 bytes random, base64url
+  cmrId     String
+  scope     ShareScope               // VIEW | DRIVER_EDIT | SIGN_SENDER | SIGN_CONSIGNEE
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+}
+
+model CaptureLink { token String @id; label String; orderHint String?; expiresAt DateTime? } // posted at docks as QR
+model ApiKey { id String @id @default(cuid()); name String; hash String @unique; createdAt DateTime @default(now()); revokedAt DateTime? }
+model WebhookSubscription { id String @id @default(cuid()); url String; events String[]; secret String; active Boolean @default(true) }
+model WebhookDelivery { id String @id @default(cuid()); subscriptionId String; event String; payload Json; attempts Int @default(0); lastStatus Int?; nextAttemptAt DateTime?; deliveredAt DateTime? }
+```
+
+`Actor` = `{ kind: "field_user" | "office_user" | "api_client" | "system", label: string, deviceId?: string, ip?: string, geo?: {lat, lon, accuracyM} }`. Field users type a name once; it is stored in localStorage with a random `deviceId`.
+
+---
+
+## 8. CMR field schema (`lib/cmr/schema.ts`)
+
+Each leaf value is wrapped: `Field<T> = { value: T | null, confidence: number (0..1), source: "prefill" | "typed" | "handwritten" | "stamp" | "user" | "office" | "absent" }`.
+
+Keys are semantic. Each one documents its IRU 2007 box, legacy box and Convention article.
+
+| Key | IRU 2007 box | Legacy box | Article | Type |
+|---|---|---|---|---|
+| `sender` | 1 | 1 | 6(1)(b) | Party {name, address, postcode, city, countryIso2} |
+| `consignee` | 2 | 2 | 6(1)(e) | Party |
+| `takingOver` | 3 | 4 | 6(1)(d) | {place: Place, date, arrivalTime, departureTime} |
+| `delivery` | 4 | 3 | 6(1)(d) | {place: Place, openingHours} |
+| `senderInstructions` | 5 | 13 | 6(1)(j), 6(2) | string |
+| `carrier` | 6 | 16 | 6(1)(c) | Party |
+| `successiveCarriers` | 7 | 17 | 34–35 | Party[] |
+| `carrierReservations` | 8 | 18 | 8(2), 9(2) | {present: bool, text, countersignedBySender: bool} |
+| `documentsHandedOver` | 9 | 5 | 6(2)(g), 11 | string[] |
+| `goods` | 10–15 | 6–12 | 6(1)(f–h), 22 | GoodsLine[] {marks, packages:int, packing, nature, statNo, grossWeightKg:number, volumeM3:number, adr:{unNumber, class, packingGroup}} |
+| `agreements` | 16 | 19 | 6(2)(d,f), 6(3) | string |
+| `payments` | 17 | 14, 20 | 6(1)(i) | {payer: "sender"|"consignee"|"other"|null, text} |
+| `otherIndications` | 18 | — | 6(3) | {tractorPlate, trailerPlate, customsDocNo, dsvOrderRef} |
+| `cashOnDelivery` | 19 | 15 | 6(2)(c), 21 | {amount:number, currency} |
+| `established` | 21 | 21 | 6(1)(a) | {place, date} |
+| `senderSignature` | 22 | 22 | 5(1) | Signature {present, stampPresent, signerName?, signedAt?, fileId?} |
+| `carrierSignature` | 23 | 23 | 5(1) | Signature |
+| `consigneeReceipt` | 24 | 24 | 13(1), 30 | Signature + {place, date, arrivalTime, departureTime, reservationsPresent, reservationsText} |
+| `meta` | — | — | — | {cmrPrintedNumber, formLayout: "IRU2007"|"LEGACY24"|"OTHER", languageDetected} |
+
+Box 20 (the CMR statement) is pre-printed. The PDF always prints it; it is not a field.
+
+**Key fields** (shown on the confirm screen and used for auto-approval):
+- `dsvOrderRef`
+- `consignee.name`
+- `delivery.place.city` and `delivery.place.countryIso2`
+- the sum of `goods.packages` and the sum of `goods.grossWeightKg`
+- `consigneeReceipt.present`, `consigneeReceipt.stampPresent`, `consigneeReceipt.date`
+- `carrierReservations.present`, `consigneeReceipt.reservationsPresent`
+
+---
+
+## 9. Module B: digitize a paper CMR
+
+### 9.1 Entry
+- **FR-B-01 (must)** `/s/{captureToken}` opens the scan flow without login. Capture tokens are printed as QR codes (back office → "Capture QR codes" page, printable A4 sheet). An optional `?order=` pre-selects the order hint.
+- **FR-B-02 (must)** First visit: the user picks a language (auto-detected from the browser, switchable as language names, no flags) and types their name once. A `deviceId` is generated and stored.
+- **FR-B-03 (must)** The user picks a capture moment with three large buttons: "Delivery (signed by receiver)" [default and highlighted], "Pickup / first contact", "Arrival at DSV terminal".
+
+### 9.2 Capture
+- **FR-B-04 (must)** Baseline capture is `<input type="file" accept="image/*" capture="environment">` (most reliable on iOS). **Should:** a live viewfinder via `getUserMedia` with an A4 frame overlay and a tap-to-shoot button.
+- **FR-B-05 (must)** 1–4 pages per record (front, back, attachments). Pages can be reordered and deleted before submitting.
+- **FR-B-06 (must)** Client-side quality check per page:
+  - Laplacian variance on a 512 px downscale for blur
+  - mean luminance for too dark or too bright
+  - minimum short side of 1000 px
+  On failure: "Photo is blurry, take again?" with *Retake* or *Use anyway* (logged).
+- **FR-B-07 (must)** Client-side preprocessing: fix EXIF orientation, resize so the long side is ≤ 2400 px, JPEG quality 0.85. **Could:** perspective crop.
+- **FR-B-08 (must)** Offline queue: captures go to IndexedDB with status. Upload retries on the `online` event, on app open and with exponential backoff. Use Background Sync where supported, since iOS Safari has none. The UI shows "Waiting for signal – will send automatically".
+
+### 9.3 Upload and extraction
+- **FR-B-09 (must)** `POST /api/internal/captures` (multipart): pages, moment, actor, optional orderHint and geo. The server:
+  1. stores the files with sha256
+  2. creates a `CmrRecord` (origin PAPER, stage CAPTURED, reviewStatus PROCESSING)
+  3. writes the audit event `captured`
+  4. enqueues `extract`
+  5. returns `{publicId, statusUrl}`
+- **FR-B-10 (must)** The extraction worker calls the OpenRouter chat-completions API (OpenAI-compatible, Claude vision model) with all pages as base64 image parts and a **forced tool call** (`tool_choice` set to the function) whose JSON-schema parameters equal §8, where every leaf is `{value, confidence, source}`. The prompt rules are:
+  - Map by **label meaning**, not box number. Name the IRU 2007 and legacy layouts and say that labels may be in any language.
+  - Output `null` with `confidence` ≤ 0.2 for unreadable or absent values. **Never guess.**
+  - Report signature and stamp presence separately for boxes 22, 23 and 24.
+  - Copy reservations text verbatim, in its original language, plus an English gloss in `reservationsTextEn`.
+  - Look for a DSV order reference anywhere: box 18, box 5, barcodes or labels. The pattern hint comes from the env `DSV_ORDER_REF_REGEX`.
+  - Normalize dates to ISO 8601, weights to kg and countries to ISO-3166 alpha-2.
+- **FR-B-11 (must)** Store the raw tool output, model ID, token usage and latency in `extraction`. Create version 1 (reason `extracted`) and the audit event `extracted`.
+- **FR-B-12 (should)** On an API error or schema violation, retry once at a lower image resolution. Then mark the record `NEEDS_REVIEW` with the flag `EXTRACTION_FAILED`.
+
+### 9.4 Validation and matching (`lib/validation`)
+- **FR-B-13 (must)** Field rules lower the confidence (to `min(conf, 0.3)`) and add issues:
+  - dates are plausible: within −120 to +7 days of capture; `consigneeReceipt.date` ≥ `takingOver.date`
+  - weights > 0 and < 44,000 kg
+  - packages are a positive integer
+  - countries are valid ISO codes
+  - plates match the loose pattern `^[A-Z0-9 -]{4,12}$`
+- **FR-B-14 (must)** Order matching, in this order:
+  1. Exact `dsvOrderRef` match → MATCHED with score 1.0.
+  2. Otherwise a candidate score over orders with `plannedPickupDate` within ±10 days:
+     - consignee name similarity (trigram) 0.4
+     - delivery postcode/city 0.2
+     - plate 0.2
+     - sender name 0.1
+     - packages/weight within 5 % 0.1
+     If the score ≥ 0.8 and the gap to the second-best candidate is ≥ 0.15 → MATCHED. If the score ≥ 0.5 → SUGGESTED (top 3 stored). Else → UNMATCHED.
+- **FR-B-15 (must)** After a match, compare the extracted data with the order: consignee, delivery city, packages and weight (±5 %). Mismatches become issues on those fields.
+
+### 9.5 Confirmation on the phone
+- **FR-B-16 (must)** While processing, poll `GET /api/internal/captures/{publicId}` every 2 s and show a progress state. After 90 s, say "We'll finish this in the background. You can close the app" and show the receipt number.
+- **FR-B-17 (must)** The confirm screen shows only the key fields (§8). Fields below the threshold (`CONFIRM_THRESHOLD`, default 0.85) are highlighted amber with an edit control. The page thumbnail is zoomable. The user taps **Confirm** → version 2 (reason `user_confirmed`, edited fields get `source: "user"`, confidence 1.0) and the audit event `confirmed`.
+- **FR-B-18 (must)** Done screen: the big receipt number `publicId`, a QR code of the verify link and the text "Keep this number as proof that you submitted the CMR".
+- **FR-B-19 (must)** Delivery moment with `consigneeReceipt.present == false` and `stampPresent == false`: show a blocking hint, "Receiver signature not found in box 24. Is the receiver's signature on this page?", with the choices *Retake*, *It is there* (adds the flag `POD_SIGNATURE_DISPUTED`) and *Not signed* (adds the flag `POD_INCOMPLETE`).
+
+### 9.6 Flags and auto-approval
+Flags: `{code, severity: "info"|"warn"|"block", message, field?}`.
+
+| Code | Trigger | Severity |
+|---|---|---|
+| `POD_INCOMPLETE` | moment = delivery and box-24 signature and stamp both absent | block |
+| `POD_SIGNATURE_DISPUTED` | user says the signature is present but the AI did not detect it | warn |
+| `RESERVATIONS_LOADING` | `carrierReservations.present` | warn (→ claims) |
+| `RESERVATIONS_DELIVERY` | `consigneeReceipt.reservationsPresent` | warn (→ claims) |
+| `ORDER_UNMATCHED` / `ORDER_SUGGESTED` | from matching | block / warn |
+| `DATA_MISMATCH` | an order comparison failed | warn |
+| `LOW_CONFIDENCE` | any key field below threshold and not user-confirmed | warn |
+| `CUSTOMS_BORDER` | route check shows an EU external border | info |
+| `QUALITY_OVERRIDE` | user kept a photo that failed the quality check | info |
+| `EXTRACTION_FAILED` | worker failure | block |
+
+- **FR-B-20 (must)** Auto-approval when `AUTO_APPROVE=true` and all of these hold:
+  - matchStatus = MATCHED
+  - no `block` or `warn` flags
+  - all key fields have confidence ≥ `AUTO_APPROVE_THRESHOLD` (default 0.9) or are user-confirmed
+  - for delivery: box-24 signature or stamp present
+
+  The result is reviewStatus APPROVED, the audit event `approved` with actor `system`, and the webhook `cmr.approved`. Otherwise the result is NEEDS_REVIEW and the webhook `cmr.needs_review`.
+- **FR-B-21 (should)** Run the route checker on paper records too (countries from boxes 3 and 4) to set `CUSTOMS_BORDER`. The result is informational only.
+
+---
+
+## 10. Module A: create a digital CMR
+
+- **FR-A-01 (must)** Create a draft from an order: back office "Orders → Create CMR", or `POST /api/v1/cmrs {dsvOrderId}`. The pre-fill maps Order → §8 fields with `source: "prefill"`, confidence 1.0, covering boxes 1, 2, 3 (planned place and date), 4, 5, 6, 9, 10–15, 16, 17, 18, 19 and 21. The record is version 1 (reason `prefill`), stage DRAFT, and the route check is enqueued.
+- **FR-A-02 (must)** Generate a `DRIVER_EDIT` share link (expires 14 days after the planned pickup). It can be shown as a QR code, copied or emailed/texted (a `mailto:` / `sms:` link is fine).
+- **FR-A-03 (must)** Driver screen `/c/{token}`:
+  - **Top:** the route verdict banner (green/amber/red with a one-line reason; tap for details).
+  - **Paper view:** a compact grid that mirrors the IRU 2007 layout with all 24 boxes. Box states: pre-filled (grey, check icon), to do (blue outline), done (green), not applicable (hatched). Tapping a box opens its editor.
+  - **Guided mode** (default button "Start pickup"): a stepper through only the remaining tasks:
+    1. **Check pre-filled data**: one screen listing boxes 1, 2, 4, 9, 10–15, 16, 17, 19 with a "Correct" toggle per box. Corrections are allowed but marked `source: "user"`.
+    2. **Times (box 3)**: the date and the arrival/departure times, each with a "Now" button.
+    3. **Plates (box 18)**: pre-filled, editable.
+    4. **Reservations (box 8)**: "No reservations" or pick from standard phrases (multi-select) plus free text plus 0–6 damage photos. Standard phrases: "Goods loaded by sender – contents not checked", "Sealed container/trailer – contents not checked", "Packaging damaged", "Number of packages not checked", "Goods wet", "Pallets damaged", "Weather prevented check". Translated, stored in EN plus the UI language.
+    5. **Sender countersigns reservations** (only if any): checkbox plus box-22 signature.
+    6. **Sender signature (box 22)**: hand the phone over, typed name plus signature_pad, or "Company stamp only" plus a photo of the stamp.
+    7. **Carrier signature (box 23)**: always last. The screen states "Sign only after the checks".
+  - **Issue**: a summary, then "Issue CMR". The record moves to stage ISSUED, a version is created (reason `pickup_completed`), the PDF is generated and the audit event `issued` is written.
+- **FR-A-04 (must)** If the route verdict is `PRINT_REQUIRED`, the issue screen shows a red box: "This route needs a paper CMR. Print, sign on paper, keep it with the goods." It offers a *Print now* button and an acknowledgement checkbox. The record gets the flag `PAPER_ORIGINAL_REQUIRED`. `PRINT_RECOMMENDED` shows an amber note with an optional print.
+- **FR-A-05 (must)** Sharing after issue:
+  - **QR**: full screen, encodes the `/v/{viewToken}` URL.
+  - **Email**: a form with recipient(s); the server sends the PDF attachment plus the view link (SMTP or Resend). Without email config, fall back to `mailto:` with the link.
+  - **Print**: open the PDF in a new tab and call `window.print()`. Also provide a "Download PDF" button. Show the help text "Choose your printer in the print dialog (AirPrint / Mopria)". **There is no in-app printer discovery** (browsers do not allow it).
+- **FR-A-06 (must)** Delivery: the same driver link shows "Deliver". The consignee completes box 24 on the driver's phone: typed name, signature or stamp photo, place (pre-filled), date and times ("Now"), and "Reservations at delivery?" (standard phrases plus text plus photos). The driver can instead generate a `SIGN_CONSIGNEE` link or QR code for the consignee's own phone. Result: stage DELIVERED, a version (reason `delivered`), the audit event `delivered`, the webhook `cmr.delivered`, and automatic back-office processing (auto-approval rules as in §9.6, where a digital box 24 counts as present).
+- **FR-A-07 (should)** Drafts are cached offline: the driver flow works offline after the first load, and signatures and steps are queued.
+- **FR-A-08 (must)** Every change after issue creates a new version; the issued version is never edited in place. The PDF footer shows the version number.
+
+### 10.1 PDF (`lib/pdf`)
+- **FR-P-01 (must)** A4 portrait CMR layout following the IRU 2007 box grid, with box numbers and short EN labels (plus the UI language as a second line when it is not EN). It includes:
+  - the box-20 statement: "This carriage is subject, notwithstanding any clause to the contrary, to the Convention on the Contract for the International Carriage of Goods by Road (CMR)"
+  - signature images embedded in boxes 22, 23 and 24
+  - a footer: `publicId`, version, issued at (UTC), `SHA-256: <first 16 hex>…`, a QR code to `/v/{viewToken}`, and "Digital CMR (eCMR-ready) generated by <app name>"
+- **FR-P-02 (must)** For paper-origin records, the PDF has a cover page (extracted key data, flags, hashes) followed by the original page images.
+
+---
+
+## 11. Route checker
+
+### 11.1 Inputs
+`{ takingOver: Place, delivery: Place, transportDate: ISO date, dangerousGoods: bool, consigneeAcceptsDigital: bool, transitOverride?: string[] }`
+
+### 11.2 Pipeline (`lib/route`)
+- **FR-R-01 (must)** Geocode each place with the ORS geocoding search (structured: street, postcode, city, country). Cache by normalized address (DB table `GeoCache`). Without coordinates, fall back to `countryIso2` only and set `routeQuality: "countries_only"`.
+- **FR-R-02 (must)** Route with ORS directions, `driving-hgv` profile, GeoJSON output, and `extra_info: ["waycategory"]` to detect ferries if available. Store the distance, duration and a simplified geometry (Douglas-Peucker, ~200 points) for display. Cache by coordinate pair for 7 days.
+- **FR-R-03 (must)** Countries crossed:
+  1. Load Natural Earth 1:50m admin-0 polygons once at startup. Use the property **`ISO_A2_EH`** (`ISO_A2` is `-99` for some countries such as FR and NO).
+  2. Build a bbox index.
+  3. Walk the full route geometry and sample a point every 1 km (Turf `along`).
+  4. Run point-in-polygon for each sample.
+  5. Produce an ordered list of country segments with their length.
+  A country counts as **transit** if its total length on the route is ≥ 2 km and it is neither the start nor the end country. Points at sea (no polygon) mark a ferry or sea segment.
+- **FR-R-04 (must)** The user (driver or office) can edit the transit list as chips: add or remove. The override is stored and audited (`route_override`), and the verdict is recomputed.
+- **FR-R-05 (must)** Route map on the details screen: Leaflet with OSM tiles and the polyline, with country chips below.
+
+### 11.3 Rules engine (pure function, `evaluateRoute(input, data) → RouteCheckResult`)
+Verdict = the maximum of rule outcomes. Flags are separate from the verdict.
+
+| ID | Condition | Outcome | Message (EN, i18n key) | Basis |
+|---|---|---|---|---|
+| R1 `ENDPOINT_NOT_PARTY` | the start or end country is not a party with `inForceDate` ≤ transportDate | PRINT_REQUIRED | "{country} is not (yet) a party to the e-CMR Protocol on {date}. A paper CMR is needed." | e-CMR Protocol; conservative practice |
+| R2 `FUTURE_PARTY` | as R1, but the country becomes a party after transportDate | PRINT_REQUIRED (adds the date) | "{country} joins the e-CMR Protocol on {inForceDate}." | Protocol Art. 8(2) |
+| R3 `TRANSIT_EU_NON_PARTY` | a transit country is an EU member and not a party | DIGITAL_OK + note (configurable via `EU_TRANSIT_OK`, default true; when false → PRINT_RECOMMENDED) | "Transit through {country}: digital CMR accepted at roadside checks under Directive (EU) 2020/1057 (industry reading). Keep the PDF available offline." | Directive 2020/1057 as read by TransFollow |
+| R4 `TRANSIT_NON_EU_NON_PARTY` | a transit country is neither EU nor a party | PRINT_REQUIRED | "Transit through {country}, which is not a party." | conservative |
+| R5 `DOMESTIC` | start == end country | PRINT_RECOMMENDED | "Domestic transport: the CMR Convention does not apply (Art. 1); national rules decide." | CMR Art. 1 |
+| R6 `DANGEROUS_GOODS` | dangerousGoods | PRINT_RECOMMENDED | "Dangerous goods: check ADR transport document requirements." | ADR (separate regime) |
+| R7 `CONSIGNEE_NO_DIGITAL` | !consigneeAcceptsDigital | PRINT_RECOMMENDED | "Consignee does not accept a digital box 24." | practice |
+| F1 `EU_EXTERNAL_BORDER` | the sequence of countries includes an EU ↔ non-EU transition | flag `CUSTOMS_BORDER` | "Route crosses the EU external border: customs documents required." | — |
+| F2 `FERRY` | a ferry or sea segment detected | flag `FERRY` (info) | "Route includes a ferry crossing." | — |
+| F3 `RULES_STALE` | today − `checkedOn` > `RULES_STALE_DAYS` (default 90) | flag (warn banner) | "Legal data last checked on {date}." | — |
+| F4 `EFTI_INFO` | transportDate ≥ 2027-07-09 and every country is in the EU | flag (info) | "From 9 July 2027 EU authorities must accept eFTI data via certified platforms." | Reg. (EU) 2020/1056 |
+
+The result:
+```
+{ verdict, reasons: [{ruleId, outcome, message, params, basis, sourceUrl}], flags: [...],
+  countries: { start, end, transit: [{iso2, km}], ferry: bool },
+  route: { distanceKm, durationH, quality: "routed"|"countries_only", overridden: bool },
+  dataVersion: { ecmrPartiesCheckedOn, rulesVersion }, evaluatedAt }
+```
+- **FR-R-06 (must)** The UI always shows "Advisory, not legal advice" and the data date.
+- **FR-R-07 (must)** `POST /api/v1/route-check` exposes the engine statelessly.
+
+### 11.4 Data files
+- `data/ecmr-parties.json` is **provided**: 42 parties with `instrumentDate` and `inForceDate` (= instrument + 90 days, not before 2011-06-05), plus Belgium under `signedNotRatified`. **Verify against the UN Treaty Collection before the demo.**
+- `data/eu-members.json`: `["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE"]` with `checkedOn`.
+- EU members that are **not** e-CMR parties (handy for tests): BE, HR, CY, IE, MT.
+
+---
+
+## 12. Back office
+
+- **FR-O-01 (must)** Login with env-defined users (`BACKOFFICE_USERS="alice:pw:clerk,bob:pw:admin"`), password hashes created at seed time, and session cookies. Roles: `clerk` (review, approve, edit) and `admin` (plus API keys, webhooks, capture QR codes, settings).
+- **FR-O-02 (must)** Inbox table with columns: publicId, origin, moment/stage, order, consignee, delivery city, created, review status and flag chips. Filters: status, flag, origin, moment, date range, free-text search. Default view: "Needs review".
+- **FR-O-03 (must)** Detail page:
+  - **Left:** the original page images (zoom, rotate) or, for digital records, the rendered PDF.
+  - **Right:** the §8 fields grouped by box with confidence colors (green ≥ 0.9, amber ≥ 0.6, red below), inline edit (creates a version, reason `office_edit`) and an order match panel (accept a suggestion or search orders).
+  - **Tabs:** Flags, Route check (map plus reasons), Versions (diff between versions), Audit trail (chain status badge).
+  - **Actions:** Approve, Reject (reason required), Download PDF, Copy API link.
+- **FR-O-04 (must)** Orders page: list the seeded orders, create a CMR (Module A), show the linked CMRs.
+- **FR-O-05 (must)** Capture QR codes page: create capture links (label, e.g. "Terminal Venlo – Dock 3") and print an A4 sheet with a big QR code and instructions in 4 languages.
+- **FR-O-06 (must)** KPI header: records today, % auto-approved, median minutes from capture to approval, open reviews by flag.
+- **FR-O-07 (should)** CSV export of the filtered list.
+
+---
+
+## 13. External API and webhooks
+
+- **FR-API-01 (must)** Base `/api/v1`, JSON, auth `Authorization: Bearer <apiKey>` (keys stored as sha256 hashes). Errors use `{error: {code, message, details?}}` with proper HTTP status codes.
+- **FR-API-02 (must)** Endpoints:
+
+| Method and path | Body / query | Response |
+|---|---|---|
+| `POST /orders` | Order (upsert by `dsvOrderId`) | Order |
+| `GET /orders/{dsvOrderId}` | — | Order plus linked CMR ids |
+| `POST /cmrs` | `{dsvOrderId}` | `{id, publicId, driverLink, driverQrPngUrl}` |
+| `GET /cmrs` | `status, flag, origin, orderId, since, cursor, limit≤100` | paged list (summary) |
+| `GET /cmrs/{id}` | — | full record: current fields, flags, route check, match, hashes, file list |
+| `GET /cmrs/{id}/versions` | — | versions with dataHash |
+| `GET /cmrs/{id}/files/{fileId}` | — | binary |
+| `GET /cmrs/{id}/pdf` | — | PDF of the current version |
+| `GET /cmrs/{id}/events` | — | audit events |
+| `GET /cmrs/{id}/verify` | — | `{valid: bool, brokenAtSeq?: int, versionsValid: bool, filesValid: bool}` |
+| `POST /cmrs/{id}/approve` | `{note?}` | record |
+| `POST /cmrs/{id}/reject` | `{reason}` | record |
+| `POST /route-check` | §11.1 input | RouteCheckResult |
+| `POST /webhooks` / `GET /webhooks` / `DELETE /webhooks/{id}` | `{url, events[]}` | subscription with secret (shown once) |
+
+- **FR-API-03 (must)** Webhook events: `cmr.captured`, `cmr.extracted`, `cmr.needs_review`, `cmr.approved`, `cmr.rejected`, `cmr.issued`, `cmr.delivered`, `cmr.flagged`.
+  - Payload: `{id, type, occurredAt, data: {cmrId, publicId, reviewStatus, stage, orderId, flags}}`.
+  - Header `X-CMR-Signature: t=<unix>,v1=<hex hmac_sha256(secret, t + "." + body)>`.
+  - Up to 6 retries with exponential backoff (1 min → 32 min). Deliveries are logged.
+- **FR-API-04 (must)** OpenAPI 3.1 generated from the zod schemas (`zod-to-openapi`), served at `/api/v1/openapi.json`, with a docs UI at `/api-docs` (Scalar or Swagger UI).
+- **FR-API-05 (should)** Field names follow §8. A mapping table to the Fraunhofer IML / Open Logistics Foundation eCMR data model goes in `docs/` (best effort).
+
+---
+
+## 14. Trust and audit
+
+- **FR-T-01 (must)** Canonical JSON = keys sorted recursively, no whitespace, UTF-8 (implement it or use `canonicalize`). `dataHash = sha256(canonical(data))`.
+- **FR-T-02 (must)** `appendEvent(cmrId, type, actor, payload)` runs in a transaction:
+  1. lock the last event (`SELECT … FOR UPDATE`)
+  2. `seq = last.seq + 1`
+  3. `prevHash = last.hash` (or `"GENESIS"`)
+  4. `hash = sha256(prevHash + canonical({seq, type, actor, payload, at}))`
+
+  Event types: `captured`, `extracted`, `confirmed`, `office_edit`, `matched`, `route_checked`, `route_override`, `prefilled`, `signed_sender`, `signed_carrier`, `issued`, `printed`, `shared_email`, `delivered`, `approved`, `rejected`, `flag_added`, `pdf_generated`. The payload includes the relevant hashes (file sha256, version dataHash).
+- **FR-T-03 (must)** `verifyChain(cmrId)` recomputes all hashes and also rechecks every version's `dataHash` and every file's sha256.
+- **FR-T-04 (must)** Public verify page `/v/{viewToken}`: key data, version, issued at, hashes, chain status (✓ / ✗), page images or PDF, and the legal label (verified digital copy or digital CMR, eCMR-ready).
+- **FR-T-05 (must)** No UPDATE or DELETE on `AuditEvent`, `CmrVersion` or `FileRef` from application code. Add a DB trigger that rejects them (migration).
+- **FR-T-06 (must)** A test script `scripts/tamper-demo.ts` modifies an event payload directly in the DB to show that `/verify` fails.
+
+---
+
+## 15. Non-functional requirements
+
+- **NFR-01 Performance.** Median capture-to-extracted time < 30 s and p95 < 60 s for 2 pages. Driver pages: first load < 3 s on 4G (Lighthouse mobile ≥ 80).
+- **NFR-02 Devices.** Chrome Android ≥ 2021 devices, iOS Safari 16+. Test the camera input on both.
+- **NFR-03 Offline.** The service worker (Serwist) caches the app shell for `/s/*` and `/c/*`. Captures and Module A steps are queued in IndexedDB.
+- **NFR-04 Accessibility and UX.**
+  - touch targets ≥ 48 px; base font 18 px on field pages
+  - contrast WCAG AA, a high-contrast light theme (sunlight)
+  - one primary action per screen
+  - no reliance on color alone (icons plus text)
+  - errors in plain words with the next step
+- **NFR-05 i18n.** next-intl with EN, DE, NL and PL complete; FR and RO keys present (may fall back to EN). The language picker shows names in their own language. Store the user's language on the actor.
+- **NFR-06 Security.**
+  - share and capture tokens use 32 random bytes and expire
+  - rate-limit the public endpoints (per IP and token)
+  - upload limits: 4 pages, 10 MB each, image MIME types only, re-encoded server-side with sharp to strip metadata except orientation
+  - CSP headers; API keys hashed; secrets only in env
+- **NFR-07 Privacy (GDPR).**
+  - EU region; data minimization (geo only with consent)
+  - configurable retention (`RETENTION_DAYS`, default 3650, with a deletion job stubbed but disabled)
+  - the AI provider is reached through OpenRouter under API terms; document in `docs/PRIVACY.md` which upstream provider serves the model, OpenRouter's data-logging and training settings (prefer zero-data-retention routing, no prompt logging) and that this must be re-checked before any real-data use
+  - fixtures contain fake data only
+- **NFR-08 Observability.** Structured logs (pino), and an extraction latency and accuracy log per record.
+- **NFR-09 Quality.** TypeScript strict, ESLint, Prettier. CI (GitHub Actions) runs lint, typecheck, unit tests and e2e on the seeded DB.
+
+---
+
+## 16. Environment variables (`.env.example`)
+```
+DATABASE_URL=postgresql://cmr:cmr@localhost:5432/cmr
+APP_BASE_URL=http://localhost:3000
+OPENROUTER_API_KEY=
+EXTRACTION_MODEL=anthropic/claude-sonnet-5-5   # OpenRouter slug; verify before first real run
+EXTRACTION_MODE=live                           # live | mock (mock reads *.expected.json fixtures)
+ORS_API_KEY=
+DSV_ORDER_REF_REGEX=DSV-RD-\d{4}-\d{6}
+CONFIRM_THRESHOLD=0.85
+AUTO_APPROVE=true
+AUTO_APPROVE_THRESHOLD=0.9
+EU_TRANSIT_OK=true
+RULES_STALE_DAYS=90
+BACKOFFICE_USERS=clerk:change-me:clerk,admin:change-me:admin
+SESSION_SECRET=
+MAIL_FROM=cmr-demo@example.com
+SMTP_URL=            # or RESEND_API_KEY=
+RETENTION_DAYS=3650
+```
+
+---
+
+## 17. UI screens (checklist)
+
+Field (mobile):
+- Language and name
+- Scan: moment → capture → pages review → uploading/queued → processing → confirm → POD hint (if needed) → done/receipt
+- Driver Module A: overview (paper grid plus route banner) → guided pickup steps → issue → share (QR, email, print) → delivery (box 24) → delivered
+- Verify page
+
+Office (desktop):
+- Login → inbox → detail (tabs) → orders → create CMR → capture QR codes → API keys and webhooks → settings (thresholds read-only from env)
+
+Design direction: calm, utilitarian and high-contrast. DSV-neutral (no DSV logo or brand imitation; use a neutral app name, e.g. "CMR Flow"). Paper-grid boxes use subtle borders and clear state colors.
+
+---
+
+## 18. Extraction design details
+- System prompt: the role (logistics document clerk), the CMR box list with both numbering schemes (§8 table), the rules from FR-B-10, and 2 short examples of `null` vs. a value.
+- Tool `submit_cmr_extraction`, input schema = §8 with wrapped fields, plus `pageNotes[]` (e.g., "page 2 is the terms on the back").
+- Calibration: the model's self-reported confidence is not reliable. The final confidence for each field is `min(modelConfidence, ruleConfidence)`, and fields that conflict with the matched order are capped at 0.5.
+- Cost and latency are logged per call. Images are sent at ≤ 2400 px.
+- The `pnpm eval:extract` script runs over `fixtures/cmr-images/*` and compares with `*.expected.json`. It reports per-field exact-match accuracy, the false-signature rate and order-match accuracy. Target for the demo: key-field accuracy ≥ 90 % on typed fixtures and ≥ 75 % on handwritten ones.
+
+---
+
+## 19. Seed data and fixtures
+
+**10 orders** (invented companies; dates relative to the seed run unless fixed):
+
+| dsvOrderId | From → To | Special | Expected verdict and flags |
+|---|---|---|---|
+| DSV-RD-2026-100001 | Antwerp BE → Nuremberg DE | — | PRINT_REQUIRED (R1: BE not a party) |
+| DSV-RD-2026-100002 | Hamburg DE → Poznań PL | — | DIGITAL_OK |
+| DSV-RD-2026-100003 | Rotterdam NL → Leeds GB | ferry | DIGITAL_OK + CUSTOMS_BORDER + FERRY (+ R3 note if the router goes via BE/FR to Calais) |
+| DSV-RD-2026-100004 | Stuttgart DE → Zürich CH | — | DIGITAL_OK + CUSTOMS_BORDER |
+| DSV-RD-2026-100005 | Lyon FR → Barcelona ES | consigneeAcceptsDigital=false | PRINT_RECOMMENDED (R7) |
+| DSV-RD-2026-100006 | Budapest HU → Belgrade RS | transport date **2026-10-30** | PRINT_REQUIRED (R2: RS from 2026-11-02) + CUSTOMS_BORDER |
+| DSV-RD-2026-100007 | Budapest HU → Belgrade RS | transport date **2026-11-16** | DIGITAL_OK + CUSTOMS_BORDER |
+| DSV-RD-2026-100008 | Duisburg DE → Lille FR | route via BE | DIGITAL_OK + R3 note (BE transit) |
+| DSV-RD-2026-100009 | Linz AT → Ljubljana SI | dangerousGoods=true (UN 1993, class 3) | PRINT_RECOMMENDED (R6) |
+| DSV-RD-2026-100010 | Cologne DE → Munich DE | domestic | PRINT_RECOMMENDED (R5) |
+
+Rule unit tests use **fixed country lists** (no network): every row above, plus Zagreb HR → Vienna AT (R1: HR not a party) and a non-EU, non-party transit case (e.g. transit `BA`) → R4.
+
+**Fixtures:** `scripts/make-fixture-cmrs.ts` renders filled CMR forms from the seed orders. It uses a handwriting-style open font (e.g. "Caveat", OFL) for driver and consignee entries and signatures, scribble signatures, and a stamp-like circle with text. It rasterizes them to JPEG with mild rotation and noise and writes `*.expected.json`. Variants per order:
+- clean POD
+- POD without box-24 signature
+- POD with delivery reservations
+- loading reservations
+- legacy 24-box layout (≥ 2 orders)
+
+The team adds ≥ 6 real phone photos of **printed fixtures** (not real CMRs) to test camera conditions.
+
+---
+
+## 20. Testing
+- **Unit (Vitest):**
+  - rules engine (all rows in §19 plus the stale-data case)
+  - countries-crossed on recorded route geometries (store 3 GeoJSON routes as fixtures; no network in tests)
+  - canonical JSON and the hash chain (append, verify, tamper detection)
+  - matching scorer
+  - field validators
+  - pre-fill mapping
+  - webhook signature
+- **Integration:** the API endpoints against a test DB, with the extraction client mocked from fixtures' expected JSON.
+- **E2E (Playwright, mobile viewport):**
+  1. Scan a POD fixture → auto-approved.
+  2. Scan a fixture without box 24 → POD hint → NEEDS_REVIEW with POD_INCOMPLETE.
+  3. Module A full pickup → issue → delivery → APPROVED.
+  4. Route banner for orders 100001 and 100002.
+  5. Office edit → new version → verify OK.
+  6. Tamper script → verify fails.
+
+---
+
+## 21. Demo script (10 minutes)
+1. **Problem** (30 s): show a crumpled paper CMR.
+2. **Scan the POD** with a phone (order 100002): confirm → receipt → the back-office inbox shows it APPROVED in < 60 s.
+3. **Scan a POD with reservations** → the claims flag in the review queue → approve after a look.
+4. **Module A** for order 100001 (Antwerp): the route banner shows red "Belgium not a party" → print flow. Switch to order 100002: green → sign → QR → the consignee signs box 24 → delivered → auto-approved.
+5. **API:** `curl` the record plus the webhook log; show the `/verify` chain ✓, run the tamper script, then ✗.
+6. **KPIs:** % auto-approved, median minutes to approval.
+
+---
+
+## 22. Build order (milestones)
+- **M0 Scaffold.** Next.js, TS strict, Tailwind, Prisma, docker-compose Postgres, pg-boss, next-intl skeleton (4 languages), ESLint/Prettier, Vitest, Playwright, CI, `render.yaml`, `.env.example`, `docs/PROGRESS.md`.
+- **M1 Core domain.** Prisma schema and migrations including the immutability triggers, §8 zod schema, canonical JSON and the audit chain (tests), data files, rules engine (tests), seed orders.
+- **M2 Module B backend.** Upload endpoint, storage, extraction worker with a mock mode (`EXTRACTION_MODE=mock` reads expected JSON), validation and matching, flags, auto-approval.
+- **M3 Module B frontend.** Capture, quality checks, offline queue, processing, confirm, POD hint, receipt.
+- **M4 Back office.** Login, inbox, detail with versions and audit, approve/reject, orders, capture QR codes, KPIs.
+- **M5 Route checker full.** ORS geocode and route, Natural Earth countries, overrides, map, banner component.
+- **M6 Module A.** Pre-fill, driver link, paper grid, guided steps, signatures, issue, PDF, QR, email, print, delivery signing.
+- **M7 API.** v1 endpoints, API keys, webhooks with HMAC and retries, OpenAPI docs.
+- **M8 Hardening.** PWA and offline polish, i18n completion, security headers, rate limits, fixtures and eval script, e2e suite, deploy to Render (Frankfurt), demo data reset script.
+
+---
+
+## 23. Explicit don'ts
+- Don't claim legal eCMR equivalence or eFTI certification anywhere in the UI or API docs.
+- Don't add login or identity verification for field users.
+- Don't overwrite original images, versions or audit events.
+- Don't let the AI fill a field it cannot read; `null` beats a guess.
+- Don't hard-code country rules; read them from `data/`.
+- Don't use real names, plates, addresses or CMRs in the repo.
+- Don't use DSV's logo or branding.
