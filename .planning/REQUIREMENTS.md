@@ -130,14 +130,89 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 
 ## Traceability
 
-Filled in by the roadmap step.
+Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| (pending roadmap) | | |
+| FND-01 | Phase 1 | Pending |
+| FND-02 | Phase 1 | Pending |
+| FND-03 | Phase 1 | Pending |
+| FND-04 | Phase 1 | Pending |
+| FND-05 | Phase 1 | Pending |
+| FND-06 | Phase 1 | Pending |
+| FND-07 | Phase 1 | Pending |
+| FND-08 | Phase 1 | Pending |
+| FND-09 | Phase 1 | Pending |
+| FR-T-01 | Phase 1 | Pending |
+| FR-T-02 | Phase 1 | Pending |
+| FR-T-03 | Phase 1 | Pending |
+| FR-T-04 | Phase 1 | Pending |
+| FR-T-05 | Phase 1 | Pending |
+| FR-T-06 | Phase 1 | Pending |
+| FR-B-01 | Phase 1 | Pending |
+| FR-B-02 | Phase 1 | Pending |
+| FR-B-03 | Phase 1 | Pending |
+| FR-B-04 | Phase 1 | Pending |
+| FR-B-05 | Phase 1 | Pending |
+| FR-B-06 | Phase 1 | Pending |
+| FR-B-07 | Phase 1 | Pending |
+| FR-B-08 | Phase 1 | Pending |
+| FR-B-09 | Phase 1 | Pending |
+| FR-B-10 | Phase 1 | Pending |
+| FR-B-11 | Phase 1 | Pending |
+| FR-B-13 | Phase 1 | Pending |
+| FR-B-14 | Phase 1 | Pending |
+| FR-B-15 | Phase 1 | Pending |
+| FR-B-16 | Phase 1 | Pending |
+| FR-B-17 | Phase 1 | Pending |
+| FR-B-18 | Phase 1 | Pending |
+| FR-B-19 | Phase 1 | Pending |
+| FR-B-20 | Phase 1 | Pending |
+| FR-O-01 | Phase 1 | Pending |
+| FR-O-02 | Phase 1 | Pending |
+| FR-O-03 | Phase 1 | Pending |
+| FR-X-03 | Phase 1 | Pending |
+| FR-X-04 | Phase 1 | Pending |
+| FR-X-06 | Phase 1 | Pending |
+| FR-R-01 | Phase 2 | Pending |
+| FR-R-02 | Phase 2 | Pending |
+| FR-R-03 | Phase 2 | Pending |
+| FR-R-04 | Phase 2 | Pending |
+| FR-R-06 | Phase 2 | Pending |
+| FR-R-07 | Phase 2 | Pending |
+| FR-R-08 | Phase 2 | Pending |
+| FR-O-05 | Phase 2 | Pending |
+| FR-O-06 | Phase 2 | Pending |
+| FR-API-01 | Phase 2 | Pending |
+| FR-API-02 | Phase 2 | Pending |
+| FR-API-03 | Phase 2 | Pending |
+| FR-API-04 | Phase 2 | Pending |
+| FR-X-02 | Phase 2 | Pending |
+| FR-A-01 | Phase 3 | Pending |
+| FR-A-02 | Phase 3 | Pending |
+| FR-A-03 | Phase 3 | Pending |
+| FR-A-04 | Phase 3 | Pending |
+| FR-A-05 | Phase 3 | Pending |
+| FR-A-06 | Phase 3 | Pending |
+| FR-A-08 | Phase 3 | Pending |
+| FR-P-01 | Phase 3 | Pending |
+| FR-P-02 | Phase 3 | Pending |
+| FR-O-04 | Phase 3 | Pending |
+| FR-X-01 | Phase 3 | Pending |
+| FR-X-05 | Phase 3 | Pending |
+| FR-X-07 | Phase 3 | Pending |
+| NFR-01 | Phase 4 | Pending |
+| NFR-02 | Phase 4 | Pending |
+| NFR-03 | Phase 4 | Pending |
+| NFR-04 | Phase 4 | Pending |
+| NFR-05 | Phase 4 | Pending |
+| NFR-06 | Phase 4 | Pending |
+| NFR-07 | Phase 4 | Pending |
+| NFR-08 | Phase 4 | Pending |
+| NFR-09 | Phase 4 | Pending |
 
-**Coverage:** v1 requirements defined; mapping pending.
+**Coverage:** 76/76 v1 requirements mapped (Phase 1: 40, Phase 2: 14, Phase 3: 13, Phase 4: 9). No orphans, no duplicates.
 
 ---
 *Requirements defined: 2026-11-02*
-*Last updated: 2026-11-02 after research*
+*Last updated: 2026-11-02 after roadmap creation*

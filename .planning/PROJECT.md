@@ -57,7 +57,7 @@ Requirement IDs refer to `docs/SPEC.md` (single source of truth); detailed REQ-I
 
 - **Timeline**: Demo-ready within about 2 weeks of 2026-11-02 — drives vertical slices, mock extraction mode, and ruthless ordering of "must" before "should"
 - **Tech stack**: Next.js App Router + TypeScript strict + Tailwind PWA; PostgreSQL + Prisma + pg-boss; pdf-lib, qrcode, signature_pad, next-intl, Vitest, Playwright; pnpm; Docker Compose for local Postgres — fixed decisions in CLAUDE.md
-- **Extraction**: Claude vision via OpenRouter (OpenAI-compatible API) with a forced tool call; model from `EXTRACTION_MODEL`; no direct Anthropic key — user decision 2026-11-02
+- **Extraction**: vision model via OpenRouter (OpenAI-compatible API) with a tool call; the user picks the model in `EXTRACTION_MODEL`; client is capability-driven (`EXTRACTION_TOOL_CHOICE=forced|auto`) because some models reject a forced tool call; no direct Anthropic key — user decision 2026-11-02
 - **Routing**: OpenRouteService `driving-hgv`; countries from bundled Natural Earth polygons + Turf point-in-polygon
 - **Hosting**: Render web service + Render PostgreSQL, Frankfurt (EU), `render.yaml` blueprint
 - **Data/privacy**: no real personal data in repo; fixtures use invented companies, people and plates; EU hosting; geo only with consent

@@ -1,0 +1,81 @@
+# Roadmap: CMR Flow
+
+## Overview
+
+Deliver a demo-ready CMR digitalization prototype for DSV in about two weeks. The roadmap follows demo value: first a deployed walking skeleton of the main scenario (photo of a signed paper CMR becomes a checked, order-matched, hash-chained record, reviewed in a minimal back office), then the rest of the office, the route checker and the external API on the same mutation kernel, then Module A (digital CMR creation and delivery signing), and finally live-model tuning, hardening and the demo script. Development runs in `EXTRACTION_MODE=mock` until the OpenRouter key arrives.
+
+**Granularity:** coarse (4 phases, about 1 plan each). Phases 1 and 2 stay separate on purpose.
+**Mode:** MVP (vertical slices; each phase leaves a working, demonstrable product).
+
+## Phases
+
+- [ ] **Phase 1: Kernel and Module B walking skeleton (deployed)** - Scaffold, mutation kernel, hash-chained audit, extraction pipeline in mock mode, field capture PWA, minimal back office, verify page, deployed to Render
+- [ ] **Phase 2: Office completeness, route checker and external API** - Pure route rules engine with ORS/fixture providers, orders/QR/KPI office pages, REST API v1, API keys, signed webhooks, OpenAPI
+- [ ] **Phase 3: Module A, create and deliver a digital CMR** - Pre-fill from order, driver stepper with signatures, issue, PDF with QR, share by QR/email/print, consignee signing at delivery
+- [ ] **Phase 4: Live extraction, hardening and demo** - Live OpenRouter tuning with eval table, PWA/offline polish, i18n completion, security and privacy, Playwright suite, final deploy and demo reset
+
+## Phase Details
+
+### Phase 1: Kernel and Module B walking skeleton (deployed)
+**Goal**: A driver, dock worker or consignee staff member can photograph a signed paper CMR without logging in, and DSV staff see a checked, order-matched, integrity-verifiable record in a minimal back office, running on a deployed Render URL.
+**Mode:** mvp
+**Depends on**: Nothing (first phase)
+**Requirements**: FND-01, FND-02, FND-03, FND-04, FND-05, FND-06, FND-07, FND-08, FND-09, FR-T-01, FR-T-02, FR-T-03, FR-T-04, FR-T-05, FR-T-06, FR-B-01, FR-B-02, FR-B-03, FR-B-04, FR-B-05, FR-B-06, FR-B-07, FR-B-08, FR-B-09, FR-B-10, FR-B-11, FR-B-13, FR-B-14, FR-B-15, FR-B-16, FR-B-17, FR-B-18, FR-B-19, FR-B-20, FR-O-01, FR-O-02, FR-O-03, FR-X-03, FR-X-04, FR-X-06
+**Success Criteria** (what must be TRUE):
+  1. On a phone, a user opens `/s/{captureToken}` with no login, picks a language and capture moment, photographs 1-4 pages (with blur/light retake prompt), and receives a receipt number and verify QR; if offline, the capture is queued and uploaded exactly once when the signal returns.
+  2. Within about a minute of upload, the mock-mode extraction (OpenRouter-shaped responses from fixtures) produces a record with per-field confidence, order match (matched / suggested / unmatched) and flags; the user confirms key fields on an amber-highlighted confirm screen and sees a blocking hint when no box 24 signature is found.
+  3. A clean signed POD is auto-approved on independent signals, while a POD with reservations, mismatches, a non-CMR photo or a duplicate lands in the "Needs review" inbox; a rejected capture shows its reason and a re-scan option on the driver status page.
+  4. A clerk logs in, opens a record, sees the images, colour-coded fields, order match panel, versions and audit trail, edits a field (creating a new version) and approves or rejects it.
+  5. `/v/{token}` shows key data, hashes, chain status and the correct "verified digital copy" label, and `scripts/tamper-demo.ts` makes the verification fail; the 20-way concurrent write test and a real DB round-trip hash test pass, and the whole skeleton runs on the deployed Render (Frankfurt) URL.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 2: Office completeness, route checker and external API
+**Goal**: DSV staff can see whether a trip can run on the digital CMR alone, manage capture QR codes and watch KPIs, and DSV IT systems can pull records and receive signed events through the REST API.
+**Mode:** mvp
+**Depends on**: Phase 1
+**Requirements**: FR-R-01, FR-R-02, FR-R-03, FR-R-04, FR-R-06, FR-R-07, FR-R-08, FR-O-05, FR-O-06, FR-API-01, FR-API-02, FR-API-03, FR-API-04, FR-X-02
+**Success Criteria** (what must be TRUE):
+  1. For each of the 10 seeded orders the route checker returns the expected verdict for the transport date (including the Serbia 2026-11-02 date case), lists countries crossed from the real HGV route (live ORS or recorded fixture), and always shows "Advisory, not legal advice" with the rules data date.
+  2. A back-office user can edit the transit country list, the override is audited, and the verdict is recomputed; `POST /api/v1/route-check` returns the same result statelessly.
+  3. A clerk can open a printable A4 sheet of capture QR codes in four languages and see a KPI header with records today, % auto-approved, median minutes and open reviews by flag.
+  4. A client with a Bearer API key reads orders, CMRs, versions, files, events and verification via `/api/v1`, approves or rejects a record, and gets consistent error shapes; the OpenAPI 3.1 document is served at `/api/v1/openapi.json` with docs at `/api-docs`.
+  5. A registered webhook receives HMAC-signed `cmr.approved` / `cmr.needs_review` events with order-level `podStatus`, `dsvOrderId`, `origin`, `captureMoment` and `podComplete`; failed deliveries retry on the app schedule and every attempt appears in the delivery log.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 3: Module A, create and deliver a digital CMR
+**Goal**: A DSV clerk can create a digital CMR (eCMR-ready) from an order, the driver completes and signs it at pickup on a phone, shares it, and the consignee signs at delivery, ending in an auto-processed proof of delivery.
+**Mode:** mvp
+**Depends on**: Phase 2
+**Requirements**: FR-A-01, FR-A-02, FR-A-03, FR-A-04, FR-A-05, FR-A-06, FR-A-08, FR-P-01, FR-P-02, FR-O-04, FR-X-01, FR-X-05, FR-X-07
+**Success Criteria** (what must be TRUE):
+  1. A clerk opens the orders page, creates a pre-filled CMR draft for order 100001 or 100002 (or via API), and shares a driver link by QR, copy, email or SMS.
+  2. The driver opens `/c/{token}` with no login, sees the route banner (red `PRINT_REQUIRED` box with print flow for 100001, green for 100002), steps through guided pickup, signs, and issues the CMR as a "digital CMR (eCMR-ready)".
+  3. After issue, the CMR is shareable as QR, emailed PDF plus link, or printed/downloaded; the A4 PDF follows the IRU 2007 grid, renders Polish/German characters, and carries the hashes and verify QR in its footer.
+  4. At delivery the consignee completes box 24 on the driver's phone or their own link; the record is processed automatically, the final signed PDF is emailed and storable on the device, and every post-issue change creates a new version.
+  5. Scanning a re-photographed printed Module A CMR links back to the existing digital record by `publicId`, paper-origin records get a PDF cover page with the original images, and an issued CMR can be voided with an audited reason.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 4: Live extraction, hardening and demo
+**Goal**: The prototype works with the real vision model on real phones, meets the performance, accessibility, security and privacy bars, and the 10-minute demo script runs reliably from a resettable deployed instance.
+**Mode:** mvp
+**Depends on**: Phase 3
+**Requirements**: NFR-01, NFR-02, NFR-03, NFR-04, NFR-05, NFR-06, NFR-07, NFR-08, NFR-09
+**Success Criteria** (what must be TRUE):
+  1. With the live OpenRouter model, `pnpm eval:extract` prints a per-field accuracy and false-signature table over typed, handwritten and negative fixtures; median capture-to-extracted is under 30 s (p95 under 60 s) for a 2-page CMR, and each record logs its extraction latency.
+  2. The driver pages load as a PWA on Chrome Android (2021+) and iOS Safari 16+, camera capture works on both real devices, the app shell is available offline for `/s/*` and `/c/*` while token pages are never cached, and Lighthouse mobile scores at least 80.
+  3. All field screens meet 48 px touch targets, 18 px base font and WCAG AA with one primary action per screen; EN and DE are complete, NL and PL are translated and spot-checked, and a forbidden-phrase test fails the build if any legal over-claim appears.
+  4. Tokens expire, uploads and API calls are rate- and size-limited, CSP and security headers are on, API keys are hashed, and `docs/PRIVACY.md` states EU hosting, geo consent, retention and the OpenRouter data policy.
+  5. CI runs lint, typecheck, unit tests and the six Playwright e2e scenarios green, and the demo reset script restores the deployed Frankfurt instance to a clean seeded state so the SPEC §21 demo can be run end to end.
+**Plans**: TBD
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Kernel and Module B walking skeleton (deployed) | 0/1 | Not started | - |
+| 2. Office completeness, route checker and external API | 0/1 | Not started | - |
+| 3. Module A, create and deliver a digital CMR | 0/1 | Not started | - |
+| 4. Live extraction, hardening and demo | 0/1 | Not started | - |
