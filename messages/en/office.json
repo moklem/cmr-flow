@@ -100,7 +100,24 @@
     "rejectReasonLabel": "Reason shown to the driver",
     "flagsHeading": "Flags",
     "noFlags": "No flags.",
-    "notFilled": "Not found"
+    "notFilled": "Not found",
+    "goodsLine": "Goods line {n}",
+    "noData": "The document has not been read yet. The fields appear when reading is finished.",
+    "tabsLabel": "Record details",
+    "tabs": {
+      "fields": "Fields",
+      "flags": "Flags",
+      "versions": "Versions",
+      "audit": "Audit trail"
+    },
+    "groups": {
+      "parties": "Parties",
+      "places": "Places and dates",
+      "goods": "Goods",
+      "reservations": "Reservations",
+      "signatures": "Signatures and box 24",
+      "other": "Other"
+    }
   },
   "pages": {
     "heading": "Pages",
@@ -122,5 +139,120 @@
     "confirm": "Reject record",
     "confirming": "Rejecting...",
     "keep": "Keep record"
+  },
+  "grid": {
+    "tableLabel": "{group}: fields of the record",
+    "col": {
+      "field": "Field",
+      "value": "Value",
+      "confidence": "Confidence",
+      "source": "Source",
+      "actions": "Edit"
+    },
+    "box": "Box {box}",
+    "yes": "Yes",
+    "no": "No",
+    "notSet": "Not set",
+    "tone": {
+      "ok": "High confidence",
+      "warn": "Medium confidence",
+      "bad": "Low confidence"
+    },
+    "source": {
+      "prefill": "Pre-filled",
+      "typed": "Printed text",
+      "handwritten": "Handwriting",
+      "stamp": "Stamp",
+      "user": "Phone user",
+      "office": "Office",
+      "absent": "Not found"
+    },
+    "edit": "Edit {field}",
+    "newValue": "New value for {field}",
+    "listHint": "Separate entries with commas.",
+    "save": "Save change",
+    "saving": "Saving...",
+    "discard": "Discard edit",
+    "saved": "Saved as version {n}",
+    "noChange": "Nothing changed, no new version was created.",
+    "numberInvalid": "Enter a number.",
+    "invalid": "This value does not fit the field. Check the format and try again.",
+    "notReviewable": "This record is still being read and cannot be edited yet.",
+    "failed": "Could not save the change. Try again.",
+    "clearHint": "Leave empty to clear the value."
+  },
+  "order": {
+    "heading": "Order match",
+    "status": {
+      "MATCHED": "Matched",
+      "SUGGESTED": "Suggested",
+      "UNMATCHED": "No order linked"
+    },
+    "linked": "Linked order: {ref}",
+    "linkedDetail": "{consignee}, {city}",
+    "scoreLabel": "Match score {pct}%",
+    "candidates": "Suggested orders",
+    "candidateScore": "Score {pct}%",
+    "accept": "Accept suggestion",
+    "accepting": "Linking...",
+    "searchHeading": "Search orders",
+    "searchLabel": "Order number, consignee or sender",
+    "searchButton": "Search",
+    "searching": "Searching...",
+    "noResults": "No orders found.",
+    "link": "Link order",
+    "linkAria": "Link order {ref}",
+    "acceptAria": "Accept suggestion {ref}",
+    "pickup": "Pickup {date}",
+    "linkedToast": "Order {ref} linked",
+    "alreadyLinked": "This order is already linked.",
+    "failed": "Could not link the order. Try again.",
+    "searchFailed": "Could not search orders. Try again.",
+    "notReviewable": "This record is still being read and cannot be changed yet."
+  },
+  "flagsTab": {
+    "field": "Field: {field}",
+    "fields": "Fields: {fields}",
+    "unknownFlag": "Unknown flag"
+  },
+  "versions": {
+    "heading": "Versions",
+    "version": "Version {n}",
+    "current": "current",
+    "reason": {
+      "extracted": "Read by AI",
+      "user_confirmed": "Confirmed on phone",
+      "office_edit": "Edited in back office"
+    },
+    "by": "by {role}",
+    "byName": "by {role} ({name})",
+    "fingerprint": "Data fingerprint",
+    "first": "First version: there is nothing to compare it with.",
+    "noChanges": "No field values changed in this version.",
+    "unreadable": "The data of this version cannot be shown.",
+    "diffLabel": "Changes in version {n}",
+    "was": "was",
+    "now": "now",
+    "empty": "empty",
+    "confidenceHeading": "Confidence or source changed",
+    "confidenceChange": "{before}% from {beforeSource} to {after}% from {afterSource}",
+    "yes": "yes",
+    "no": "no"
+  },
+  "audit": {
+    "heading": "Audit trail",
+    "chainVerified": "Chain verified ({n, plural, one {# entry} other {# entries}})",
+    "chainBroken": "Chain broken at entry {n}",
+    "chainFailed": "Integrity check failed",
+    "chainFailedDetail": "The history is intact but a stored version or a page image does not match its fingerprint.",
+    "tableLabel": "Audit events",
+    "col": {
+      "seq": "No.",
+      "type": "Event",
+      "role": "Role",
+      "name": "Name",
+      "time": "Time",
+      "hash": "Fingerprint"
+    }
   }
 }

@@ -1,0 +1,117 @@
+{
+  "sender": {
+    "name": "Sender name",
+    "address": "Sender address",
+    "postcode": "Sender postcode",
+    "city": "Sender city",
+    "countryIso2": "Sender country"
+  },
+  "consignee": {
+    "name": "Consignee name",
+    "address": "Consignee address",
+    "postcode": "Consignee postcode",
+    "city": "Consignee city",
+    "countryIso2": "Consignee country"
+  },
+  "takingOver": {
+    "place": {
+      "address": "Taking over: address",
+      "postcode": "Taking over: postcode",
+      "city": "Taking over: city",
+      "countryIso2": "Taking over: country"
+    },
+    "date": "Taking over: date",
+    "arrivalTime": "Taking over: arrival time",
+    "departureTime": "Taking over: departure time"
+  },
+  "delivery": {
+    "place": {
+      "address": "Delivery: address",
+      "postcode": "Delivery: postcode",
+      "city": "Delivery city",
+      "countryIso2": "Delivery country"
+    },
+    "openingHours": "Delivery: opening hours"
+  },
+  "senderInstructions": "Sender's instructions",
+  "carrier": {
+    "name": "Carrier name",
+    "address": "Carrier address",
+    "postcode": "Carrier postcode",
+    "city": "Carrier city",
+    "countryIso2": "Carrier country"
+  },
+  "carrierReservations": {
+    "present": "Carrier reservations noted",
+    "text": "Carrier reservations: text",
+    "countersignedBySender": "Carrier reservations countersigned by sender"
+  },
+  "documentsHandedOver": "Documents handed to the carrier",
+  "goods": {
+    "marks": "Marks and numbers",
+    "packages": "Number of packages",
+    "packing": "Method of packing",
+    "nature": "Nature of the goods",
+    "statNo": "Statistical number",
+    "grossWeightKg": "Gross weight (kg)",
+    "grossWeightText": "Gross weight as printed",
+    "volumeM3": "Volume (m3)",
+    "adr": {
+      "unNumber": "ADR: UN number",
+      "class": "ADR: class",
+      "packingGroup": "ADR: packing group"
+    },
+    "packagesTotal": "Packages (total)",
+    "weightTotalKg": "Weight in kg (total)"
+  },
+  "agreements": "Special agreements",
+  "payments": {
+    "payer": "Carriage charges paid by",
+    "text": "Carriage charges: text"
+  },
+  "otherIndications": {
+    "tractorPlate": "Tractor plate",
+    "trailerPlate": "Trailer plate",
+    "customsDocNo": "Customs document number",
+    "dsvOrderRef": "Order reference"
+  },
+  "cashOnDelivery": {
+    "amount": "Cash on delivery: amount",
+    "currency": "Cash on delivery: currency"
+  },
+  "established": {
+    "place": "Established in (place)",
+    "date": "Established on (date)"
+  },
+  "senderSignature": {
+    "present": "Sender signature",
+    "stampPresent": "Sender stamp",
+    "signerName": "Sender signer name",
+    "signedAt": "Sender signed at"
+  },
+  "carrierSignature": {
+    "present": "Carrier signature",
+    "stampPresent": "Carrier stamp",
+    "signerName": "Carrier signer name",
+    "signedAt": "Carrier signed at"
+  },
+  "consigneeReceipt": {
+    "present": "Receiver signature in box 24",
+    "stampPresent": "Receiver stamp in box 24",
+    "signerName": "Receiver signer name",
+    "signedAt": "Receiver signed at",
+    "place": "Receipt place",
+    "date": "Receipt date",
+    "arrivalTime": "Receipt: arrival time",
+    "departureTime": "Receipt: departure time",
+    "reservationsPresent": "Receiver reservations noted",
+    "reservationsText": "Receiver reservations: text",
+    "reservationsTextEn": "Receiver reservations: English translation"
+  },
+  "meta": {
+    "cmrPrintedNumber": "Printed CMR number",
+    "formLayout": "Form layout",
+    "languageDetected": "Language detected",
+    "documentType": "Document type"
+  }
+}

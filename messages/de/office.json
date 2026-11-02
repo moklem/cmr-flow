@@ -100,7 +100,24 @@
     "rejectReasonLabel": "Grund, der dem Fahrer angezeigt wird",
     "flagsHeading": "Hinweise",
     "noFlags": "Keine Hinweise.",
-    "notFilled": "Nicht gefunden"
+    "notFilled": "Nicht gefunden",
+    "goodsLine": "Warenposition {n}",
+    "noData": "Das Dokument wurde noch nicht gelesen. Die Felder erscheinen, sobald das Lesen abgeschlossen ist.",
+    "tabsLabel": "Details des Datensatzes",
+    "tabs": {
+      "fields": "Felder",
+      "flags": "Hinweise",
+      "versions": "Versionen",
+      "audit": "Prüfpfad"
+    },
+    "groups": {
+      "parties": "Beteiligte",
+      "places": "Orte und Daten",
+      "goods": "Ware",
+      "reservations": "Vorbehalte",
+      "signatures": "Unterschriften und Feld 24",
+      "other": "Sonstiges"
+    }
   },
   "pages": {
     "heading": "Seiten",
@@ -122,5 +139,120 @@
     "confirm": "Datensatz ablehnen",
     "confirming": "Wird abgelehnt...",
     "keep": "Datensatz behalten"
+  },
+  "grid": {
+    "tableLabel": "{group}: Felder des Datensatzes",
+    "col": {
+      "field": "Feld",
+      "value": "Wert",
+      "confidence": "Sicherheit",
+      "source": "Quelle",
+      "actions": "Ändern"
+    },
+    "box": "Feld {box}",
+    "yes": "Ja",
+    "no": "Nein",
+    "notSet": "Nicht gesetzt",
+    "tone": {
+      "ok": "Hohe Sicherheit",
+      "warn": "Mittlere Sicherheit",
+      "bad": "Niedrige Sicherheit"
+    },
+    "source": {
+      "prefill": "Vorbelegt",
+      "typed": "Gedruckter Text",
+      "handwritten": "Handschrift",
+      "stamp": "Stempel",
+      "user": "Person am Handy",
+      "office": "Büro",
+      "absent": "Nicht gefunden"
+    },
+    "edit": "{field} ändern",
+    "newValue": "Neuer Wert für {field}",
+    "listHint": "Einträge mit Komma trennen.",
+    "save": "Änderung speichern",
+    "saving": "Wird gespeichert...",
+    "discard": "Änderung verwerfen",
+    "saved": "Als Version {n} gespeichert",
+    "noChange": "Nichts geändert, es wurde keine neue Version angelegt.",
+    "numberInvalid": "Geben Sie eine Zahl ein.",
+    "invalid": "Dieser Wert passt nicht zum Feld. Prüfen Sie das Format und versuchen Sie es erneut.",
+    "notReviewable": "Dieser Datensatz wird noch gelesen und kann noch nicht bearbeitet werden.",
+    "failed": "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "clearHint": "Leer lassen, um den Wert zu löschen."
+  },
+  "order": {
+    "heading": "Auftragszuordnung",
+    "status": {
+      "MATCHED": "Zugeordnet",
+      "SUGGESTED": "Vorgeschlagen",
+      "UNMATCHED": "Kein Auftrag verknüpft"
+    },
+    "linked": "Verknüpfter Auftrag: {ref}",
+    "linkedDetail": "{consignee}, {city}",
+    "scoreLabel": "Übereinstimmung {pct} %",
+    "candidates": "Vorgeschlagene Aufträge",
+    "candidateScore": "Übereinstimmung {pct} %",
+    "accept": "Vorschlag übernehmen",
+    "accepting": "Wird verknüpft...",
+    "searchHeading": "Aufträge suchen",
+    "searchLabel": "Auftragsnummer, Empfänger oder Absender",
+    "searchButton": "Suchen",
+    "searching": "Suche läuft...",
+    "noResults": "Keine Aufträge gefunden.",
+    "link": "Auftrag verknüpfen",
+    "linkAria": "Auftrag {ref} verknüpfen",
+    "acceptAria": "Vorschlag {ref} übernehmen",
+    "pickup": "Abholung {date}",
+    "linkedToast": "Auftrag {ref} verknüpft",
+    "alreadyLinked": "Dieser Auftrag ist bereits verknüpft.",
+    "failed": "Der Auftrag konnte nicht verknüpft werden. Versuchen Sie es erneut.",
+    "searchFailed": "Die Suche ist fehlgeschlagen. Versuchen Sie es erneut.",
+    "notReviewable": "Dieser Datensatz wird noch gelesen und kann noch nicht geändert werden."
+  },
+  "flagsTab": {
+    "field": "Feld: {field}",
+    "fields": "Felder: {fields}",
+    "unknownFlag": "Unbekannter Hinweis"
+  },
+  "versions": {
+    "heading": "Versionen",
+    "version": "Version {n}",
+    "current": "aktuell",
+    "reason": {
+      "extracted": "Von der KI gelesen",
+      "user_confirmed": "Am Handy bestätigt",
+      "office_edit": "Im Büro bearbeitet"
+    },
+    "by": "von {role}",
+    "byName": "von {role} ({name})",
+    "fingerprint": "Fingerabdruck der Daten",
+    "first": "Erste Version: Es gibt nichts zum Vergleichen.",
+    "noChanges": "In dieser Version wurden keine Feldwerte geändert.",
+    "unreadable": "Die Daten dieser Version können nicht angezeigt werden.",
+    "diffLabel": "Änderungen in Version {n}",
+    "was": "vorher",
+    "now": "jetzt",
+    "empty": "leer",
+    "confidenceHeading": "Sicherheit oder Quelle geändert",
+    "confidenceChange": "{before} % aus {beforeSource} auf {after} % aus {afterSource}",
+    "yes": "ja",
+    "no": "nein"
+  },
+  "audit": {
+    "heading": "Prüfpfad",
+    "chainVerified": "Kette geprüft ({n, plural, one {# Eintrag} other {# Einträge}})",
+    "chainBroken": "Kette unterbrochen bei Eintrag {n}",
+    "chainFailed": "Integritätsprüfung fehlgeschlagen",
+    "chainFailedDetail": "Der Verlauf ist unverändert, aber eine gespeicherte Version oder ein Seitenbild passt nicht zu seinem Fingerabdruck.",
+    "tableLabel": "Ereignisse im Prüfpfad",
+    "col": {
+      "seq": "Nr.",
+      "type": "Ereignis",
+      "role": "Rolle",
+      "name": "Name",
+      "time": "Zeit",
+      "hash": "Fingerabdruck"
+    }
   }
 }

@@ -1,0 +1,117 @@
+{
+  "sender": {
+    "name": "Absender: Name",
+    "address": "Absender: Adresse",
+    "postcode": "Absender: Postleitzahl",
+    "city": "Absender: Ort",
+    "countryIso2": "Absender: Land"
+  },
+  "consignee": {
+    "name": "Empfänger: Name",
+    "address": "Empfänger: Adresse",
+    "postcode": "Empfänger: Postleitzahl",
+    "city": "Empfänger: Ort",
+    "countryIso2": "Empfänger: Land"
+  },
+  "takingOver": {
+    "place": {
+      "address": "Übernahme: Adresse",
+      "postcode": "Übernahme: Postleitzahl",
+      "city": "Übernahme: Ort",
+      "countryIso2": "Übernahme: Land"
+    },
+    "date": "Übernahme: Datum",
+    "arrivalTime": "Übernahme: Ankunftszeit",
+    "departureTime": "Übernahme: Abfahrtszeit"
+  },
+  "delivery": {
+    "place": {
+      "address": "Ablieferung: Adresse",
+      "postcode": "Ablieferung: Postleitzahl",
+      "city": "Lieferort",
+      "countryIso2": "Lieferland"
+    },
+    "openingHours": "Ablieferung: Öffnungszeiten"
+  },
+  "senderInstructions": "Anweisungen des Absenders",
+  "carrier": {
+    "name": "Frachtführer: Name",
+    "address": "Frachtführer: Adresse",
+    "postcode": "Frachtführer: Postleitzahl",
+    "city": "Frachtführer: Ort",
+    "countryIso2": "Frachtführer: Land"
+  },
+  "carrierReservations": {
+    "present": "Vorbehalte des Frachtführers vermerkt",
+    "text": "Vorbehalte des Frachtführers: Text",
+    "countersignedBySender": "Vorbehalte des Frachtführers vom Absender gegengezeichnet"
+  },
+  "documentsHandedOver": "Dem Frachtführer übergebene Dokumente",
+  "goods": {
+    "marks": "Zeichen und Nummern",
+    "packages": "Anzahl der Packstücke",
+    "packing": "Art der Verpackung",
+    "nature": "Bezeichnung des Gutes",
+    "statNo": "Statistische Nummer",
+    "grossWeightKg": "Bruttogewicht (kg)",
+    "grossWeightText": "Bruttogewicht wie gedruckt",
+    "volumeM3": "Volumen (m3)",
+    "adr": {
+      "unNumber": "ADR: UN-Nummer",
+      "class": "ADR: Klasse",
+      "packingGroup": "ADR: Verpackungsgruppe"
+    },
+    "packagesTotal": "Packstücke (gesamt)",
+    "weightTotalKg": "Gewicht in kg (gesamt)"
+  },
+  "agreements": "Besondere Vereinbarungen",
+  "payments": {
+    "payer": "Frachtkosten bezahlt von",
+    "text": "Frachtkosten: Text"
+  },
+  "otherIndications": {
+    "tractorPlate": "Kennzeichen Zugmaschine",
+    "trailerPlate": "Kennzeichen Anhänger",
+    "customsDocNo": "Zollpapier-Nummer",
+    "dsvOrderRef": "Auftragsnummer"
+  },
+  "cashOnDelivery": {
+    "amount": "Nachnahme: Betrag",
+    "currency": "Nachnahme: Währung"
+  },
+  "established": {
+    "place": "Ausgefertigt in (Ort)",
+    "date": "Ausgefertigt am (Datum)"
+  },
+  "senderSignature": {
+    "present": "Unterschrift des Absenders",
+    "stampPresent": "Stempel des Absenders",
+    "signerName": "Absender: Name des Unterzeichners",
+    "signedAt": "Absender: Unterschrieben am"
+  },
+  "carrierSignature": {
+    "present": "Unterschrift des Frachtführers",
+    "stampPresent": "Stempel des Frachtführers",
+    "signerName": "Frachtführer: Name des Unterzeichners",
+    "signedAt": "Frachtführer: Unterschrieben am"
+  },
+  "consigneeReceipt": {
+    "present": "Empfängerunterschrift in Feld 24",
+    "stampPresent": "Empfängerstempel in Feld 24",
+    "signerName": "Empfänger: Name des Unterzeichners",
+    "signedAt": "Empfänger: Unterschrieben am",
+    "place": "Ort des Empfangs",
+    "date": "Datum des Empfangs",
+    "arrivalTime": "Empfang: Ankunftszeit",
+    "departureTime": "Empfang: Abfahrtszeit",
+    "reservationsPresent": "Vorbehalte des Empfängers vermerkt",
+    "reservationsText": "Vorbehalte des Empfängers: Text",
+    "reservationsTextEn": "Vorbehalte des Empfängers: englische Übersetzung"
+  },
+  "meta": {
+    "cmrPrintedNumber": "Gedruckte CMR-Nummer",
+    "formLayout": "Formularlayout",
+    "languageDetected": "Erkannte Sprache",
+    "documentType": "Dokumenttyp"
+  }
+}
