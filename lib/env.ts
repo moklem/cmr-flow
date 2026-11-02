@@ -30,6 +30,7 @@ const schema = z
     EXTRACTION_MODEL: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     EXTRACTION_TOOL_CHOICE: z.enum(['forced', 'auto']).default('auto'),
     OPENROUTER_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    OPENROUTER_DATA_COLLECTION: z.preprocess(emptyToUndefined, z.enum(['allow', 'deny']).optional()),
     MOCK_LATENCY_MS: num(1500),
 
     DSV_ORDER_REF_REGEX: z.string().default('DSV-RD-\\d{4}-\\d{6}'),

@@ -1,0 +1,27 @@
+{
+  "data": {
+    "id": "vendor/vision-auto",
+    "endpoints": [
+      {
+        "provider_name": "ProviderA",
+        "tag": "providera",
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": false,
+          "function": false
+        }
+      },
+      {
+        "provider_name": "ProviderB",
+        "tag": "providerb",
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": false,
+          "function": false
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "gen-test-1",
+  "model": "vendor/vision-forced",
+  "provider": "ProviderA",
+  "choices": [
+    {
+      "finish_reason": "length",
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "call_1",
+            "type": "function",
+            "function": {
+              "name": "submit_cmr_extraction",
+              "arguments": "{\"documentType\":\"cmr\""
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5200,
+    "completion_tokens": 640,
+    "total_tokens": 5840
+  }
+}

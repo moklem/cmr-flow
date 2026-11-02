@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": 502,
+    "message": "Upstream provider error"
+  },
+  "user_id": "u_test"
+}

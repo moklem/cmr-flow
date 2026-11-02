@@ -1,0 +1,17 @@
+{
+  "data": {
+    "id": "x",
+    "endpoints": [
+      {
+        "provider_name": "ProviderA",
+        "tag": "providera",
+        "supports_tool_choice": {
+          "none": true,
+          "auto": false,
+          "required": false,
+          "function": false
+        }
+      }
+    ]
+  }
+}

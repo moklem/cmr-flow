@@ -1,0 +1,111 @@
+{
+  "data": [
+    {
+      "id": "vendor/vision-forced",
+      "name": "vendor/vision-forced",
+      "architecture": {
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "supported_parameters": [
+        "tools",
+        "tool_choice",
+        "temperature"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "vendor/vision-auto",
+      "name": "vendor/vision-auto",
+      "architecture": {
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "supported_parameters": [
+        "tools",
+        "tool_choice"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "vendor/text-only",
+      "name": "vendor/text-only",
+      "architecture": {
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "supported_parameters": [
+        "tools",
+        "tool_choice"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "vendor/vision-no-tools",
+      "name": "vendor/vision-no-tools",
+      "architecture": {
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "supported_parameters": [
+        "temperature"
+      ],
+      "expiration_date": null
+    },
+    {
+      "id": "vendor/vision-sunset",
+      "name": "vendor/vision-sunset",
+      "architecture": {
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "supported_parameters": [
+        "tools",
+        "tool_choice"
+      ],
+      "expiration_date": "2026-12-31"
+    },
+    {
+      "id": "vendor/vision-free:free",
+      "name": "vendor/vision-free:free",
+      "architecture": {
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "supported_parameters": [
+        "tools",
+        "tool_choice"
+      ],
+      "expiration_date": null
+    }
+  ]
+}

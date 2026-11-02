@@ -1,0 +1,19 @@
+{
+  "id": "gen-test-1",
+  "model": "vendor/vision-forced",
+  "provider": "ProviderA",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": "I could not read this document."
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5200,
+    "completion_tokens": 640,
+    "total_tokens": 5840
+  }
+}
