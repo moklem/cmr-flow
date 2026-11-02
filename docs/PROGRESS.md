@@ -28,3 +28,12 @@
 - Added `PodStatus` enum and `Order.podStatus` (FR-X-02) so later plans need no schema change.
 - Playwright starts the webServer before globalSetup, so `tests/e2e/global-setup.ts` resets only the `public` schema of cmr_e2e (the app already owns `pgboss`).
 - `tests/e2e/skeleton.spec.ts` is RED on purpose: `/s/{token}` returns 404 until plan 01-03. Needs `pnpm exec playwright install chromium` once per machine.
+
+### 01-03 notes
+
+- Kernel: `lib/cmr/service.ts` is the single writer. `createCmr` stores the record, byte-identical `bytea` pages (sha256 recomputed on receipt), the genesis `captured` event, a 365-day VIEW share link and the `extract` job (`fromPrisma(tx)`) in one transaction; idempotent by `captureKey` (20-way parallel test: 1 created, 19 replays).
+- `resolveActorRef` upserts on the single `identityKey`; the update must be a non-empty no-op (`update: { identityKey }`), otherwise Prisma falls back to find-then-create and parallel calls race.
+- `POST /api/internal/captures`: 411 without Content-Length, 413 pre-check, streamed byte cap (`readCappedBody`), max 4 pages x 10 MB, magic-byte + sharp validation (originals never transformed), client sha256 check. Errors always `{error:{code,message}}`.
+- `/s/{token}` is a thin client shell; `/v/{token}` is SSR and runs `verifyChain` on every view. Wording only via `lib/legal/labels.ts`; `tests/unit/legal-labels.test.ts` scans app, lib, components and messages for forbidden claims.
+- The walking skeleton e2e (`tests/e2e/skeleton.spec.ts`) is green on `next build && next start`.
+- Not yet built (later plans): offline queue and quality checks, language/name screen, status page, QR on the Done screen, History section on the verify page.
