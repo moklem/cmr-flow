@@ -63,3 +63,8 @@ export function subscribeActorName(listener: () => void): () => void {
 export function notifyActorName(): void {
   window.dispatchEvent(new Event(NAME_EVENT));
 }
+
+/** The locales the capture endpoint accepts; anything else is sent as English. */
+export function narrowLocale(l: string): 'en' | 'de' | 'nl' | 'pl' {
+  return l === 'de' || l === 'nl' || l === 'pl' ? l : 'en';
+}

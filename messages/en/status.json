@@ -1,0 +1,18 @@
+{
+  "heading": "Status of your CMR",
+  "receiptLabel": "Receipt number",
+  "capturedLabel": "Captured",
+  "pagesLabel": "Pages",
+  "pagesValue": "{n, plural, one {# page} other {# pages}}",
+  "inReviewHeading": "In review",
+  "inReview": "Your CMR is being checked by the office. You do not need to do anything.",
+  "approvedHeading": "Approved",
+  "approved": "Approved. Nothing more to do.",
+  "rejectedHeading": "This CMR was rejected",
+  "reasonLabel": "Reason",
+  "rejectedBody": "Reason: {reason}. Please photograph the CMR again.",
+  "scanAgain": "Scan again",
+  "invalid": "This link no longer works. Ask the office for a new QR code.",
+  "loading": "Loading the status...",
+  "connectionHint": "Could not reach the server. Trying again."
+}

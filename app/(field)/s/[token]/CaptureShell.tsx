@@ -8,16 +8,18 @@ import { LanguageNameStep } from '@/components/field/LanguageNameStep';
 import { MOMENTS, MomentStep, type Moment } from '@/components/field/MomentStep';
 import { OfflineBanner } from '@/components/field/OfflineBanner';
 import { PagesStep } from '@/components/field/PagesStep';
+import { PostSendFlow } from '@/components/field/PostSendFlow';
 import { UploadStatus } from '@/components/field/UploadStatus';
 import { useOnline, useQueue } from '@/components/field/useQueue';
 import {
   getActorName,
   getDeviceId,
+  narrowLocale,
   newCaptureKey,
   setActorName,
   subscribeActorName,
 } from '@/lib/client/device';
-import { discardCapture, drain, enqueueCapture } from '@/lib/client/queue';
+import { discardCapture, drain, enqueueCapture, markSeen } from '@/lib/client/queue';
 import type { PageItem, StoredPage } from '@/lib/client/types';
 
 type LinkState = 'checking' | 'ok' | 'invalid';
@@ -31,10 +33,6 @@ async function toStoredPage(item: PageItem): Promise<StoredPage> {
   const digest = await crypto.subtle.digest('SHA-256', buffer);
   const sha256 = Array.from(new Uint8Array(digest), (x) => x.toString(16).padStart(2, '0')).join('');
   return { buffer, mime: item.file.type || 'image/jpeg', name: item.file.name, sha256 };
-}
-
-function narrowLocale(l: string): 'en' | 'de' | 'nl' | 'pl' {
-  return l === 'de' || l === 'nl' || l === 'pl' ? l : 'en';
 }
 
 function asMoment(value: string | null): Moment {
@@ -152,6 +150,32 @@ export function CaptureShell() {
           {t('linkInvalid')}
         </p>
       </main>
+    );
+  }
+
+  if (active && active.status === 'SENT' && active.result) {
+    // Acknowledged by the server: processing, confirm, POD hint and done follow the status document.
+    const sent = active;
+    return (
+      <PostSendFlow
+        entry={sent}
+        top={
+          <>
+            {banner}
+            {storageWarning}
+          </>
+        }
+        onScanNext={() => {
+          void markSeen(sent.captureKey);
+          setActiveKey(null);
+          setStepOverride('moment');
+        }}
+        onScanAgain={() => {
+          void discardCapture(sent.captureKey);
+          setActiveKey(null);
+          setStepOverride('pages');
+        }}
+      />
     );
   }
 

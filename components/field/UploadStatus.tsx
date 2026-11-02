@@ -1,11 +1,9 @@
 'use client';
 
 import { LoaderCircle } from 'lucide-react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useEffect } from 'react';
 import { Button } from '@/components/ui/Button';
-import { markSeen, retryNow } from '@/lib/client/queue';
+import { retryNow } from '@/lib/client/queue';
 import type { QueueEntry } from '@/lib/client/types';
 
 type Props = {
@@ -16,35 +14,9 @@ type Props = {
   onNewPhotos: () => void;
 };
 
-/** F4: uploading, queued and error states, then the receipt once the server acknowledged. */
+/** F4: uploading, queued and error states. After the server acknowledged, PostSendFlow takes over. */
 export function UploadStatus({ entry, progress, online, onNewPhotos }: Props) {
   const t = useTranslations('field');
-
-  useEffect(() => {
-    if (entry.status === 'SENT' && !entry.seen) void markSeen(entry.captureKey);
-  }, [entry.status, entry.seen, entry.captureKey]);
-
-  // The receipt number appears only after the server acknowledged the upload.
-  if (entry.status === 'SENT' && entry.result) {
-    return (
-      <section aria-live="polite">
-        <h1 className="mt-4 text-2xl font-semibold">{t('sentHeading')}</h1>
-        <p className="mt-6 text-base text-ink-muted">{t('receiptLabel')}</p>
-        <p className="font-mono text-[32px] leading-tight font-semibold tracking-[0.04em] select-all">
-          {entry.result.publicId}
-        </p>
-        <p className="mt-4 text-lg">{t('receiptBody')}</p>
-        <div className="mt-8">
-          <Link
-            href={entry.result.viewUrl}
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border-2 border-ink px-4 text-lg font-semibold underline"
-          >
-            {t('checkRecord')}
-          </Link>
-        </div>
-      </section>
-    );
-  }
 
   if (entry.status === 'REJECTED') {
     return (

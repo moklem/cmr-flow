@@ -1,0 +1,18 @@
+{
+  "heading": "Status Ihres CMR",
+  "receiptLabel": "Belegnummer",
+  "capturedLabel": "Aufgenommen",
+  "pagesLabel": "Seiten",
+  "pagesValue": "{n, plural, one {# Seite} other {# Seiten}}",
+  "inReviewHeading": "In Prüfung",
+  "inReview": "Ihr CMR wird vom Büro geprüft. Sie müssen nichts tun.",
+  "approvedHeading": "Freigegeben",
+  "approved": "Freigegeben. Es ist nichts weiter zu tun.",
+  "rejectedHeading": "Dieses CMR wurde abgelehnt",
+  "reasonLabel": "Grund",
+  "rejectedBody": "Grund: {reason}. Bitte fotografieren Sie das CMR erneut.",
+  "scanAgain": "Erneut scannen",
+  "invalid": "Dieser Link funktioniert nicht mehr. Bitten Sie das Büro um einen neuen QR-Code.",
+  "loading": "Status wird geladen...",
+  "connectionHint": "Der Server ist nicht erreichbar. Wir versuchen es erneut."
+}

@@ -135,6 +135,12 @@ export async function markSeen(captureKey: string): Promise<void> {
   await refreshView();
 }
 
+/** Same, found through the status token (the status page knows the token, not the capture key). */
+export async function markSeenByStatusToken(statusToken: string): Promise<void> {
+  const item = (await readAll()).find((i) => i.status === 'SENT' && i.result?.statusToken === statusToken);
+  if (item) await markSeen(item.captureKey);
+}
+
 /** Drops a finished or rejected capture from the queue. */
 export async function discardCapture(captureKey: string): Promise<void> {
   await deleteItem(captureKey);
