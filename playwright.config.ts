@@ -7,6 +7,7 @@ const E2E_DATABASE_URL =
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  globalSetup: './tests/e2e/global-setup.ts',
   // All specs share the one E2E database, so run strictly serially.
   workers: 1,
   fullyParallel: false,
