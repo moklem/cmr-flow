@@ -3,6 +3,7 @@
 ## Phase 1: Kernel and Module B walking skeleton (deployed)
 
 - [x] 01-01 Scaffold, tooling, local Postgres, runtime spike (Next 16 + Prisma 7 + pg-boss 12)
+- [x] 01-02 Full Phase 1 schema, DB immutability triggers, pure hash chain, failing skeleton e2e (RED until 01-03)
 
 ### Spike results (2026-11-02)
 
@@ -19,3 +20,11 @@
 - `package.json` has `"type": "module"`; `pino-pretty` is a runtime dependency (static import in `lib/log.ts`).
 - `@parcel/watcher` and `@swc/core` (transitive via next-intl) build scripts are deliberately set to `false` in `allowBuilds`; prebuilt binaries are used.
 - No `proxy.ts` / `middleware.ts` (it buffers upload bodies); auth is checked in handlers.
+
+### 01-02 notes
+
+- Schema: complete Phase 1 model in one init migration; second migration adds `reject_mutation` triggers (BEFORE UPDATE OR DELETE row, BEFORE TRUNCATE statement) on AuditEvent, CmrVersion, FileRef, Blob. `tests/integration/immutability-triggers.test.ts` proves all 12 rejections.
+- `lib/audit/*` is pure (canonicalize/RFC 8785, sha256, `hashEvent`, `verifyChain`); hash object is `{v:1, cmrId, seq, type, actor:{ref,kind}, payload, at, prevHash}` with a millisecond ISO `at`.
+- Added `PodStatus` enum and `Order.podStatus` (FR-X-02) so later plans need no schema change.
+- Playwright starts the webServer before globalSetup, so `tests/e2e/global-setup.ts` resets only the `public` schema of cmr_e2e (the app already owns `pgboss`).
+- `tests/e2e/skeleton.spec.ts` is RED on purpose: `/s/{token}` returns 404 until plan 01-03. Needs `pnpm exec playwright install chromium` once per machine.
