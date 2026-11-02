@@ -1,4 +1,12 @@
-import { KEY_FIELD_PATHS, getAtPath, isFieldShape, keyValues, type KeyValues } from '@/lib/cmr/fields';
+import {
+  BOX24_KEY_PATHS as BOX24_PATHS,
+  KEY_FIELD_PATHS,
+  KEY_PROP_BY_PATH as KEY_PROP,
+  getAtPath,
+  isFieldShape,
+  keyValues,
+  type KeyValues,
+} from '@/lib/cmr/fields';
 import type { CmrFields } from '@/lib/cmr/schema';
 import { FLAG_SEVERITY, type Flag, type FlagCode, type Issue, type Severity } from './types';
 
@@ -33,27 +41,6 @@ export type EvaluateResult = {
   /** Why the record was not approved (empty when approved). For the audit trail and debugging. */
   reasons: string[];
 };
-
-const KEY_PROP: Readonly<Record<string, keyof KeyValues>> = {
-  'otherIndications.dsvOrderRef': 'dsvOrderRef',
-  'consignee.name': 'consigneeName',
-  'delivery.place.city': 'deliveryCity',
-  'delivery.place.countryIso2': 'deliveryCountry',
-  'goods.packagesTotal': 'packagesTotal',
-  'goods.weightTotalKg': 'weightTotalKg',
-  'consigneeReceipt.present': 'box24Signature',
-  'consigneeReceipt.stampPresent': 'box24Stamp',
-  'consigneeReceipt.date': 'box24Date',
-  'carrierReservations.present': 'carrierReservations',
-  'consigneeReceipt.reservationsPresent': 'consigneeReservations',
-};
-
-const BOX24_PATHS = new Set([
-  'consigneeReceipt.present',
-  'consigneeReceipt.stampPresent',
-  'consigneeReceipt.date',
-  'consigneeReceipt.reservationsPresent',
-]);
 
 /** Values the order comparison needs. A missing one means the record was NOT really compared. */
 const COMPARED_PROPS: (keyof KeyValues)[] = [
@@ -131,11 +118,15 @@ export function evaluate(input: EvaluateInput): EvaluateResult {
   // --- content level (meaningless for a non-CMR photo) -------------------------------------
   if (!isOther) {
     if (input.moment === 'DELIVERY_POD') {
-      if (!hasDocumentEvidence(kv)) {
+      // "Not signed" from the person at the phone contradicts even a detected signature: it never
+      // approves and always puts the record in front of the office.
+      const claimedUnsigned = input.podAssertion === 'not_signed';
+      if (claimedUnsigned || !hasDocumentEvidence(kv)) {
         const userClaim =
-          input.podAssertion === 'present' ||
-          (kv.box24Signature.value === true && kv.box24Signature.source === 'user') ||
-          (kv.box24Stamp.value === true && kv.box24Stamp.source === 'user');
+          !claimedUnsigned &&
+          (input.podAssertion === 'present' ||
+            (kv.box24Signature.value === true && kv.box24Signature.source === 'user') ||
+            (kv.box24Stamp.value === true && kv.box24Stamp.source === 'user'));
         if (userClaim) {
           flags.push(
             flag(
@@ -146,9 +137,13 @@ export function evaluate(input: EvaluateInput): EvaluateResult {
           );
         } else {
           flags.push(
-            flag('POD_INCOMPLETE', 'Receiver signature or stamp not found in box 24.', {
-              field: 'consigneeReceipt.present',
-            }),
+            flag(
+              'POD_INCOMPLETE',
+              claimedUnsigned
+                ? 'The person at the phone says the receiver did not sign box 24.'
+                : 'Receiver signature or stamp not found in box 24.',
+              { field: 'consigneeReceipt.present' },
+            ),
           );
         }
       }

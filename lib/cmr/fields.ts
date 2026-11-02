@@ -181,6 +181,29 @@ export const KEY_FIELD_PATHS: readonly string[] = [
   'consigneeReceipt.reservationsPresent',
 ];
 
+/** Which `keyValues()` property belongs to a key field path. */
+export const KEY_PROP_BY_PATH: Readonly<Record<string, keyof KeyValues>> = {
+  'otherIndications.dsvOrderRef': 'dsvOrderRef',
+  'consignee.name': 'consigneeName',
+  'delivery.place.city': 'deliveryCity',
+  'delivery.place.countryIso2': 'deliveryCountry',
+  'goods.packagesTotal': 'packagesTotal',
+  'goods.weightTotalKg': 'weightTotalKg',
+  'consigneeReceipt.present': 'box24Signature',
+  'consigneeReceipt.stampPresent': 'box24Stamp',
+  'consigneeReceipt.date': 'box24Date',
+  'carrierReservations.present': 'carrierReservations',
+  'consigneeReceipt.reservationsPresent': 'consigneeReservations',
+};
+
+/** Key fields that belong to box 24 (consignee receipt); they only matter at delivery. */
+export const BOX24_KEY_PATHS: ReadonlySet<string> = new Set([
+  'consigneeReceipt.present',
+  'consigneeReceipt.stampPresent',
+  'consigneeReceipt.date',
+  'consigneeReceipt.reservationsPresent',
+]);
+
 // --- path helpers ---------------------------------------------------------------------------
 
 export type PathSegment = string | number;

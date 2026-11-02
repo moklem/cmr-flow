@@ -186,6 +186,20 @@ describe('evaluate: one row per scenario', () => {
   });
 });
 
+describe('"Not signed" from the phone (FR-B-19)', () => {
+  it('a detected signature does not stop POD_INCOMPLETE and approval when the driver says it is not signed', () => {
+    const r = evaluate(base({ podAssertion: 'not_signed' }));
+    expect(codes(r)).toEqual(['POD_INCOMPLETE']);
+    expect(r.decision).toBe('NEEDS_REVIEW');
+  });
+
+  it("'present' with a detected signature changes nothing (the document is the evidence)", () => {
+    const r = evaluate(base({ podAssertion: 'present' }));
+    expect(codes(r)).toEqual([]);
+    expect(r.decision).toBe('APPROVED');
+  });
+});
+
 describe('severities and params', () => {
   it('POD_INCOMPLETE is a block, POD_SIGNATURE_DISPUTED a warn', () => {
     expect(evaluate(base({ data: unsigned() })).flags[0]).toMatchObject({ code: 'POD_INCOMPLETE', severity: 'block' });
