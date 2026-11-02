@@ -27,7 +27,7 @@ This document is the single source of truth for the prototype. Requirement IDs (
 | Persona | Device and context | Needs | Auth |
 |---|---|---|---|
 | Subcontracted driver (main user) | Own Android or iPhone, often older; in the cab or at the dock; gloves, sunlight, weak signal; may not speak EN/DE | Scan the POD fast, confirm a few fields, get a receipt (proof for payment). Module A: fill the remaining boxes, collect signatures | None (link or QR) |
-| DSV dock or warehouse staff | Company or own phone | Scan inbound CMRs; create outbound CMRs from orders | None for the field app |
+| DSV dock or warehouse staff | Company or own phone | Scan inbound CMRs. Outbound CMRs are created from orders in the office UI or API; dock staff only open the resulting scoped link (no open order list on field pages) | None for the field app |
 | Sender or consignee staff | Use the driver's phone, or their own phone via a link | Sign box 22 / box 24, add reservations | None (scoped share link) |
 | DSV back-office clerk (billing, admin, claims) | Desktop browser | Review queue, correct, approve, export, see the audit trail | Login (env-defined users, prototype) |
 | DSV IT / systems | Server-to-server | Push orders, pull records, receive events | API key |
@@ -230,7 +230,7 @@ model WebhookSubscription { id String @id @default(cuid()); url String; events S
 model WebhookDelivery { id String @id @default(cuid()); subscriptionId String; event String; payload Json; attempts Int @default(0); lastStatus Int?; nextAttemptAt DateTime?; deliveredAt DateTime? }
 ```
 
-`Actor` = `{ kind: "field_user" | "office_user" | "api_client" | "system", label: string, deviceId?: string, ip?: string, geo?: {lat, lon, accuracyM} }`. Field users type a name once; it is stored in localStorage with a random `deviceId`.
+`Actor` = `{ kind: "field_user" | "office_user" | "api_client" | "system", label: string, deviceId?: string, ip?: string, geo?: {lat, lon, accuracyM} }`. Field users type a name once; it is stored in localStorage with a random `deviceId`. **The hash chain carries only a pseudonymous `actorRef`** (plus `kind`); the readable label, IP and geo live in a mutable `ActorProfile` table so GDPR erasure does not break verification.
 
 ---
 
@@ -410,7 +410,7 @@ Flags: `{code, severity: "info"|"warn"|"block", message, field?}`.
   5. Produce an ordered list of country segments with their length.
   A country counts as **transit** if its total length on the route is ≥ 2 km and it is neither the start nor the end country. Points at sea (no polygon) mark a ferry or sea segment.
 - **FR-R-04 (must)** The user (driver or office) can edit the transit list as chips: add or remove. The override is stored and audited (`route_override`), and the verdict is recomputed.
-- **FR-R-05 (must)** Route map on the details screen: Leaflet with OSM tiles and the polyline, with country chips below.
+- **FR-R-05 (should)** Route map on the details screen (demoted from must, 2026-11-02; the pure rules engine, recorded/cached routes and verdict banner are the must; ORS ferry detection from `waycategory` is also *should*, and ferry bit 8 also flags shuttle trains such as Eurotunnel): Leaflet with OSM tiles and the polyline, with country chips below.
 
 ### 11.3 Rules engine (pure function, `evaluateRoute(input, data) → RouteCheckResult`)
 Verdict = the maximum of rule outcomes. Flags are separate from the verdict.
@@ -487,7 +487,7 @@ The result:
 - **FR-API-03 (must)** Webhook events: `cmr.captured`, `cmr.extracted`, `cmr.needs_review`, `cmr.approved`, `cmr.rejected`, `cmr.issued`, `cmr.delivered`, `cmr.flagged`.
   - Payload: `{id, type, occurredAt, data: {cmrId, publicId, reviewStatus, stage, orderId, flags}}`.
   - Header `X-CMR-Signature: t=<unix>,v1=<hex hmac_sha256(secret, t + "." + body)>`.
-  - Up to 6 retries with exponential backoff (1 min → 32 min). Deliveries are logged.
+  - Up to 6 retries on an app-controlled schedule [60, 120, 240, 480, 960, 1920] s (each attempt is a new pg-boss job with `startAfter`; pg-boss's jittered `retryBackoff` is not used). The exact body string is stored once and never re-serialised. The `WebhookDelivery` row is the delivery log. Subscription URLs pass an SSRF guard.
 - **FR-API-04 (must)** OpenAPI 3.1 generated from the zod schemas (`zod-to-openapi`), served at `/api/v1/openapi.json`, with a docs UI at `/api-docs` (Scalar or Swagger UI).
 - **FR-API-05 (should)** Field names follow §8. A mapping table to the Fraunhofer IML / Open Logistics Foundation eCMR data model goes in `docs/` (best effort).
 
@@ -497,10 +497,13 @@ The result:
 
 - **FR-T-01 (must)** Canonical JSON = keys sorted recursively, no whitespace, UTF-8 (implement it or use `canonicalize`). `dataHash = sha256(canonical(data))`.
 - **FR-T-02 (must)** `appendEvent(cmrId, type, actor, payload)` runs in a transaction:
-  1. lock the last event (`SELECT … FOR UPDATE`)
+  1. lock the parent `CmrRecord` row (`SELECT … FOR UPDATE`, or `pg_advisory_xact_lock`); locking the last event does not protect the first insert. `@@unique([cmrId, seq])` stays as a backstop
   2. `seq = last.seq + 1`
   3. `prevHash = last.hash` (or `"GENESIS"`)
-  4. `hash = sha256(prevHash + canonical({seq, type, actor, payload, at}))`
+  4. `at` is generated in application code at millisecond precision and the exact stored ISO string is hashed (never a DB default)
+  5. `hash = sha256(canonical({v:1, cmrId, seq, type, actor, payload, at, prevHash}))` (RFC 8785 via `canonicalize`, values JSON-round-trip normalised first)
+
+  All writes go through one mutation kernel (`lib/cmr/service.ts` `mutate()`) that appends versions, events, projection columns, webhook delivery rows and jobs in one transaction. `headSeq/headHash` are published in the receipt, webhooks, PDF footer and `GET /cmrs/{id}`. The chain is **tamper-evident, not tamper-proof**. Acceptance test: 20 parallel `mutate()` calls give seq 1..N with a valid chain after a real DB round-trip.
 
   Event types: `captured`, `extracted`, `confirmed`, `office_edit`, `matched`, `route_checked`, `route_override`, `prefilled`, `signed_sender`, `signed_carrier`, `issued`, `printed`, `shared_email`, `delivered`, `approved`, `rejected`, `flag_added`, `pdf_generated`. The payload includes the relevant hashes (file sha256, version dataHash).
 - **FR-T-03 (must)** `verifyChain(cmrId)` recomputes all hashes and also rechecks every version's `dataHash` and every file's sha256.
@@ -521,11 +524,11 @@ The result:
   - one primary action per screen
   - no reliance on color alone (icons plus text)
   - errors in plain words with the next step
-- **NFR-05 i18n.** next-intl with EN, DE, NL and PL complete; FR and RO keys present (may fall back to EN). The language picker shows names in their own language. Store the user's language on the actor.
+- **NFR-05 i18n.** next-intl (cookie-based locale, no URL prefix so QR/share URLs stay stable) with **EN and DE complete; NL and PL machine-translated and spot-checked** (decision 2026-11-02); FR and RO keys present (may fall back to EN). The language picker shows names in their own language. Store the user's language on the actor.
 - **NFR-06 Security.**
   - share and capture tokens use 32 random bytes and expire
   - rate-limit the public endpoints (per IP and token)
-  - upload limits: 4 pages, 10 MB each, image MIME types only, re-encoded server-side with sharp to strip metadata except orientation
+  - upload limits: 4 pages, 10 MB each, image MIME types only. **The original is the exact bytes received from the client**: hashed (sha256) on receipt and stored untouched; the server only validates (magic bytes, `sharp().metadata()`). Any resized or metadata-stripped copy (for the model, thumbnails) is a separate derived `FileRef`
   - CSP headers; API keys hashed; secrets only in env
 - **NFR-07 Privacy (GDPR).**
   - EU region; data minimization (geo only with consent)
@@ -542,7 +545,8 @@ The result:
 DATABASE_URL=postgresql://cmr:cmr@localhost:5432/cmr
 APP_BASE_URL=http://localhost:3000
 OPENROUTER_API_KEY=
-EXTRACTION_MODEL=anthropic/claude-sonnet-5-5   # OpenRouter slug; verify before first real run
+EXTRACTION_MODEL=anthropic/claude-sonnet-5       # any OpenRouter vision model; dotted slugs, user-chosen
+EXTRACTION_TOOL_CHOICE=forced                   # forced | auto (auto for models that reject a forced tool call)
 EXTRACTION_MODE=live                           # live | mock (mock reads *.expected.json fixtures)
 ORS_API_KEY=
 DSV_ORDER_REF_REGEX=DSV-RD-\d{4}-\d{6}
@@ -665,3 +669,36 @@ The team adds ≥ 6 real phone photos of **printed fixtures** (not real CMRs) to
 - Don't hard-code country rules; read them from `data/`.
 - Don't use real names, plates, addresses or CMRs in the repo.
 - Don't use DSV's logo or branding.
+
+---
+
+## 24. Amendments from project research (2026-11-02)
+
+Source: `.planning/research/SUMMARY.md` (decisions approved by the user on 2026-11-02). Where this section conflicts with an earlier section, this section wins.
+
+### 24.1 Data model additions (§7)
+- `CmrRecord`: `statusToken` (unguessable, 32 random bytes; `publicId` is only a receipt number), `captureKey` (client UUID, unique; replayed uploads return the existing record: 200 vs 201), `draft Json?` (mutable Module A wizard working copy; versions are written only at issue/delivery), `pipelineState`, projection columns for the inbox (`flagCodes`, `consigneeName`, `deliveryCity`, `orderRef`, `capturedAt`, `decidedAt`).
+- `ReviewStatus` gains `NONE` (digital drafts before delivery stay out of the review inbox).
+- `ActorProfile` table (mutable; see §7 Actor note).
+- Queues: `extract`, `route`, `webhook`, `email`. PDFs are rendered synchronously (no `pdf` queue).
+- No `onDelete: Cascade` on immutable tables. Triggers: BEFORE UPDATE/DELETE row triggers plus BEFORE TRUNCATE statement trigger. Demo reset and the tamper script use `ALTER TABLE ... DISABLE TRIGGER USER` (Render's DB user is not a superuser); tests use a throwaway database.
+- Worker: started from `instrumentation.ts` (nodejs runtime only) behind a `globalThis` singleton; job `expireInSeconds` 90 for `extract`, 30 for `webhook`; `RUN_WORKERS` env flag; a sweeper re-enqueues records stuck in `PROCESSING`.
+
+### 24.2 Added requirements (gaps G1 to G7, all *must* unless noted)
+- **FR-X-01 (G1)** Printed-and-resigned Module A CMRs: the PDF prints `publicId`; extraction reads it, and matching tries `publicId` first so a re-scanned paper original links to its digital record (paper-origin scan attached as a new file/version of the same CMR).
+- **FR-X-02 (G2)** Orders carry a `podStatus` (NONE / CAPTURED / APPROVED); webhook payloads add `dsvOrderId`, `origin`, `captureMoment` and `podComplete` so DSV invoicing can tell POD approval from pickup approval.
+- **FR-X-03 (G3)** The extraction tool schema has a `documentType` field; non-CMR images get flag `NOT_A_CMR` (block).
+- **FR-X-04 (G4)** Duplicate detection: same file sha256, or same order ref + capture moment, adds a soft flag `DUPLICATE_SUSPECTED`.
+- **FR-X-05 (G5)** Void/cancel of an issued digital CMR (new version, audit event `voided`, webhook `cmr.voided`).
+- **FR-X-06 (G6)** The driver status page (`statusToken`) shows rejection reason and a re-scan action.
+- **FR-X-07 (G7)** After delivery the final signed PDF is emailed to configured recipients and offered for storing on the device for roadside checks.
+
+### 24.3 Decisions and demotions
+- "Original image" = the exact bytes received (NFR-06 reworded above).
+- Office-only CMR creation (§2).
+- FR-R-05 map and ORS ferry detection are *should*; the pure rules engine on recorded/cached routes with the 10 seeded verdicts is the *must*.
+- EN and DE complete; NL and PL machine-translated and spot-checked.
+- Auto-approval is gated on independent signals (exact order-ref match, validators, order comparison, box-24 evidence); model confidence alone never approves. `POD_SIGNATURE_DISPUTED` is never auto-approved. About 10 % of auto-approved records are sampled into review. The confirm screen shows a cropped box 24 with an explicit acknowledgement.
+- One `legalLabels` module is the only source of status strings; a test forbids phrases such as "legally equivalent", "eFTI certified". The verify page says "Integrity check passed: this record has not changed since it was received".
+- Tech pins: Node 24, TypeScript ~5.9.3, Prisma 7.10.1 (`prisma`, `@prisma/client`, `@prisma/adapter-pg`), pg-boss 12.x, zod 4.x, Next 16.x. Work from a short path on Windows (see `.planning/research/STACK.md`); `.gitattributes` forces `eol=lf`.
+- Hosting for the demo: Render free tier plus keep-alive (user decision). Known risks: free web service sleeps after 15 min idle (keep-alive pinger required, worker stops when asleep), free Postgres expires after 30 days (recreate before the demo), outbound SMTP is blocked (use Resend over HTTPS).
