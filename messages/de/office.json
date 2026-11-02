@@ -1,0 +1,126 @@
+{
+  "skipLink": "Zum Inhalt springen",
+  "nav": {
+    "label": "Hauptnavigation",
+    "records": "Datensätze",
+    "signedInAs": "Angemeldet als {name}",
+    "logout": "Abmelden"
+  },
+  "login": {
+    "heading": "Bei CMR Flow anmelden",
+    "username": "Benutzername",
+    "password": "Passwort",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
+    "submit": "Anmelden",
+    "submitting": "Anmeldung läuft...",
+    "error": "Benutzername oder Passwort falsch. Prüfen Sie beides und versuchen Sie es erneut.",
+    "throttled": "Zu viele fehlgeschlagene Versuche. Warten Sie einige Minuten und versuchen Sie es erneut.",
+    "generic": "Anmeldung nicht möglich. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+  },
+  "inbox": {
+    "heading": "Datensätze",
+    "filtersLabel": "Datensätze filtern",
+    "statusLabel": "Status",
+    "status": {
+      "NEEDS_REVIEW": "Zu prüfen",
+      "APPROVED": "Freigegeben",
+      "REJECTED": "Abgelehnt",
+      "PROCESSING": "In Bearbeitung",
+      "ALL": "Alle"
+    },
+    "flagFilter": "Hinweis",
+    "allFlags": "Alle Hinweise",
+    "originFilter": "Herkunft",
+    "allOrigins": "Alle Herkünfte",
+    "momentFilter": "Zeitpunkt",
+    "allMoments": "Alle Zeitpunkte",
+    "from": "Von",
+    "to": "Bis",
+    "searchLabel": "Suche",
+    "searchPlaceholder": "Beleg, Auftrag, Empfänger suchen",
+    "clear": "Filter zurücksetzen",
+    "emptyHeading": "Keine Datensätze zu prüfen",
+    "emptyBody": "Neue Aufnahmen erscheinen hier, sobald das Dokument gelesen wurde. Ändern Sie den Filter, um freigegebene oder abgelehnte Datensätze zu sehen.",
+    "emptySearch": "Keine passenden Datensätze. Setzen Sie die Filter zurück oder suchen Sie anders.",
+    "error": "Datensätze konnten nicht geladen werden. Laden Sie die Seite neu; falls das Problem bleibt, wenden Sie sich an den Admin.",
+    "loadMore": "Mehr laden",
+    "tableLabel": "Datensätze",
+    "moreFlags": "+{n}",
+    "none": "-",
+    "col": {
+      "receipt": "Beleg",
+      "origin": "Herkunft",
+      "moment": "Zeitpunkt",
+      "order": "Auftrag",
+      "consignee": "Empfänger",
+      "city": "Lieferort",
+      "created": "Erstellt",
+      "status": "Status",
+      "flags": "Hinweise"
+    }
+  },
+  "origin": {
+    "PAPER": "Papier",
+    "DIGITAL": "Digital"
+  },
+  "moment": {
+    "DELIVERY_POD": "Ablieferung",
+    "PICKUP": "Abholung",
+    "TERMINAL_ARRIVAL": "Ankunft Terminal"
+  },
+  "status": {
+    "NONE": "Nicht gestartet",
+    "PROCESSING": "In Bearbeitung",
+    "NEEDS_REVIEW": "Zu prüfen",
+    "APPROVED": "Freigegeben",
+    "REJECTED": "Abgelehnt"
+  },
+  "record": {
+    "back": "Zurück zu den Datensätzen",
+    "notFound": "Dieser Datensatz existiert nicht.",
+    "approve": "Freigeben",
+    "approving": "Wird freigegeben...",
+    "reject": "Ablehnen",
+    "approveBlocked": "Beheben Sie die roten Hinweise, bevor Sie freigeben.",
+    "approved": "Datensatz freigegeben",
+    "rejected": "Datensatz abgelehnt",
+    "actionFailed": "Entscheidung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "notReviewable": "Dieser Datensatz wird noch gelesen und kann noch nicht entschieden werden.",
+    "detailsHeading": "Wichtige Angaben",
+    "orderRef": "Auftragsnummer",
+    "consignee": "Empfänger",
+    "deliveryCity": "Lieferort",
+    "moment": "Zeitpunkt",
+    "origin": "Herkunft",
+    "captured": "Aufgenommen",
+    "decision": "Entscheidung",
+    "decidedByOffice": "Vom Büro entschieden",
+    "decidedBySystem": "Automatisch freigegeben",
+    "rejectReasonLabel": "Grund, der dem Fahrer angezeigt wird",
+    "flagsHeading": "Hinweise",
+    "noFlags": "Keine Hinweise.",
+    "notFilled": "Nicht gefunden"
+  },
+  "pages": {
+    "heading": "Seiten",
+    "none": "Für diesen Datensatz sind keine Seiten gespeichert.",
+    "page": "Seite {n} von {total}",
+    "show": "Seite {n} anzeigen",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "rotate": "Ansicht drehen",
+    "reset": "Ansicht zurücksetzen",
+    "alt": "Seite {n} von Datensatz {publicId}",
+    "viewOnly": "Drehen und Zoomen ändern nur diese Ansicht. Das Originalbild wird nie verändert."
+  },
+  "reject": {
+    "title": "Diesen Datensatz ablehnen?",
+    "reasonLabel": "Grund (Pflicht, wird dem Fahrer angezeigt)",
+    "helper": "Der Fahrer sieht diesen Grund und kann erneut scannen.",
+    "error": "Geben Sie einen Grund an, damit der Fahrer weiß, was zu korrigieren ist.",
+    "confirm": "Datensatz ablehnen",
+    "confirming": "Wird abgelehnt...",
+    "keep": "Datensatz behalten"
+  }
+}

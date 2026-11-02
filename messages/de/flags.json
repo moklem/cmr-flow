@@ -1,0 +1,54 @@
+{
+  "POD_INCOMPLETE": {
+    "short": "Keine Empfängerunterschrift",
+    "detail": "Das Ablieferfoto zeigt in Feld 24 weder Unterschrift noch Stempel des Empfängers."
+  },
+  "POD_SIGNATURE_DISPUTED": {
+    "short": "Unterschrift strittig",
+    "detail": "Der Absender gibt an, Feld 24 sei unterschrieben, es wurde aber nicht erkannt. Prüfen Sie das Bild."
+  },
+  "RESERVATIONS_LOADING": {
+    "short": "Vorbehalte bei Beladung",
+    "detail": "Der Frachtführer hat bei der Beladung Vorbehalte vermerkt."
+  },
+  "RESERVATIONS_DELIVERY": {
+    "short": "Vorbehalte bei Ablieferung",
+    "detail": "Der Empfänger hat bei der Ablieferung Vorbehalte vermerkt."
+  },
+  "ORDER_UNMATCHED": {
+    "short": "Kein Auftrag gefunden",
+    "detail": "Kein Auftrag passt zu diesem CMR. Suchen Sie den Auftrag."
+  },
+  "ORDER_SUGGESTED": {
+    "short": "Auftrag bestätigen",
+    "detail": "Ein wahrscheinlicher Auftrag wurde gefunden. Übernehmen Sie ihn oder suchen Sie."
+  },
+  "DATA_MISMATCH": {
+    "short": "Weicht vom Auftrag ab",
+    "detail": "Ein Wert weicht vom Auftrag ab: {field}."
+  },
+  "LOW_CONFIDENCE": {
+    "short": "Geringe Sicherheit",
+    "detail": "Einige Felder konnten nicht zuverlässig gelesen werden."
+  },
+  "QUALITY_OVERRIDE": {
+    "short": "Schlechtes Foto behalten",
+    "detail": "Der Absender hat ein Foto behalten, das die Qualitätsprüfung nicht bestanden hat."
+  },
+  "EXTRACTION_FAILED": {
+    "short": "Nicht lesbar",
+    "detail": "Das automatische Lesen ist fehlgeschlagen. Geben Sie die Angaben von Hand ein."
+  },
+  "EXTRACTION_PARTIAL": {
+    "short": "Teilweise gelesen",
+    "detail": "Nur einige Felder konnten gelesen werden. Prüfen Sie alle Felder."
+  },
+  "NOT_A_CMR": {
+    "short": "Kein CMR",
+    "detail": "Dieses Bild sieht nicht wie ein CMR aus."
+  },
+  "DUPLICATE_SUSPECTED": {
+    "short": "Mögliches Duplikat",
+    "detail": "Gleiches Foto oder gleicher Auftrag und Zeitpunkt wie Datensatz {publicId}."
+  }
+}

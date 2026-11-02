@@ -1,0 +1,54 @@
+{
+  "POD_INCOMPLETE": {
+    "short": "No receiver signature",
+    "detail": "Delivery photo has no receiver signature or stamp in box 24."
+  },
+  "POD_SIGNATURE_DISPUTED": {
+    "short": "Signature disputed",
+    "detail": "The sender says box 24 is signed, but it was not detected. Check the image."
+  },
+  "RESERVATIONS_LOADING": {
+    "short": "Loading reservations",
+    "detail": "The carrier noted reservations at loading."
+  },
+  "RESERVATIONS_DELIVERY": {
+    "short": "Delivery reservations",
+    "detail": "The receiver noted reservations at delivery."
+  },
+  "ORDER_UNMATCHED": {
+    "short": "No order found",
+    "detail": "No order matches this CMR. Search for the order."
+  },
+  "ORDER_SUGGESTED": {
+    "short": "Order to confirm",
+    "detail": "A likely order was found. Accept it or search."
+  },
+  "DATA_MISMATCH": {
+    "short": "Differs from order",
+    "detail": "A value differs from the order: {field}."
+  },
+  "LOW_CONFIDENCE": {
+    "short": "Low confidence",
+    "detail": "Some fields could not be read reliably."
+  },
+  "QUALITY_OVERRIDE": {
+    "short": "Poor photo kept",
+    "detail": "The sender kept a photo that failed the quality check."
+  },
+  "EXTRACTION_FAILED": {
+    "short": "Could not read",
+    "detail": "Automatic reading failed. Enter the details by hand."
+  },
+  "EXTRACTION_PARTIAL": {
+    "short": "Partly read",
+    "detail": "Only some fields could be read. Check all fields."
+  },
+  "NOT_A_CMR": {
+    "short": "Not a CMR",
+    "detail": "This image does not look like a CMR."
+  },
+  "DUPLICATE_SUSPECTED": {
+    "short": "Possible duplicate",
+    "detail": "Same photo or same order and moment as record {publicId}."
+  }
+}

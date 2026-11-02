@@ -1,35 +1,54 @@
 import type { ZodType } from 'zod';
 import { ApiError, errorResponse } from '@/lib/api/errors';
+import { assertSameOrigin } from '@/lib/auth/csrf';
+import { requireOfficeUser } from '@/lib/auth/guard';
+import type { SessionUser } from '@/lib/auth/session';
+import { env } from '@/lib/env';
 import { log } from '@/lib/log';
 
 type RouteContext = { params?: Promise<Record<string, string>> };
 
-export type RouteOptions<P, Q, B> = {
+export type AuthMode = 'none' | 'office' | 'office:admin';
+
+export type RouteOptions<P, Q, B, A extends AuthMode = 'none'> = {
   params?: ZodType<P>;
   query?: ZodType<Q>;
   /** JSON body schema. Multipart routes omit it and parse the form themselves. */
   body?: ZodType<B>;
   /**
-   * Only 'none' exists in this plan. 'office' | 'office:admin' and `csrf: true` arrive with the
-   * back-office auth plan (01-09) without changing call sites.
+   * 'none' = public (field routes use their own tokens); 'office' = valid back-office session
+   * (clerk or admin); 'office:admin' = admin only. The session user is passed to the handler.
    */
-  auth?: 'none';
+  auth?: A;
+  /** For POST/PUT/PATCH/DELETE: require the Origin header to equal the APP_BASE_URL origin. */
   csrf?: boolean;
 };
 
-export type HandlerArgs<P, Q, B> = { request: Request; params: P; query: Q; body: B };
+export type HandlerArgs<P, Q, B, A extends AuthMode = 'none'> = {
+  request: Request;
+  params: P;
+  query: Q;
+  body: B;
+  /** Set when `auth` is 'office' or 'office:admin'. */
+  user: A extends 'none' ? undefined : SessionUser;
+};
 
 /**
- * Wrap a route handler: zod-parse params, query and JSON body (400 VALIDATION_ERROR), turn
- * ApiError into the standard error shape and log the outcome.
+ * Wrap a route handler: CSRF and session checks, zod-parse params, query and JSON body (400
+ * VALIDATION_ERROR), turn ApiError into the standard error shape and log the outcome.
  */
-export function defineRoute<P = Record<string, string>, Q = undefined, B = undefined>(
-  options: RouteOptions<P, Q, B>,
-  handler: (args: HandlerArgs<P, Q, B>) => Promise<Response>,
+export function defineRoute<P = Record<string, string>, Q = undefined, B = undefined, A extends AuthMode = 'none'>(
+  options: RouteOptions<P, Q, B, A>,
+  handler: (args: HandlerArgs<P, Q, B, A>) => Promise<Response>,
 ) {
   return async (request: Request, ctx: RouteContext = {}): Promise<Response> => {
     const started = Date.now();
     try {
+      if (options.csrf) assertSameOrigin(request, env.APP_BASE_URL);
+      let user: SessionUser | undefined;
+      if (options.auth === 'office') user = await requireOfficeUser(request, 'clerk');
+      else if (options.auth === 'office:admin') user = await requireOfficeUser(request, 'admin');
+
       const rawParams = ctx.params ? await ctx.params : {};
       const params = (options.params ? options.params.parse(rawParams) : rawParams) as P;
       const query = (
@@ -47,7 +66,7 @@ export function defineRoute<P = Record<string, string>, Q = undefined, B = undef
         }
         body = options.body.parse(raw);
       }
-      const res = await handler({ request, params, query, body });
+      const res = await handler({ request, params, query, body, user: user as HandlerArgs<P, Q, B, A>['user'] });
       log.debug({ path: new URL(request.url).pathname, status: res.status, ms: Date.now() - started }, 'route');
       return res;
     } catch (err) {

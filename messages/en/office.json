@@ -1,0 +1,126 @@
+{
+  "skipLink": "Skip to content",
+  "nav": {
+    "label": "Main navigation",
+    "records": "Records",
+    "signedInAs": "Signed in as {name}",
+    "logout": "Log out"
+  },
+  "login": {
+    "heading": "Log in to CMR Flow",
+    "username": "Username",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Log in",
+    "submitting": "Logging in...",
+    "error": "Wrong username or password. Check both and try again.",
+    "throttled": "Too many failed attempts. Wait a few minutes and try again.",
+    "generic": "Could not log in. Check your connection and try again."
+  },
+  "inbox": {
+    "heading": "Records",
+    "filtersLabel": "Filter records",
+    "statusLabel": "Status",
+    "status": {
+      "NEEDS_REVIEW": "Needs review",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "PROCESSING": "Processing",
+      "ALL": "All"
+    },
+    "flagFilter": "Flag",
+    "allFlags": "All flags",
+    "originFilter": "Origin",
+    "allOrigins": "All origins",
+    "momentFilter": "Moment",
+    "allMoments": "All moments",
+    "from": "From",
+    "to": "To",
+    "searchLabel": "Search",
+    "searchPlaceholder": "Search receipt, order, consignee",
+    "clear": "Clear filters",
+    "emptyHeading": "No records need review",
+    "emptyBody": "New captures appear here after the document has been read. Change the filter to see approved or rejected records.",
+    "emptySearch": "No records match. Clear the filters or try another search.",
+    "error": "Could not load records. Reload the page; if it keeps failing, contact the admin.",
+    "loadMore": "Load more",
+    "tableLabel": "Records",
+    "moreFlags": "+{n}",
+    "none": "-",
+    "col": {
+      "receipt": "Receipt",
+      "origin": "Origin",
+      "moment": "Moment",
+      "order": "Order",
+      "consignee": "Consignee",
+      "city": "Delivery city",
+      "created": "Created",
+      "status": "Status",
+      "flags": "Flags"
+    }
+  },
+  "origin": {
+    "PAPER": "Paper",
+    "DIGITAL": "Digital"
+  },
+  "moment": {
+    "DELIVERY_POD": "Delivery",
+    "PICKUP": "Pickup",
+    "TERMINAL_ARRIVAL": "Terminal arrival"
+  },
+  "status": {
+    "NONE": "Not started",
+    "PROCESSING": "Processing",
+    "NEEDS_REVIEW": "Needs review",
+    "APPROVED": "Approved",
+    "REJECTED": "Rejected"
+  },
+  "record": {
+    "back": "Back to records",
+    "notFound": "This record does not exist.",
+    "approve": "Approve",
+    "approving": "Approving...",
+    "reject": "Reject",
+    "approveBlocked": "Resolve the red flags before approving.",
+    "approved": "Record approved",
+    "rejected": "Record rejected",
+    "actionFailed": "Could not save the decision. Try again.",
+    "notReviewable": "This record is still being read and cannot be decided yet.",
+    "detailsHeading": "Key details",
+    "orderRef": "Order reference",
+    "consignee": "Consignee",
+    "deliveryCity": "Delivery city",
+    "moment": "Moment",
+    "origin": "Origin",
+    "captured": "Captured",
+    "decision": "Decision",
+    "decidedByOffice": "Decided by the office",
+    "decidedBySystem": "Approved automatically",
+    "rejectReasonLabel": "Reason shown to the driver",
+    "flagsHeading": "Flags",
+    "noFlags": "No flags.",
+    "notFilled": "Not found"
+  },
+  "pages": {
+    "heading": "Pages",
+    "none": "No pages stored for this record.",
+    "page": "Page {n} of {total}",
+    "show": "Show page {n}",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "rotate": "Rotate view",
+    "reset": "Reset view",
+    "alt": "Page {n} of record {publicId}",
+    "viewOnly": "Rotation and zoom only change this view. The original image is never altered."
+  },
+  "reject": {
+    "title": "Reject this record?",
+    "reasonLabel": "Reason (required, shown to the driver)",
+    "helper": "The driver sees this reason and can scan again.",
+    "error": "Enter a reason so the driver knows what to fix.",
+    "confirm": "Reject record",
+    "confirming": "Rejecting...",
+    "keep": "Keep record"
+  }
+}
