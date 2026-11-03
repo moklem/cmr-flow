@@ -32,7 +32,7 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [x] **FR-B-03**: Capture-moment buttons (delivery default)
 - [x] **FR-B-04**: Baseline `<input capture="environment">` capture
 - [x] **FR-B-05**: 1-4 pages, reorder, delete
-- [x] **FR-B-06**: Client quality check (blur, light, size) with Retake / Use anyway (logged)
+- [x] **FR-B-06**: Client quality check (blur, light, size) with Retake / Send anyway (two steps, logged)
 - [x] **FR-B-07**: Client preprocessing: EXIF orientation, resize ≤ 2400 px, JPEG 0.85
 - [x] **FR-B-08**: Offline queue in IndexedDB with retry on open / `online` / backoff, idempotent via `captureKey`
 - [x] **FR-B-09**: `POST /api/internal/captures` stores files, creates record, audit event `captured`, enqueues `extract`, returns receipt
@@ -41,11 +41,11 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [x] **FR-B-13**: Field validation rules lower confidence
 - [x] **FR-B-14**: Order matching (exact ref, then scored candidates MATCHED / SUGGESTED / UNMATCHED)
 - [x] **FR-B-15**: Compare extracted data with matched order, mismatches become issues
-- [x] **FR-B-16**: Status polling and "finish in background" message with receipt
-- [x] **FR-B-17**: Confirm screen with key fields, amber low-confidence fields, version 2
+- [x] **FR-B-16**: Receipt right after Send; status page polls
+- [x] **FR-B-17**: Retired 2026-11-03: key fields checked in the back office (no phone confirm)
 - [x] **FR-B-18**: Done screen with receipt number and verify QR
-- [x] **FR-B-19**: Blocking POD hint when box 24 signature not found
-- [x] **FR-B-20**: Auto-approval on independent signals (SPEC §24.3), webhooks `cmr.approved` / `cmr.needs_review`
+- [x] **FR-B-19**: POD_INCOMPLETE from document evidence, no driver input
+- [x] **FR-B-20**: Always human approval; webhooks `cmr.needs_review` on read, `cmr.approved` only on a clerk decision (SPEC §24.4)
 
 ### Module A: create a digital CMR (A, P)
 - [ ] **FR-A-01**: Draft pre-filled from order (office UI or API), route check enqueued

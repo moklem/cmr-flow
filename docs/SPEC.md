@@ -14,7 +14,7 @@ This document is the single source of truth for the prototype. Requirement IDs (
 
 **Demo success criteria (acceptance):**
 1. A driver photographs a signed paper CMR on a mid-range phone. Within **60 s** the back office shows the record with the correct DSV order match, the key fields and the correct flags.
-2. A clean, matched POD is **auto-approved**. A POD with reservations or a missing box-24 signature lands in the review queue with the right flag.
+2. Every read POD lands in the review queue and only a clerk approves it (SPEC §24.4). A clean, matched POD shows no flags; a POD with reservations or a missing box-24 signature carries the right flag (a missing signature blocks approval).
 3. A Module A CMR is created from a seeded order. It is completed and signed on the phone at pickup, shared via QR code and email, printed via the OS print dialog, and signed by the consignee at delivery. The POD then appears in the back office **without any scan**.
 4. The route checker shows the correct verdict and reasons for all 10 seeded orders (§19), including the date-dependent Serbia case.
 5. An external client can list, fetch and approve CMRs through the REST API and receives signed webhooks.
@@ -54,7 +54,7 @@ Constraints: no install, no account for field users; EU hosting; no real persona
 - Module A (full flow)
 - Module B (full flow including offline queue)
 - Full route checker (geocoding, truck route, countries crossed, all rules)
-- Back-office review with auto-approval
+- Back-office review (always human approval, §24.4)
 - REST API, webhooks and OpenAPI documentation
 - Hash-chained audit trail with verification
 - PDF, QR, email and print
@@ -264,7 +264,7 @@ Keys are semantic. Each one documents its IRU 2007 box, legacy box and Conventio
 
 Box 20 (the CMR statement) is pre-printed. The PDF always prints it; it is not a field.
 
-**Key fields** (shown on the confirm screen and used for auto-approval):
+**Key fields** (the fields the back office checks first; no longer shown on the phone, §24.4):
 - `dsvOrderRef`
 - `consignee.name`
 - `delivery.place.city` and `delivery.place.countryIso2`
@@ -288,7 +288,7 @@ Box 20 (the CMR statement) is pre-printed. The PDF always prints it; it is not a
   - Laplacian variance on a 512 px downscale for blur
   - mean luminance for too dark or too bright
   - minimum short side of 1000 px
-  On failure: "Photo is blurry, take again?" with *Retake* or *Use anyway* (logged).
+  The gate is strict (§24.4). On failure the sheet names every failed check and why it matters. *Retake photo* is the primary action and Escape also means retake. Keeping a failed photo takes two deliberate steps: *Send anyway*, then *Yes, keep this photo*. A kept photo shows a visible warning in the page list, is logged as a quality override in the `captured` event and raises `QUALITY_OVERRIDE` in the back office. **The thresholds in `lib/client/quality-thresholds.ts` are still uncalibrated on real phone photos** (calibration is Phase 4); no new numbers were added.
 - **FR-B-07 (must)** Client-side preprocessing: fix EXIF orientation, resize so the long side is ≤ 2400 px, JPEG quality 0.85. **Could:** perspective crop.
 - **FR-B-08 (must)** Offline queue: captures go to IndexedDB with status. Upload retries on the `online` event, on app open and with exponential backoff. Use Background Sync where supported, since iOS Safari has none. The UI shows "Waiting for signal – will send automatically".
 
@@ -327,19 +327,19 @@ Box 20 (the CMR statement) is pre-printed. The PDF always prints it; it is not a
      If the score ≥ 0.8 and the gap to the second-best candidate is ≥ 0.15 → MATCHED. If the score ≥ 0.5 → SUGGESTED (top 3 stored). Else → UNMATCHED.
 - **FR-B-15 (must)** After a match, compare the extracted data with the order: consignee, delivery city, packages and weight (±5 %). Mismatches become issues on those fields.
 
-### 9.5 Confirmation on the phone
-- **FR-B-16 (must)** While processing, poll `GET /api/internal/captures/{statusToken}` every 2 s (the unguessable statusToken is the poll key, never the publicId; SPEC §24.1) and show a progress state. After 90 s, say "We'll finish this in the background. You can close the app" and show the receipt number.
-- **FR-B-17 (must)** The confirm screen shows only the key fields (§8). Fields below the threshold (`CONFIRM_THRESHOLD`, default 0.85) are highlighted amber. **Every key field has an Edit control** (a button of at least 48 px that turns the row into an input), also the fields the model was sure about, which stay visually calm (§24.3). The page thumbnail is zoomable. The user taps **Confirm** → version 2 (reason `user_confirmed`, edited fields get `source: "user"`, confidence 1.0, unchanged fields keep their stored value, confidence and source; saving a field with the value it already has is not an edit) and the audit event `confirmed`.
-- **FR-B-18 (must)** Done screen: the big receipt number `publicId`, a QR code of the verify link and the text "Keep this number as proof that you submitted the CMR".
-- **FR-B-19 (must)** Delivery moment with `consigneeReceipt.present == false` and `stampPresent == false`: show a blocking hint, "Receiver signature not found in box 24. Is the receiver's signature on this page?", with the choices *Retake*, *It is there* (adds the flag `POD_SIGNATURE_DISPUTED`) and *Not signed* (adds the flag `POD_INCOMPLETE`).
+### 9.5 After sending on the phone
+- **FR-B-16 (must)** No wait: the done screen appears as soon as the upload is acknowledged (or, offline, once the queued capture was sent and acknowledged) and the receipt number is shown. The extraction runs in the background and the driver never sees its result. The status page `/status/{statusToken}` (the unguessable statusToken is the key, never the publicId; SPEC §24.1) polls `GET /api/internal/captures/{statusToken}` and shows *in review*, *approved* or *rejected with the reason* and *Scan again*. The status document carries receipt, capture time, page count and the decision only (§24.4).
+- **FR-B-17 (retired 2026-11-03)** There is no confirm screen on the phone any more. Key fields are checked and corrected only in the back office (office edits, each a new version, §12 and §24.4). The phone neither edits nor acknowledges extracted fields; a subcontracted driver's claims do not enter the record.
+- **FR-B-18 (must)** Done screen right after Send: the big receipt number `publicId`, a QR code of the verify link, a *Check status* link to the status page and the text "Keep this number as proof that you submitted the CMR" plus "The office checks the document".
+- **FR-B-19 (must)** No phone hint and no driver input about box 24. The server raises the blocking flag `POD_INCOMPLETE` when a delivery document shows no receiver signature or stamp in box 24 (document evidence from the extraction only; a value typed by a person, source `user`, never counts as evidence). The back office sees the flag and cannot approve the record until a clerk resolves it.
 
-### 9.6 Flags and auto-approval
+### 9.6 Flags and approval
 Flags: `{code, severity: "info"|"warn"|"block", message, field?}`.
 
 | Code | Trigger | Severity |
 |---|---|---|
-| `POD_INCOMPLETE` | moment = delivery and box-24 signature and stamp both absent | block |
-| `POD_SIGNATURE_DISPUTED` | user says the signature is present but the AI did not detect it | warn |
+| `POD_INCOMPLETE` | delivery and no box-24 signature or stamp in the document | block |
+| `POD_SIGNATURE_DISPUTED` | retired 2026-11-03, no longer raised; kept so older records still render and filter | warn |
 | `RESERVATIONS_LOADING` | `carrierReservations.present` | warn (→ claims) |
 | `RESERVATIONS_DELIVERY` | `consigneeReceipt.reservationsPresent` | warn (→ claims) |
 | `ORDER_UNMATCHED` / `ORDER_SUGGESTED` | from matching | block / warn |
@@ -349,13 +349,7 @@ Flags: `{code, severity: "info"|"warn"|"block", message, field?}`.
 | `QUALITY_OVERRIDE` | user kept a photo that failed the quality check | info |
 | `EXTRACTION_FAILED` | worker failure | block |
 
-- **FR-B-20 (must)** Auto-approval when `AUTO_APPROVE=true` and all of these hold:
-  - matchStatus = MATCHED
-  - no `block` or `warn` flags
-  - all key fields have confidence ≥ `AUTO_APPROVE_THRESHOLD` (default 0.9) or are user-confirmed
-  - for delivery: box-24 signature or stamp present
-
-  The result is reviewStatus APPROVED, the audit event `approved` with actor `system`, and the webhook `cmr.approved`. Otherwise the result is NEEDS_REVIEW and the webhook `cmr.needs_review`.
+- **FR-B-20 (must)** Always human approved. The system only validates, flags and suggests (the order match from the printed DSV order reference stays a suggestion; the office links or fills the order). Every record with a finished extraction becomes NEEDS_REVIEW with the webhook `cmr.needs_review`. Only a back-office user can approve: that writes the audit event `approved` (actor `office_user`) and the webhook `cmr.approved`, so `cmr.approved` only follows a human decision. Blocking flags prevent approval. Clerk decisions are sticky (re-evaluation never changes them). The mutation kernel refuses an approval by any non-office actor (§24.4).
 - **FR-B-21 (should)** Run the route checker on paper records too (countries from boxes 3 and 4) to set `CUSTOMS_BORDER`. The result is informational only.
 
 ---
@@ -381,7 +375,7 @@ Flags: `{code, severity: "info"|"warn"|"block", message, field?}`.
   - **QR**: full screen, encodes the `/v/{viewToken}` URL.
   - **Email**: a form with recipient(s); the server sends the PDF attachment plus the view link (SMTP or Resend). Without email config, fall back to `mailto:` with the link.
   - **Print**: open the PDF in a new tab and call `window.print()`. Also provide a "Download PDF" button. Show the help text "Choose your printer in the print dialog (AirPrint / Mopria)". **There is no in-app printer discovery** (browsers do not allow it).
-- **FR-A-06 (must)** Delivery: the same driver link shows "Deliver". The consignee completes box 24 on the driver's phone: typed name, signature or stamp photo, place (pre-filled), date and times ("Now"), and "Reservations at delivery?" (standard phrases plus text plus photos). The driver can instead generate a `SIGN_CONSIGNEE` link or QR code for the consignee's own phone. Result: stage DELIVERED, a version (reason `delivered`), the audit event `delivered`, the webhook `cmr.delivered`, and automatic back-office processing (auto-approval rules as in §9.6, where a digital box 24 counts as present).
+- **FR-A-06 (must)** Delivery: the same driver link shows "Deliver". The consignee completes box 24 on the driver's phone: typed name, signature or stamp photo, place (pre-filled), date and times ("Now"), and "Reservations at delivery?" (standard phrases plus text plus photos). The driver can instead generate a `SIGN_CONSIGNEE` link or QR code for the consignee's own phone. Result: stage DELIVERED, a version (reason `delivered`), the audit event `delivered`, the webhook `cmr.delivered`, and automatic back-office processing (the record lands in review like any other; approval stays a clerk action, §9.6 and §24.4, and a digital box 24 counts as present).
 - **FR-A-07 (should)** Drafts are cached offline: the driver flow works offline after the first load, and signatures and steps are queued.
 - **FR-A-08 (must)** Every change after issue creates a new version; the issued version is never edited in place. The PDF footer shows the version number.
 
@@ -550,9 +544,7 @@ EXTRACTION_TOOL_CHOICE=forced                   # forced | auto (auto for models
 EXTRACTION_MODE=live                           # live | mock (mock reads *.expected.json fixtures)
 ORS_API_KEY=
 DSV_ORDER_REF_REGEX=DSV-RD-\d{4}-\d{6}
-CONFIRM_THRESHOLD=0.85
-AUTO_APPROVE=true
-AUTO_APPROVE_THRESHOLD=0.9
+CONFIRM_THRESHOLD=0.85                         # drives the LOW_CONFIDENCE flag and the amber fields in the back office
 EU_TRANSIT_OK=true
 RULES_STALE_DAYS=90
 BACKOFFICE_USERS=clerk:change-me:clerk,admin:change-me:admin
@@ -568,7 +560,7 @@ RETENTION_DAYS=3650
 
 Field (mobile):
 - Language and name
-- Scan: moment → capture → pages review → uploading/queued → processing → confirm → POD hint (if needed) → done/receipt
+- Scan: moment → capture → quality gate → pages review → uploading/queued → done/receipt (status page separate: `/status/{statusToken}`)
 - Driver Module A: overview (paper grid plus route banner) → guided pickup steps → issue → share (QR, email, print) → delivery (box 24) → delivered
 - Verify page
 
@@ -629,9 +621,9 @@ The team adds ≥ 6 real phone photos of **printed fixtures** (not real CMRs) to
   - webhook signature
 - **Integration:** the API endpoints against a test DB, with the extraction client mocked from fixtures' expected JSON.
 - **E2E (Playwright, mobile viewport):**
-  1. Scan a POD fixture → auto-approved.
-  2. Scan a fixture without box 24 → POD hint → NEEDS_REVIEW with POD_INCOMPLETE.
-  3. Module A full pickup → issue → delivery → APPROVED.
+  1. Scan a POD fixture → receipt at once → NEEDS_REVIEW → a clerk approves by hand.
+  2. Scan a fixture without box 24 → receipt at once → NEEDS_REVIEW with POD_INCOMPLETE, approval refused.
+  3. Module A full pickup → issue → delivery → NEEDS_REVIEW → approved by a clerk.
   4. Route banner for orders 100001 and 100002.
   5. Office edit → new version → verify OK.
   6. Tamper script → verify fails.
@@ -640,19 +632,19 @@ The team adds ≥ 6 real phone photos of **printed fixtures** (not real CMRs) to
 
 ## 21. Demo script (10 minutes)
 1. **Problem** (30 s): show a crumpled paper CMR.
-2. **Scan the POD** with a phone (order 100002): confirm → receipt → the back-office inbox shows it APPROVED in < 60 s.
+2. **Scan the POD** with a phone (order 100002): photo → receipt at once → the back-office inbox shows it in Needs review in < 60 s → the clerk approves.
 3. **Scan a POD with reservations** → the claims flag in the review queue → approve after a look.
-4. **Module A** for order 100001 (Antwerp): the route banner shows red "Belgium not a party" → print flow. Switch to order 100002: green → sign → QR → the consignee signs box 24 → delivered → auto-approved.
+4. **Module A** for order 100001 (Antwerp): the route banner shows red "Belgium not a party" → print flow. Switch to order 100002: green → sign → QR → the consignee signs box 24 → delivered → a clerk approves.
 5. **API:** `curl` the record plus the webhook log; show the `/verify` chain ✓, run the tamper script, then ✗.
-6. **KPIs:** % auto-approved, median minutes to approval.
+6. **KPIs:** median minutes to approval and open reviews by flag. "% auto-approved" is no longer meaningful (no auto-approval, §24.4); a replacement metric is open for Phase 3 (FR-O-06 is unchanged for now).
 
 ---
 
 ## 22. Build order (milestones)
 - **M0 Scaffold.** Next.js, TS strict, Tailwind, Prisma, docker-compose Postgres, pg-boss, next-intl skeleton (4 languages), ESLint/Prettier, Vitest, Playwright, CI, `render.yaml`, `.env.example`, `docs/PROGRESS.md`.
 - **M1 Core domain.** Prisma schema and migrations including the immutability triggers, §8 zod schema, canonical JSON and the audit chain (tests), data files, rules engine (tests), seed orders.
-- **M2 Module B backend.** Upload endpoint, storage, extraction worker with a mock mode (`EXTRACTION_MODE=mock` reads expected JSON), validation and matching, flags, auto-approval.
-- **M3 Module B frontend.** Capture, quality checks, offline queue, processing, confirm, POD hint, receipt.
+- **M2 Module B backend.** Upload endpoint, storage, extraction worker with a mock mode (`EXTRACTION_MODE=mock` reads expected JSON), validation and matching, flags (approval is always a clerk action, §24.4).
+- **M3 Module B frontend.** Capture, strict quality gate, offline queue, immediate receipt and status page (§24.4).
 - **M4 Back office.** Login, inbox, detail with versions and audit, approve/reject, orders, capture QR codes, KPIs.
 - **M5 Route checker full.** ORS geocode and route, Natural Earth countries, overrides, map, banner component.
 - **M6 Module A.** Pre-fill, driver link, paper grid, guided steps, signatures, issue, PDF, QR, email, print, delivery signing.
@@ -698,15 +690,27 @@ Source: `.planning/research/SUMMARY.md` (decisions approved by the user on 2026-
 - Office-only CMR creation (§2).
 - FR-R-05 map and ORS ferry detection are *should*; the pure rules engine on recorded/cached routes with the 10 seeded verdicts is the *must*.
 - EN and DE complete; NL and PL machine-translated and spot-checked.
-- Auto-approval is gated on independent signals (exact order-ref match, validators, order comparison, box-24 evidence); model confidence alone never approves. `POD_SIGNATURE_DISPUTED` is never auto-approved. The 10 % sampling of auto-approved records into review is deferred (Phase 1 decision D-16: none). The confirm screen shows the full page image (zoomable, no box-24 crop, D-15) with an explicit box-24 acknowledgement.
+- (Superseded by 24.4) Auto-approval is gated on independent signals (exact order-ref match, validators, order comparison, box-24 evidence); model confidence alone never approves. `POD_SIGNATURE_DISPUTED` is never auto-approved. The 10 % sampling of auto-approved records into review is deferred (Phase 1 decision D-16: none). The confirm screen shows the full page image (zoomable, no box-24 crop, D-15) with an explicit box-24 acknowledgement.
 - One `legalLabels` module is the only source of status strings; a test forbids phrases such as "legally equivalent", "eFTI certified". The verify page says "Integrity check passed: this record has not changed since it was received".
 - Tech pins: Node 24, TypeScript ~5.9.3, Prisma 7.10.1 (`prisma`, `@prisma/client`, `@prisma/adapter-pg`), pg-boss 12.x, zod 4.x, Next 16.x. Work from a short path on Windows (see `.planning/research/STACK.md`); `.gitattributes` forces `eol=lf`.
 - Hosting for the demo: Render free tier plus keep-alive (user decision). Known risks: free web service sleeps after 15 min idle (keep-alive pinger required, worker stops when asleep), free Postgres expires after 30 days (recreate before the demo), outbound SMTP is blocked (use Resend over HTTPS).
 - Render Free has no pre-deploy command, so migrations run in the start command (`pnpm prisma migrate deploy && pnpm db:seed && pnpm start`, `render.yaml`); the seed is idempotent. An external pinger (UptimeRobot or cron-job.org, every 5 minutes, at most 10) calls `/api/health` so the free web service does not sleep; the GitHub Actions cron in `.github/workflows/keepalive.yml` is a fallback only (not punctual). After a sleep the sweeper re-enqueues records stuck in `PROCESSING`. `APP_BASE_URL` must equal the public origin or every office POST fails the CSRF check. The Phase 1 deployment runs `EXTRACTION_MODE=mock`; runbook in `docs/DEPLOY.md`.
 - Demo reset (`pnpm db:reset-demo`, requires `ALLOW_DEMO_RESET=true`) truncates captured records and history inside one transaction with the immutability triggers disabled and re-enabled in `finally`, purges queued jobs, keeps orders, capture links (printed QR codes stay valid), office users and API keys, then re-runs the seed. Email goes through a `Mailer` interface (Resend over HTTPS when `RESEND_API_KEY` is set, otherwise logged without body); it is not wired into any flow before Phase 3.
-- Auto-approval details fixed in plan 01-08 (`lib/validation/evaluate.ts`): approval needs an exact printed order reference (a scored-only match never approves), no block or warn flag, an empty order comparison, no validator finding, a complete read (not partial), document type `cmr`, every relevant key field at or above `AUTO_APPROVE_THRESHOLD` or user-confirmed, and at delivery a box-24 signature or stamp that is `true` in the document. Of the two box-24 evidence fields one is enough; the other is exempt from the confidence checks. A box-24 value typed in by the person at the phone (source `user`) is a claim, not evidence: it gives `POD_SIGNATURE_DISPUTED`. A field that already has a `DATA_MISMATCH` is not flagged `LOW_CONFIDENCE` again. A clerk decision (`decidedBy: office`) is never changed by re-evaluation; a system approval can only revert to review (event `flag_added`). Duplicates (`DUPLICATE_SUSPECTED`, warn) compare against earlier, non-rejected records by page sha256 or by matched order / printed reference at the same capture moment.
+- (Superseded by 24.4) Auto-approval details fixed in plan 01-08 (`lib/validation/evaluate.ts`): approval needs an exact printed order reference (a scored-only match never approves), no block or warn flag, an empty order comparison, no validator finding, a complete read (not partial), document type `cmr`, every relevant key field at or above `AUTO_APPROVE_THRESHOLD` or user-confirmed, and at delivery a box-24 signature or stamp that is `true` in the document. Of the two box-24 evidence fields one is enough; the other is exempt from the confidence checks. A box-24 value typed in by the person at the phone (source `user`) is a claim, not evidence: it gives `POD_SIGNATURE_DISPUTED`. A field that already has a `DATA_MISMATCH` is not flagged `LOW_CONFIDENCE` again. A clerk decision (`decidedBy: office`) is never changed by re-evaluation; a system approval can only revert to review (event `flag_added`). Duplicates (`DUPLICATE_SUSPECTED`, warn) compare against earlier, non-rejected records by page sha256 or by matched order / printed reference at the same capture moment.
 - Office edits and order links fixed in plan 01-10 (`lib/cmr/office-edit.ts`): an edit is a new version (reason `office_edit`, leaf source `office`, confidence 1.0) plus an `office_edit` event listing the edited paths; an edit that changes nothing writes nothing. It re-runs `decideInTx`, so flags are re-derived. **An edit never promotes a record to APPROVED**: if the re-evaluation would approve a record that was not approved before, it stays in review and a clerk approves explicitly. A system approval that stops holding is still reverted. A hand-linked order is a `matched` event `{ by: office, orderId }`, counts as MATCHED but never as an exact printed reference, and survives later edits (unless the printed order reference itself is edited). Editable paths are the FIELD_REGISTRY entries with `editable: true`; goods totals typed over several lines are stored as an override on the first line.
-- Phone confirmation fixed in plan 01-11 (`lib/cmr/confirm.ts`, `POST /api/internal/captures/{statusToken}/confirm`): once per record (event key `confirmed:<cmrId>`, second call 409 ALREADY_CONFIRMED), only after the pipeline is DONE (409 NOT_READY), never for a record the office already rejected (409 NOT_CONFIRMABLE). Edits are limited to the eleven key fields; an edited leaf becomes `source: user`, confidence 1.0, all other leaves keep their stored value, confidence and source. Tapping Confirm counts as the person's review of the key fields shown (this lifts `LOW_CONFIDENCE` for them without rewriting confidences). A delivery capture needs the box-24 acknowledgement or a POD choice (422 BOX24_ACK_REQUIRED). `data.assertions { podAssertion, box24Acknowledged }` is stored in the version, so it is hashed. The acknowledgement is a statement, not evidence: *It is there* gives `POD_SIGNATURE_DISPUTED`, *Not signed* gives `POD_INCOMPLETE` and does so even when the model detected a signature (the record then never auto-approves), and a ticked acknowledgement alone changes no flag. Confirming re-runs `decideInTx`: a system-approved record stays approved unless the edits break a check (then it reverts with a `flag_added` event).
-- Phone flow after the upload (plan 01-11): the screen follows the status document (`pipelineState`, `confirmed`, `flags`), polled every 2 s, so a reload lands on the right screen. *Not signed* in the POD hint sends the confirmation at once; *Retake photo* starts a new capture for the same moment and leaves the first record in the office queue (the new one is likely to be flagged `DUPLICATE_SUSPECTED`). The verify QR encodes the read-only `/v/{viewToken}` URL only. The driver status page `/status/{statusToken}` shows receipt, capture time, page count and the decision (with the reject reason and a Scan again link), no order data.
-- Phone confirm screen: every key field is editable (plan 01-12, amends FR-B-17). Until now only amber rows (below `CONFIRM_THRESHOLD`) had an Edit button, so a wrong value the model was sure about could only be fixed by the office. Now every row has one; high-confidence rows stay calm (check mark, no amber). The server is unchanged: it already accepted edits for all eleven key fields. An edit that writes back the stored value is dropped on the phone, so an untouched field keeps its extracted source and confidence.
-- One record, shown early (plan 01-12, amends §9.5 and FR-B-09). The upload before the confirm screen is by design (the model needs the image), so a paper capture appears in the back office as soon as the reading is DONE (`NEEDS_REVIEW`, or `APPROVED` by the system when every check holds), while the person at the phone may still be on the confirm screen. A report of "sent twice" was checked: it is **one** `CmrRecord`, idempotent by `captureKey`, with version 1 `extracted` and later version 2 `user_confirmed`. The earlier appearance is not a duplicate. The least invasive fix is a derived marker, **awaiting phone confirmation** (`lib/cmr/awaiting.ts`, no migration, nothing stored): a PAPER record with `pipelineState = DONE`, reviewStatus `NEEDS_REVIEW` or `APPROVED` (not rejected, not decided by the office), no `NOT_A_CMR` flag, no `user_confirmed` version yet and younger than 30 minutes (`PHONE_CONFIRM_GRACE_MS`). The inbox row and the record header show the chip "Awaiting phone confirmation"; the record page adds the sentence that the confirmation arrives as a new version of the same record. It does **not** hold the record out of the default Needs review queue and does not block approve, reject or edit (a clerk acting early is allowed; a later phone confirmation still adds its version, and a rejected record answers 409 NOT_CONFIRMABLE). Not changed, on purpose: the webhooks `cmr.needs_review` and `cmr.approved` still fire when the reading finishes, not when the phone confirms, and a record that satisfies every auto-approval check is approved before the confirmation (the confirmation re-runs the decision and can revert it). Open design question for the team: should auto-approval and the webhook wait for the phone confirmation (or the grace period)?
+- (Superseded by 24.4) Phone confirmation fixed in plan 01-11 (`lib/cmr/confirm.ts`, `POST /api/internal/captures/{statusToken}/confirm`): once per record (event key `confirmed:<cmrId>`, second call 409 ALREADY_CONFIRMED), only after the pipeline is DONE (409 NOT_READY), never for a record the office already rejected (409 NOT_CONFIRMABLE). Edits are limited to the eleven key fields; an edited leaf becomes `source: user`, confidence 1.0, all other leaves keep their stored value, confidence and source. Tapping Confirm counts as the person's review of the key fields shown (this lifts `LOW_CONFIDENCE` for them without rewriting confidences). A delivery capture needs the box-24 acknowledgement or a POD choice (422 BOX24_ACK_REQUIRED). `data.assertions { podAssertion, box24Acknowledged }` is stored in the version, so it is hashed. The acknowledgement is a statement, not evidence: *It is there* gives `POD_SIGNATURE_DISPUTED`, *Not signed* gives `POD_INCOMPLETE` and does so even when the model detected a signature (the record then never auto-approves), and a ticked acknowledgement alone changes no flag. Confirming re-runs `decideInTx`: a system-approved record stays approved unless the edits break a check (then it reverts with a `flag_added` event).
+- (Superseded by 24.4) Phone flow after the upload (plan 01-11): the screen follows the status document (`pipelineState`, `confirmed`, `flags`), polled every 2 s, so a reload lands on the right screen. *Not signed* in the POD hint sends the confirmation at once; *Retake photo* starts a new capture for the same moment and leaves the first record in the office queue (the new one is likely to be flagged `DUPLICATE_SUSPECTED`). The verify QR encodes the read-only `/v/{viewToken}` URL only. The driver status page `/status/{statusToken}` shows receipt, capture time, page count and the decision (with the reject reason and a Scan again link), no order data.
+- (Superseded by 24.4) Phone confirm screen: every key field is editable (plan 01-12, amends FR-B-17). Until now only amber rows (below `CONFIRM_THRESHOLD`) had an Edit button, so a wrong value the model was sure about could only be fixed by the office. Now every row has one; high-confidence rows stay calm (check mark, no amber). The server is unchanged: it already accepted edits for all eleven key fields. An edit that writes back the stored value is dropped on the phone, so an untouched field keeps its extracted source and confidence.
+- (Superseded by 24.4) One record, shown early (plan 01-12, amends §9.5 and FR-B-09). The upload before the confirm screen is by design (the model needs the image), so a paper capture appears in the back office as soon as the reading is DONE (`NEEDS_REVIEW`, or `APPROVED` by the system when every check holds), while the person at the phone may still be on the confirm screen. A report of "sent twice" was checked: it is **one** `CmrRecord`, idempotent by `captureKey`, with version 1 `extracted` and later version 2 `user_confirmed`. The earlier appearance is not a duplicate. The least invasive fix is a derived marker, **awaiting phone confirmation** (`lib/cmr/awaiting.ts`, no migration, nothing stored): a PAPER record with `pipelineState = DONE`, reviewStatus `NEEDS_REVIEW` or `APPROVED` (not rejected, not decided by the office), no `NOT_A_CMR` flag, no `user_confirmed` version yet and younger than 30 minutes (`PHONE_CONFIRM_GRACE_MS`). The inbox row and the record header show the chip "Awaiting phone confirmation"; the record page adds the sentence that the confirmation arrives as a new version of the same record. It does **not** hold the record out of the default Needs review queue and does not block approve, reject or edit (a clerk acting early is allowed; a later phone confirmation still adds its version, and a rejected record answers 409 NOT_CONFIRMABLE). Not changed, on purpose: the webhooks `cmr.needs_review` and `cmr.approved` still fire when the reading finishes, not when the phone confirms, and a record that satisfies every auto-approval check is approved before the confirmation (the confirmation re-runs the decision and can revert it). Open design question for the team: should auto-approval and the webhook wait for the phone confirmation (or the grace period)?
+
+### 24.4 Phone flow without extraction wait, always human approval (2026-11-03)
+Decided by the user after a walkthrough of the hosted app (quick task 261103-r7w). It supersedes the 24.3 bullets on auto-approval details (plan 01-08), phone confirmation (plan 01-11), the phone confirm screen and the awaiting-phone marker (plan 01-12). Those bullets stay above as history.
+- **Driver flow.** Language and name, moment, photos, strict on-device quality gate, Send, then the done screen at once with receipt, verify QR and a *Check status* link. No processing wait, no confirm screen, no box-24 acknowledgement, no order-number input. The upload enqueues the extraction; the driver never sees its result. Offline queue, idempotent `captureKey`, retake, multiple pages and the status page are unchanged. The status document (`GET /api/internal/captures/{statusToken}`) carries receipt, capture time, page count and the decision only.
+- **Strict quality gate (FR-B-06).** Retake is primary; keeping a failed photo needs *Send anyway* and then *Yes, keep this photo*; a kept photo is logged (`qualityOverrides`) and raises `QUALITY_OVERRIDE`. The client-side gate can be bypassed by a crafted request, so the office reviews every record anyway. The thresholds are still uncalibrated on real phone photos (Phase 4); this change added no numbers and no OCR library.
+- **Signature check is server-side only (FR-B-19).** `POD_INCOMPLETE` (block) comes from the document evidence of the extraction (box-24 signature or stamp, source other than `user`). No phone assertion exists any more.
+- **Order id.** Filled in or linked by the back office (order panel; the automatic match from the printed DSV order reference stays a suggestion). The driver never types an order number.
+- **Always human approved (FR-B-20).** Every finished extraction ends in NEEDS_REVIEW. `decideInTx` never approves; only `approveRecord` by an `office_user` does. A guard in `mutate()` (`lib/cmr/service.ts`) throws when any other actor sets `reviewStatus` APPROVED, appends an `approved` event or emits `cmr.approved`.
+- **Removed.** The auto-approval path and the env settings `AUTO_APPROVE` and `AUTO_APPROVE_THRESHOLD` (an old value in a `.env` or on Render is ignored; `CONFIRM_THRESHOLD` stays because it drives `LOW_CONFIDENCE`); `holdApproval`; the phone processing, confirm and POD-hint screens (`ProcessingStep`, `ConfirmStep`, `ConfirmFieldRow`, `PodHint`, `PostSendFlow`) and their client helpers; `POST /api/internal/captures/{statusToken}/confirm` (`lib/cmr/confirm.ts`, `confirm-fields.ts`); the awaiting-phone marker (`lib/cmr/awaiting.ts`, inbox chip, record header chip); `keyFields`, `flags`, `match` and `confirmed` in the phone status document.
+- **Kept dormant, on purpose.** `data.assertions` in the version schema and the version reason `user_confirmed` with its office label: older versions in the live database contain them and are hashed, so removing them would change how those versions parse. The flag code `POD_SIGNATURE_DISPUTED` and its messages: stored flags of older records must still render and filter (no longer raised). The `system_approval_reverted` path in `decideInTx`: a legacy record approved by the system before 2026-11-03 is reverted to NEEDS_REVIEW (event `flag_added`) on its next re-evaluation.
+- **Added.** The strict two-step quality gate; the kernel guard above; a non-binding inbox chip "No flags, ready to check" for review items without any flag (it changes nothing about approval).
+- **Open.** FR-O-06 "% auto-approved" needs a replacement metric in Phase 3; the quality thresholds need calibration on real photos (Phase 4).
