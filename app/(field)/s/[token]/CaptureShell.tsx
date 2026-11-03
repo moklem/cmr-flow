@@ -3,12 +3,12 @@
 import { useTranslations, useLocale } from 'next-intl';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { DoneStep } from '@/components/field/DoneStep';
 import { FieldHeader } from '@/components/field/FieldHeader';
 import { LanguageNameStep } from '@/components/field/LanguageNameStep';
 import { MOMENTS, MomentStep, type Moment } from '@/components/field/MomentStep';
 import { OfflineBanner } from '@/components/field/OfflineBanner';
 import { PagesStep } from '@/components/field/PagesStep';
-import { PostSendFlow } from '@/components/field/PostSendFlow';
 import { UploadStatus } from '@/components/field/UploadStatus';
 import { useOnline, useQueue } from '@/components/field/useQueue';
 import {
@@ -82,6 +82,12 @@ export function CaptureShell() {
   }
   const active = activeKey ? queue.entries.find((e) => e.captureKey === activeKey) : undefined;
 
+  // A sent capture shows its receipt once: mark it seen as soon as the done screen is on screen.
+  const sentKey = active && active.status === 'SENT' && active.result ? active.captureKey : null;
+  useEffect(() => {
+    if (sentKey) void markSeen(sentKey);
+  }, [sentKey]);
+
   function updatePages(updater: React.SetStateAction<PageItem[]>) {
     setSubmitFailed(false);
     setPages(updater);
@@ -154,28 +160,26 @@ export function CaptureShell() {
   }
 
   if (active && active.status === 'SENT' && active.result) {
-    // Acknowledged by the server: processing, confirm, POD hint and done follow the status document.
+    // FR-B-16/18: acknowledged by the server, the receipt appears at once. The driver neither
+    // waits for the extraction nor sees its result; the office checks the document (SPEC 24.4).
     const sent = active;
+    const result = sent.result!;
     return (
-      <PostSendFlow
-        entry={sent}
-        top={
-          <>
-            {banner}
-            {storageWarning}
-          </>
-        }
-        onScanNext={() => {
-          void markSeen(sent.captureKey);
-          setActiveKey(null);
-          setStepOverride('moment');
-        }}
-        onScanAgain={() => {
-          void discardCapture(sent.captureKey);
-          setActiveKey(null);
-          setStepOverride('pages');
-        }}
-      />
+      <main className={shellClass}>
+        <FieldHeader />
+        {banner}
+        {storageWarning}
+        <DoneStep
+          publicId={result.publicId}
+          viewUrl={result.viewUrl}
+          statusToken={result.statusToken}
+          onScanNext={() => {
+            void markSeen(sent.captureKey);
+            setActiveKey(null);
+            setStepOverride('moment');
+          }}
+        />
+      </main>
     );
   }
 

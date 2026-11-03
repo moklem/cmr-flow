@@ -14,7 +14,7 @@ type Props = {
   onNewPhotos: () => void;
 };
 
-/** F4: uploading, queued and error states. After the server acknowledged, PostSendFlow takes over. */
+/** F4: uploading, queued and error states. After the server acknowledged, DoneStep takes over. */
 export function UploadStatus({ entry, progress, online, onNewPhotos }: Props) {
   const t = useTranslations('field');
 

@@ -14,7 +14,11 @@ type Props = {
   onScanNext: () => void;
 };
 
-/** F8: the receipt number, the QR of the read-only record, Copy number, Check status, Scan next. */
+/**
+ * F8, the screen right after Send (FR-B-18): the receipt number, the QR of the read-only record,
+ * Copy number, Check status, Scan next. It does not wait for the extraction and shows no result:
+ * the office checks the document (SPEC 24.4).
+ */
 export function DoneStep({ publicId, viewUrl, statusToken, onScanNext }: Props) {
   const t = useTranslations('field');
   const [copied, setCopied] = useState(false);
@@ -51,6 +55,7 @@ export function DoneStep({ publicId, viewUrl, statusToken, onScanNext }: Props) 
         </p>
       </div>
       <p className="text-lg">{t('receiptBody')}</p>
+      <p className="text-lg">{t('doneOfficeChecks')}</p>
       {viewUrl ? <VerifyQr viewUrl={viewUrl} /> : null}
       <div className="flex flex-col gap-3">
         <Button variant="secondary" onClick={() => void copy()}>

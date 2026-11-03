@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isDecided, isPipelineTerminal, pollStatus, stepStates, type CaptureStatus } from '@/lib/client/status-poll';
+import { isDecided, isPipelineTerminal, pollStatus, type CaptureStatus } from '@/lib/client/status-poll';
 
 const status = (pipelineState: CaptureStatus['pipelineState'], reviewStatus = 'PROCESSING'): CaptureStatus =>
   ({ pipelineState, reviewStatus }) as CaptureStatus;
@@ -63,14 +63,5 @@ describe('terminal states', () => {
     for (const s of ['RECEIVED', 'READING', 'CHECKING'] as const) expect(isPipelineTerminal(status(s))).toBe(false);
     expect(isPipelineTerminal(status('DONE'))).toBe(true);
     expect(isPipelineTerminal(status('FAILED'))).toBe(true);
-  });
-});
-
-describe('stepStates', () => {
-  it('follows the pipeline state', () => {
-    expect(stepStates(null)).toEqual({ received: 'done', reading: 'current', checking: 'pending' });
-    expect(stepStates('READING')).toEqual({ received: 'done', reading: 'current', checking: 'pending' });
-    expect(stepStates('CHECKING')).toEqual({ received: 'done', reading: 'done', checking: 'current' });
-    expect(stepStates('DONE')).toEqual({ received: 'done', reading: 'done', checking: 'done' });
   });
 });

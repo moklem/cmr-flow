@@ -76,14 +76,3 @@ export async function pollStatus(
     await sleep(intervalMs, signal);
   }
 }
-
-export type ProcessingStepKey = 'received' | 'reading' | 'checking';
-export type StepState = 'done' | 'current' | 'pending';
-
-/** Which processing step is done, current or waiting, from the server's pipeline state. */
-export function stepStates(state: CaptureStatus['pipelineState'] | null): Record<ProcessingStepKey, StepState> {
-  if (state === 'DONE') return { received: 'done', reading: 'done', checking: 'done' };
-  if (state === 'CHECKING') return { received: 'done', reading: 'done', checking: 'current' };
-  // READING, RECEIVED, or nothing polled yet: the upload itself is acknowledged.
-  return { received: 'done', reading: 'current', checking: 'pending' };
-}

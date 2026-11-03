@@ -9,6 +9,7 @@ import { ZoomViewer } from '@/components/ui/ZoomViewer';
 import { newUuid } from '@/lib/client/device';
 import { preprocessImage, type PreprocessResult } from '@/lib/client/preprocess';
 import { assessQuality, type QualityReason, type QualityResult } from '@/lib/client/quality';
+import { GATE_CLOSED, gateReducer, type GateAction, type GateState } from '@/lib/client/quality-gate';
 import { MAX_PAGES, type PageItem, type QualityFinding } from '@/lib/client/types';
 
 const UNDO_MS = 6000;
@@ -26,6 +27,13 @@ type Props = {
 type Removed = { item: PageItem; index: number };
 type Pending = { processed: PreprocessResult; quality: QualityResult };
 
+const REASON_KEY = {
+  blurry: 'qualityReasonBlurry',
+  dark: 'qualityReasonDark',
+  bright: 'qualityReasonBright',
+  small: 'qualityReasonSmall',
+} as const;
+
 function findingFor(reason: QualityReason, q: QualityResult): QualityFinding {
   const metric = reason === 'blurry' ? q.metrics.variance : reason === 'small' ? q.metrics.shortSide : q.metrics.luminance;
   return { reason, metric: Math.round(metric * 10) / 10 };
@@ -42,6 +50,7 @@ export function PagesStep({ pages, setPages, onSend, sending, errorKey, linkRead
   const [preparing, setPreparing] = useState(false);
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState<Pending | null>(null);
+  const [gate, setGate] = useState<GateState>(GATE_CLOSED);
 
   useEffect(() => {
     return () => {
@@ -78,7 +87,10 @@ export function PagesStep({ pages, setPages, onSend, sending, errorKey, linkRead
         originalHeight: processed.originalHeight,
       });
       if (quality.ok) addItem(processed.file, []);
-      else setPending({ processed, quality });
+      else {
+        setPending({ processed, quality });
+        setGate(gateReducer(GATE_CLOSED, { type: 'failed', reasons: quality.reasons }));
+      }
     } catch {
       setFailed(true);
     } finally {
@@ -86,19 +98,26 @@ export function PagesStep({ pages, setPages, onSend, sending, errorKey, linkRead
     }
   }
 
-  function retake() {
-    setPending(null);
-    inputRef.current?.click();
-  }
-
-  function useAnyway() {
-    if (pending) {
+  /** Strict gate (FR-B-06): the failed photo is only added after Send anyway and Keep this photo. */
+  function onGateAction(action: GateAction) {
+    const next = gateReducer(gate, action);
+    if (next.step === 'kept' && pending) {
       addItem(
         pending.processed.file,
         pending.quality.reasons.map((r) => findingFor(r, pending.quality)),
       );
+      setPending(null);
+      setGate(GATE_CLOSED);
+      return;
     }
-    setPending(null);
+    if (next.step === 'closed' && gate.step !== 'closed') {
+      // Retake or Escape: the failed photo is dropped and the camera opens again.
+      setPending(null);
+      setGate(GATE_CLOSED);
+      inputRef.current?.click();
+      return;
+    }
+    setGate(next);
   }
 
   function move(index: number, delta: -1 | 1) {
@@ -185,7 +204,18 @@ export function PagesStep({ pages, setPages, onSend, sending, errorKey, linkRead
                     {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
                     <img src={item.url} alt="" className="h-full w-full object-cover" />
                   </button>
-                  <p className="text-lg font-semibold">{t('pageOf', { n: i + 1, total: pages.length })}</p>
+                  <div className="flex flex-col gap-1">
+                    <p className="text-lg font-semibold">{t('pageOf', { n: i + 1, total: pages.length })}</p>
+                    {item.findings.length > 0 ? (
+                      <p className="text-base text-warn">
+                        {t('pageQualityWarning', {
+                          reasons: item.findings
+                            .map((f) => (f.reason in REASON_KEY ? t(REASON_KEY[f.reason as QualityReason]) : f.reason))
+                            .join(', '),
+                        })}
+                      </p>
+                    ) : null}
+                  </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button
@@ -256,7 +286,7 @@ export function PagesStep({ pages, setPages, onSend, sending, errorKey, linkRead
         </p>
       ) : null}
 
-      <QualitySheet reasons={pending?.quality.reasons ?? null} onRetake={retake} onUseAnyway={useAnyway} />
+      <QualitySheet state={gate} onAction={onGateAction} />
 
       {removed ? (
         <div
