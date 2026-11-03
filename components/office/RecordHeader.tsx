@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { FlagChip } from '@/components/office/FlagChip';
+import { Chip } from '@/components/ui/Chip';
 import { RejectDialog } from '@/components/office/RejectDialog';
 import { StatusChip, type ReviewStatusName } from '@/components/office/StatusChip';
 
@@ -15,6 +16,8 @@ type Props = {
   flagCodes: string[];
   /** A block-severity flag is open: approving is disabled until it is resolved. */
   blocked: boolean;
+  /** Read, but the person at the phone has not confirmed yet (lib/cmr/awaiting.ts). */
+  awaitingPhone?: boolean;
 };
 
 async function post(url: string, body: unknown): Promise<{ ok: boolean; status: number }> {
@@ -27,7 +30,7 @@ async function post(url: string, body: unknown): Promise<{ ok: boolean; status: 
 }
 
 /** Header of the record page (UI-SPEC O3): receipt, status, flags, Approve and Reject. */
-export function RecordHeader({ id, publicId, status, flagCodes, blocked }: Props) {
+export function RecordHeader({ id, publicId, status, flagCodes, blocked, awaitingPhone = false }: Props) {
   const t = useTranslations('office.record');
   const router = useRouter();
   const [rejectOpen, setRejectOpen] = useState(false);
@@ -79,10 +82,18 @@ export function RecordHeader({ id, publicId, status, flagCodes, blocked }: Props
           </h1>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <StatusChip status={status} />
+            {awaitingPhone && (
+              <span data-testid="awaiting-phone">
+                <Chip tone="info">{t('awaitingPhone')}</Chip>
+              </span>
+            )}
             {flagCodes.map((c) => (
               <FlagChip key={c} code={c} />
             ))}
           </div>
+          {awaitingPhone && (
+            <p className="mt-2 max-w-prose text-base text-ink-muted">{t('awaitingPhoneHelp')}</p>
+          )}
         </div>
         <div className="flex flex-col items-end gap-2">
           <div className="flex gap-2">

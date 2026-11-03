@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { FlagChip } from '@/components/office/FlagChip';
+import { Chip } from '@/components/ui/Chip';
 import { StatusChip, type ReviewStatusName } from '@/components/office/StatusChip';
 import type { InboxRow } from '@/lib/office/inbox-query';
 
@@ -52,7 +53,14 @@ export function InboxTable({ rows }: { rows: InboxRow[] }) {
                 </time>
               </td>
               <td className={td}>
-                <StatusChip status={r.reviewStatus as ReviewStatusName} />
+                <div className="flex flex-wrap items-center gap-1">
+                  <StatusChip status={r.reviewStatus as ReviewStatusName} />
+                  {r.awaitingPhone && (
+                    <span data-testid="awaiting-phone">
+                      <Chip tone="info">{t('awaitingPhone')}</Chip>
+                    </span>
+                  )}
+                </div>
               </td>
               <td className={td}>
                 <div className="flex flex-wrap items-center gap-1">

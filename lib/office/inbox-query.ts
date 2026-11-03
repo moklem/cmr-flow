@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isAwaitingPhoneConfirmation } from '@/lib/cmr/awaiting';
 import { prisma } from '@/lib/db';
 import type { Prisma, PrismaClient } from '@/generated/prisma/client';
 import { FLAG_SEVERITY, type FlagCode } from '@/lib/validation/types';
@@ -70,9 +71,17 @@ const INBOX_SELECT = {
   createdAt: true,
   reviewStatus: true,
   flagCodes: true,
+  // For the "awaiting phone confirmation" marker only (lib/cmr/awaiting.ts).
+  pipelineState: true,
+  decidedBy: true,
+  versions: { where: { reason: 'user_confirmed' }, select: { id: true }, take: 1 },
 } satisfies Prisma.CmrRecordSelect;
 
-export type InboxRow = Prisma.CmrRecordGetPayload<{ select: typeof INBOX_SELECT }>;
+type InboxDbRow = Prisma.CmrRecordGetPayload<{ select: typeof INBOX_SELECT }>;
+export type InboxRow = Omit<InboxDbRow, 'pipelineState' | 'decidedBy' | 'versions'> & {
+  /** Read by the office before the person at the phone confirmed (one record, a second version follows). */
+  awaitingPhone: boolean;
+};
 
 function buildWhere(f: InboxFilters): Prisma.CmrRecordWhereInput {
   const where: Prisma.CmrRecordWhereInput = {};
@@ -109,5 +118,13 @@ export async function queryInbox(
     take: filters.take + 1,
     select: INBOX_SELECT,
   });
-  return { rows: rows.slice(0, filters.take), hasMore: rows.length > filters.take };
+  const now = new Date();
+  const out: InboxRow[] = rows.slice(0, filters.take).map(({ pipelineState, decidedBy, versions, ...row }) => ({
+    ...row,
+    awaitingPhone: isAwaitingPhoneConfirmation(
+      { ...row, pipelineState, decidedBy, confirmed: versions.length > 0 },
+      now,
+    ),
+  }));
+  return { rows: out, hasMore: rows.length > filters.take };
 }
