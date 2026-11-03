@@ -69,7 +69,7 @@
   "scanAgain": "Scan again",
   "statusRejectedInFlow": "The office rejected this CMR. Reason: {reason}. Please photograph the CMR again.",
   "confirmHeading": "Check these details",
-  "confirmHelper": "Yellow rows may be wrong. Tap a row to fix it.",
+  "confirmHelper": "Yellow rows may be wrong. Tap Edit on any row to change it.",
   "confirmImageHint": "Tap the page to open it full screen and zoom in.",
   "orderMatched": "Matched to order {ref}",
   "orderMatchedNoRef": "Matched to an order",

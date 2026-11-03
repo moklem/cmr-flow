@@ -48,3 +48,14 @@ export function parseEditInput(type: FieldDef['type'], raw: string): EditValue |
       return undefined;
   }
 }
+
+/**
+ * True when an edit would write back what is already stored. Such an "edit" is dropped on the
+ * confirm screen so an untouched field keeps its extracted source and confidence (FR-B-17).
+ * Nothing and an empty text are the same: both mean "no value".
+ */
+export function isSameValue(stored: EditValue, next: EditValue): boolean {
+  const empty = (v: EditValue) => v === null || v === '';
+  if (empty(stored) || empty(next)) return empty(stored) && empty(next);
+  return stored === next;
+}

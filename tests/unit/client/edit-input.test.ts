@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseEditInput, parseNumberInput } from '@/lib/client/edit-input';
+import { isSameValue, parseEditInput, parseNumberInput } from '@/lib/client/edit-input';
 
 describe('parseNumberInput', () => {
   it.each([
@@ -38,5 +38,26 @@ describe('parseEditInput', () => {
   });
   it('trims text', () => {
     expect(parseEditInput('string', '  Seehof GmbH ')).toBe('Seehof GmbH');
+  });
+});
+
+describe('isSameValue (saving the stored value is not an edit)', () => {
+  it('matches equal values of the same type', () => {
+    expect(isSameValue('DE', 'DE')).toBe(true);
+    expect(isSameValue(8, 8)).toBe(true);
+    expect(isSameValue(false, false)).toBe(true);
+  });
+  it('treats nothing and an empty text as the same', () => {
+    expect(isSameValue(null, null)).toBe(true);
+    expect(isSameValue('', null)).toBe(true);
+    expect(isSameValue(null, '')).toBe(true);
+  });
+  it('detects a real change', () => {
+    expect(isSameValue('DE', 'AT')).toBe(false);
+    expect(isSameValue(8, 9)).toBe(false);
+    expect(isSameValue(false, true)).toBe(false);
+    expect(isSameValue(null, 'x')).toBe(false);
+    expect(isSameValue('x', null)).toBe(false);
+    expect(isSameValue(0, null)).toBe(false);
   });
 });

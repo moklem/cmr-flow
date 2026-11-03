@@ -69,7 +69,7 @@
   "scanAgain": "Erneut scannen",
   "statusRejectedInFlow": "Das Büro hat dieses CMR abgelehnt. Grund: {reason}. Bitte fotografieren Sie das CMR erneut.",
   "confirmHeading": "Angaben prüfen",
-  "confirmHelper": "Gelbe Zeilen sind möglicherweise falsch. Tippen Sie auf eine Zeile, um sie zu korrigieren.",
+  "confirmHelper": "Gelbe Zeilen sind möglicherweise falsch. Tippen Sie bei einer beliebigen Zeile auf Ändern, um sie zu korrigieren.",
   "confirmImageHint": "Tippen Sie auf die Seite, um sie im Vollbild zu öffnen und zu vergrößern.",
   "orderMatched": "Zugeordnet zu Auftrag {ref}",
   "orderMatchedNoRef": "Einem Auftrag zugeordnet",

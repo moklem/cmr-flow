@@ -34,8 +34,6 @@ export function ConfirmFieldRow({ label, def, value, tone, edited, onSave, onDis
   const [bool, setBool] = useState<boolean | null>(null);
   const [invalid, setInvalid] = useState(false);
 
-  const canEdit = tone === 'warn' || edited;
-
   function display(): string | null {
     if (value === null || value === '') return null;
     if (typeof value === 'boolean') return value ? t('yes') : t('no');
@@ -93,7 +91,7 @@ export function ConfirmFieldRow({ label, def, value, tone, edited, onSave, onDis
           )}
           <span className="sr-only">{tone === 'warn' ? t('toneCheck') : t('toneOk')}</span>
         </span>
-        {canEdit && !editing ? (
+        {!editing ? (
           <Button variant="secondary" block={false} onClick={startEdit} aria-label={t('editField', { label })}>
             {t('edit')}
           </Button>

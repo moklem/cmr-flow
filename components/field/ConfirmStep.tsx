@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { ZoomViewer } from '@/components/ui/ZoomViewer';
 import type { ConfirmDraft } from '@/lib/client/confirm-draft';
-import type { EditValue } from '@/lib/client/edit-input';
+import { isSameValue, type EditValue } from '@/lib/client/edit-input';
 import type { CaptureStatus } from '@/lib/client/status-poll';
 import { confirmPaths } from '@/lib/cmr/confirm-fields';
 import { fieldLabel, type LabelTranslator } from '@/lib/cmr/field-label';
@@ -59,7 +59,12 @@ export function ConfirmStep({ status, draft, onDraft, submitting, error, onConfi
       <Chip tone="warn">{t('orderNone')}</Chip>
     );
 
-  function setEdit(path: string, value: EditValue) {
+  function setEdit(path: string, value: EditValue, stored: EditValue) {
+    // Saving the value that is already stored is not an edit: the field keeps its extracted source.
+    if (isSameValue(stored, value)) {
+      dropEdit(path);
+      return;
+    }
     onDraft({ ...draft, edits: { ...draft.edits, [path]: value } });
   }
   function dropEdit(path: string) {
@@ -165,7 +170,7 @@ export function ConfirmStep({ status, draft, onDraft, submitting, error, onConfi
               value={value}
               tone={tone}
               edited={edited}
-              onSave={(v) => setEdit(path, v)}
+              onSave={(v) => setEdit(path, v, (kv?.value ?? null) as EditValue)}
               onDiscard={() => dropEdit(path)}
             />
           );
