@@ -93,7 +93,8 @@ SMOKE_BASE_URL=https://<service> SMOKE_CAPTURE_TOKEN=<token or /s/ URL> pnpm tsx
 
 PowerShell: `$env:SMOKE_BASE_URL="https://<service>"; $env:SMOKE_CAPTURE_TOKEN="<token>"; pnpm tsx scripts/smoke-deploy.ts`.
 It waits up to 90 s for a cold start, uploads `pod-clean-100002.jpg` with the mock scenario
-`generic`, waits for extraction to finish, confirms like the phone does, and checks that the verify
+`generic`, waits for extraction to finish, checks that the record is NEEDS_REVIEW (nothing is approved by
+the system and there is no phone confirm step), and checks that the verify
 page says "Integrity check passed". It prints a PASS/FAIL table and exits 1 on failure. Every run
 leaves one record behind (reset below).
 

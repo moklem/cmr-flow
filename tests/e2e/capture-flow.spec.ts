@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
-import { addPhoto, captureToken, confirmDelivery, pageOrder, reachPages, withDb } from './helpers';
+import { addPhoto, captureToken, pageOrder, reachPages, sendAndGetReceipt, waitForRecord, withDb } from './helpers';
 
 test.describe('capture flow', () => {
   test('moment is preselected, pages can be reordered, removed and restored', async ({ page }) => {
@@ -72,22 +72,47 @@ test.describe('capture flow', () => {
     await expect(page.getByText('Please enter your name so we know who sent this.')).toBeVisible();
     await expect(page.getByLabel('Your name')).toBeFocused();
   });
-  test('a blurry photo asks for a retake and Use anyway is recorded as an override', async ({ page }) => {
+  test('a bad photo is blocked by the gate: Retake and Escape add nothing, keeping it takes two deliberate steps', async ({
+    page,
+  }) => {
     await reachPages(page);
     const blurred = readFileSync(path.resolve('fixtures/cmr-images/skeleton-blurred.jpg'));
-    await page.locator('input[type=file]').setInputFiles({ name: 'blurred.jpg', mimeType: 'image/jpeg', buffer: blurred });
-
+    const pick = () =>
+      page.locator('input[type=file]').setInputFiles({ name: 'blurred.jpg', mimeType: 'image/jpeg', buffer: blurred });
     const sheet = page.getByRole('dialog', { name: 'Photo is blurry. Take it again?' });
+
+    // Retake is the primary action and the photo is not added.
+    await pick();
     await expect(sheet).toBeVisible();
-    await expect(sheet.getByRole('button', { name: 'Retake photo' })).toBeVisible();
+    await expect(sheet.getByRole('button', { name: 'Retake photo' })).toBeFocused();
+    await expect(sheet.getByRole('button', { name: 'Send anyway' })).toBeVisible();
+    await expect(page.locator('li[data-file-name]')).toHaveCount(0);
+    await sheet.getByRole('button', { name: 'Retake photo' }).click();
+    await expect(sheet).toBeHidden();
     await expect(page.locator('li[data-file-name]')).toHaveCount(0);
 
-    await sheet.getByRole('button', { name: 'Use anyway' }).click();
-    await expect(page.locator('li[data-file-name="blurred.jpg"]')).toHaveCount(1);
-    await page.getByRole('button', { name: /Send CMR/ }).click();
-    // After sending: reading, then the confirm screen; the receipt follows on the done screen.
-    const publicId = await confirmDelivery(page);
+    // Escape means Retake, too.
+    await pick();
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await expect(page.locator('li[data-file-name]')).toHaveCount(0);
 
+    // Send anyway alone adds nothing: a second, explicit step follows.
+    await pick();
+    await sheet.getByRole('button', { name: 'Send anyway' }).click();
+    const keep = page.getByRole('dialog', { name: 'Keep a photo that may be unreadable?' });
+    await expect(keep).toBeVisible();
+    await expect(keep.getByRole('button', { name: 'Retake photo' })).toBeFocused();
+    await expect(page.locator('li[data-file-name]')).toHaveCount(0);
+
+    // Yes, keep this photo adds it, with a visible quality warning.
+    await keep.getByRole('button', { name: 'Yes, keep this photo' }).click();
+    const item = page.locator('li[data-file-name="blurred.jpg"]');
+    await expect(item).toHaveCount(1);
+    await expect(item.getByText('Quality check failed:')).toBeVisible();
+
+    const publicId = await sendAndGetReceipt(page);
     const payload = await withDb(async (db) => {
       const res = await db.query<{ payload: { qualityOverrides: { page: number; reason: string; metric?: number }[] } }>(
         `SELECT e.payload FROM "AuditEvent" e JOIN "CmrRecord" r ON r.id = e."cmrId"
@@ -99,6 +124,10 @@ test.describe('capture flow', () => {
     expect(payload.qualityOverrides).toEqual([
       { page: 1, reason: 'blurry', metric: expect.any(Number) },
     ]);
+
+    // Once the extraction finished the office sees the override as a flag.
+    const row = await waitForRecord(publicId, { reviewStatus: 'NEEDS_REVIEW' });
+    expect(row.flagCodes).toContain('QUALITY_OVERRIDE');
   });
 
   test('a large rotated photo is orientation-fixed, resized to 2400 px and re-encoded as JPEG', async ({ page }) => {
@@ -111,9 +140,7 @@ test.describe('capture flow', () => {
 
     await reachPages(page);
     await addPhoto(page, 'IMG_0001.jpg', big);
-    await page.getByRole('button', { name: /Send CMR/ }).click();
-    // After sending: reading, then the confirm screen; the receipt follows on the done screen.
-    const publicId = await confirmDelivery(page);
+    const publicId = await sendAndGetReceipt(page);
 
     const stored = await withDb(async (db) => {
       const res = await db.query<{ data: Buffer; mime: string }>(

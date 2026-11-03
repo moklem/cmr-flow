@@ -47,22 +47,42 @@ export function fixtureImage(stem: string): Buffer {
   return readFileSync(path.resolve('fixtures/cmr-images', `${stem}.jpg`));
 }
 
-/** Waits for the confirm screen (reading finished) and returns its heading locator. */
-export async function waitForConfirm(page: Page): Promise<void> {
-  await expect(page.getByRole('heading', { name: 'Check these details' })).toBeVisible({ timeout: 30_000 });
+/**
+ * Clicks Send CMR and returns the receipt number from the done screen. The receipt appears as soon
+ * as the upload is acknowledged (or, offline, once it was sent); this never waits for the
+ * extraction (SPEC 24.4).
+ */
+export async function sendAndGetReceipt(page: Page): Promise<string> {
+  await page.getByRole('button', { name: /Send CMR/ }).click();
+  const receipt = page.getByTestId('receipt-number');
+  await expect(receipt).toBeVisible({ timeout: 15_000 });
+  return (await receipt.textContent())!.trim();
 }
 
-/**
- * Delivery capture, extraction done: tick the box-24 acknowledgement, Confirm and send, and return
- * the receipt number shown on the done screen.
- */
-export async function confirmDelivery(page: Page): Promise<string> {
-  await waitForConfirm(page);
-  await page.getByRole('checkbox', { name: /Box 24 on this page shows the receiver/ }).check();
-  await page.getByRole('button', { name: 'Confirm and send' }).click();
-  const receipt = page.getByTestId('receipt-number');
-  await expect(receipt).toBeVisible({ timeout: 30_000 });
-  return (await receipt.textContent())!.trim();
+/** Polls the database until the extraction pipeline finished and the record has the review status. */
+export async function waitForRecord(
+  publicId: string,
+  expected: { reviewStatus: string } = { reviewStatus: 'NEEDS_REVIEW' },
+): Promise<RecordRow> {
+  let row: RecordRow | undefined;
+  await expect
+    .poll(
+      async () => {
+        const found = await withDb(async (db) => {
+          const res = await db.query<RecordRow & { pipelineState: string }>(
+            `SELECT id, "statusToken", "reviewStatus", "flagCodes", "currentVersion", "pipelineState"
+             FROM "CmrRecord" WHERE "publicId" = $1`,
+            [publicId],
+          );
+          return res.rows[0];
+        });
+        row = found;
+        return found ? `${found.pipelineState}/${found.reviewStatus}` : 'missing';
+      },
+      { timeout: 30_000, message: `record ${publicId} should be DONE and ${expected.reviewStatus}` },
+    )
+    .toBe(`DONE/${expected.reviewStatus}`);
+  return row!;
 }
 
 export type RecordRow = {

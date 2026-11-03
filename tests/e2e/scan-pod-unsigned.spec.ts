@@ -1,66 +1,45 @@
 import { expect, test } from '@playwright/test';
-import { addPhoto, fixtureImage, recordByPublicId, reachPages, withDb } from './helpers';
+import { addPhoto, fixtureImage, reachPages, sendAndGetReceipt, waitForRecord } from './helpers';
+import { E2E_CLERK } from './office-users';
 
-// SPEC section 20, scenario 2: no receiver signature or stamp in box 24. The blocking POD hint
-// shows; the choice goes into the record as data and never approves it.
+// SPEC section 20, scenario 2 (SPEC 24.4): no receiver signature or stamp in box 24. The phone
+// asks nothing and shows no hint; the server raises the blocking flag POD_INCOMPLETE from the
+// document alone, and a clerk cannot approve the record until the flag is resolved.
 test.describe('scan POD: unsigned box 24', () => {
-  test('POD hint with three choices; Not signed ends in NEEDS_REVIEW with POD_INCOMPLETE', async ({ page }) => {
+  test('receipt at once with no POD hint; NEEDS_REVIEW with POD_INCOMPLETE; approval is refused', async ({ page }) => {
     await reachPages(page);
     await addPhoto(page, 'pod-unsigned-100004.jpg', fixtureImage('pod-unsigned-100004'));
-    await page.getByRole('button', { name: /Send CMR/ }).click();
+    const publicId = await sendAndGetReceipt(page);
 
-    const heading = page.getByRole('heading', {
-      name: "Receiver signature not found in box 24. Is the receiver's signature on this page?",
-    });
-    await expect(heading).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByText('The office will see that the receiver did not sign.')).toBeVisible();
-    // Exactly three ways out, and no confirm button behind it.
-    await expect(page.getByRole('button', { name: 'Retake photo' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'It is there' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Not signed' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Confirm and send' })).toHaveCount(0);
-    await expect(page.getByRole('group', { name: 'Choose one' }).getByRole('button')).toHaveCount(3);
+    // No question about box 24 and no choices: the phone has nothing to say about the signature.
+    await expect(page.getByRole('button', { name: 'It is there' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Not signed' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: /Receiver signature not found/ })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Check these details' })).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Not signed' }).click();
-    const receipt = page.getByTestId('receipt-number');
-    await expect(receipt).toBeVisible({ timeout: 30_000 });
-    const row = await recordByPublicId((await receipt.textContent())!.trim());
-    expect(row.reviewStatus).toBe('NEEDS_REVIEW');
+    const row = await waitForRecord(publicId, { reviewStatus: 'NEEDS_REVIEW' });
     expect(row.flagCodes).toContain('POD_INCOMPLETE');
     expect(row.flagCodes).not.toContain('POD_SIGNATURE_DISPUTED');
+    expect(row.currentVersion).toBe(1);
 
-    const confirmed = await withDb(async (db) => {
-      const res = await db.query<{ payload: { podAssertion: string | null; box24Acknowledged: boolean } }>(
-        `SELECT payload FROM "AuditEvent" WHERE "cmrId" = $1 AND type = 'confirmed'`,
-        [row.id],
-      );
-      return res.rows[0]!.payload;
+    // The clerk sees the flag; the Approve button is disabled and the API refuses as well.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/login');
+    await page.getByLabel('Username').fill(E2E_CLERK.username);
+    await page.getByLabel('Password', { exact: true }).fill(E2E_CLERK.password);
+    await page.getByRole('button', { name: 'Log in', exact: true }).click();
+    await expect(page).toHaveURL(/\/inbox$/);
+    await page.goto(`/cmr/${row.id}`);
+    await expect(page.getByText('No receiver signature', { exact: false }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Approve', exact: true })).toBeDisabled();
+    await expect(page.getByText('Resolve the red flags before approving.')).toBeVisible();
+    const refused = await page.request.post(`/api/internal/office/cmrs/${row.id}/approve`, {
+      data: {},
+      headers: { origin: 'http://localhost:3100' },
     });
-    expect(confirmed.podAssertion).toBe('not_signed');
-    expect(confirmed.box24Acknowledged).toBe(false);
-  });
-
-  test('It is there goes back to the confirm screen with the acknowledgement ticked and ends as POD_SIGNATURE_DISPUTED', async ({
-    page,
-  }) => {
-    await reachPages(page);
-    // Distinct bytes so the second upload of this scenario is not the same photo as the first.
-    await addPhoto(page, 'pod-unsigned-100004.jpg', Buffer.concat([fixtureImage('pod-unsigned-100004'), Buffer.from('x')]));
-    await page.getByRole('button', { name: /Send CMR/ }).click();
-    await expect(page.getByRole('button', { name: 'It is there' })).toBeVisible({ timeout: 30_000 });
-    await page.getByRole('button', { name: 'It is there' }).click();
-
-    await expect(page.getByRole('heading', { name: 'Check these details' })).toBeVisible();
-    const ack = page.getByRole('checkbox', { name: /Box 24 on this page shows the receiver/ });
-    await expect(ack).toBeChecked();
-    await page.getByRole('button', { name: 'Confirm and send' }).click();
-
-    const receipt = page.getByTestId('receipt-number');
-    await expect(receipt).toBeVisible({ timeout: 30_000 });
-    const row = await recordByPublicId((await receipt.textContent())!.trim());
-    // The claim is recorded and flagged; it is never evidence, so it never approves.
-    expect(row.flagCodes).toContain('POD_SIGNATURE_DISPUTED');
-    expect(row.flagCodes).not.toContain('POD_INCOMPLETE');
-    expect(row.reviewStatus).toBe('NEEDS_REVIEW');
+    expect(refused.status()).toBe(422);
+    expect(((await refused.json()) as { error: { code: string } }).error.code).toBe('BLOCKING_FLAGS');
+    // Rejecting stays possible.
+    await expect(page.getByRole('button', { name: 'Reject', exact: true })).toBeEnabled();
   });
 });

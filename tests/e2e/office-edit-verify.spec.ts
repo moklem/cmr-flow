@@ -37,7 +37,7 @@ async function viewTokenOf(cmrId: string): Promise<string> {
 /**
  * Rejected records no longer count as earlier duplicates (FR-X-04). The specs that link a record to
  * a seeded order reject it at the end, so later specs that upload a clean POD for the same order
- * (office-review) are still auto-approved.
+ * (office-review) do not see a duplicate.
  */
 async function rejectToCleanUp(page: Page, cmrId: string) {
   const res = await page.request.post(`/api/internal/office/cmrs/${cmrId}/reject`, {

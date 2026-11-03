@@ -108,18 +108,19 @@ test.describe('office review', () => {
     await expect(page.getByRole('link', { name: toApprove.publicId })).toHaveCount(0);
   });
 
-  test('a clean signed POD is approved by the system; a record with a blocking flag cannot be approved', async ({ page, request }) => {
-    const clean = await createRecordInReview(request, 'pod-clean-100002', 'Review Test Driver', 'APPROVED');
+  test('a clean signed POD waits for a clerk; a record with a blocking flag cannot be approved', async ({ page, request }) => {
+    const clean = await createRecordInReview(request, 'pod-clean-100002');
     const unsigned = await createRecordInReview(request, 'pod-unsigned-100004');
 
     await login(page);
-    // The auto-approved record is not in the default queue but under Approved.
+    // Nothing is approved by the system: both are in the default Needs review queue, the clean one
+    // with the non-binding hint.
     await expect(page.getByRole('link', { name: unsigned.publicId })).toBeVisible();
-    await expect(page.getByRole('link', { name: clean.publicId })).toHaveCount(0);
-    await page.goto('/inbox?status=APPROVED');
     await expect(page.getByRole('link', { name: clean.publicId })).toBeVisible();
+    await page.goto(`/inbox?q=${clean.publicId}`);
+    await expect(page.getByTestId('inbox-row').getByTestId('no-flags-hint')).toBeVisible();
     await page.goto(`/cmr/${clean.id}`);
-    await expect(page.getByRole('button', { name: 'Approve', exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Approve', exact: true })).toBeEnabled();
     await page.getByRole('tab', { name: 'Flags' }).click();
     await expect(page.getByText('No flags.', { exact: false })).toBeVisible();
 
@@ -137,10 +138,11 @@ test.describe('office review', () => {
     // Rejecting stays possible.
     await expect(page.getByRole('button', { name: 'Reject', exact: true })).toBeEnabled();
 
-    // Leave the shared database clean for scan-pod-approved: a rejected record is no duplicate of
-    // the next clean POD for the same order and moment.
+    // Leave the shared database clean for scan-pod-clean: the clean record stays in review here (only
+    // scan-pod-clean approves a pod-clean-100002 record), so reject it. A rejected record is no
+    // duplicate of the next clean POD for the same order and moment.
     const cleanup = await page.request.post(`/api/internal/office/cmrs/${clean.id}/reject`, {
-      data: { reason: 'cleanup after the auto-approval check' },
+      data: { reason: 'cleanup after the clean-record check' },
       headers: { origin: 'http://localhost:3100' },
     });
     expect(cleanup.status()).toBe(200);

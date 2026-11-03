@@ -10,18 +10,16 @@ export type ReviewRecord = { id: string; publicId: string; statusToken: string }
 
 /**
  * Creates a record through the public capture API (mock extraction mode) and waits until the
- * worker has moved it to NEEDS_REVIEW. The mock scenario only picks the canned extraction; the
+ * worker has finished the extraction. The mock scenario only picks the canned extraction; the
  * review status itself is decided by the real pipeline, so this helper never writes to the
- * database. Scenarios used by the office specs end in review both before and after plan 01-08:
- * `pod-unsigned-100004` (blocking flag once matching exists) and `pod-reservations-100008`
- * (warn flags only). Pass `expected: 'APPROVED'` for a scenario the rules auto-approve
- * (`pod-clean-100002`, plan 01-08).
+ * database. Every finished extraction ends in NEEDS_REVIEW (approval is always a clerk action,
+ * SPEC 24.4), whatever the scenario: `pod-unsigned-100004` (blocking POD_INCOMPLETE),
+ * `pod-reservations-100008` (warn flags only) or `pod-clean-100002` (no flags).
  */
 export async function createRecordInReview(
   request: APIRequestContext,
   scenario: string,
   actorName = 'Review Test Driver',
-  expected: 'NEEDS_REVIEW' | 'APPROVED' = 'NEEDS_REVIEW',
 ): Promise<ReviewRecord> {
   const { captureToken } = JSON.parse(readFileSync(path.resolve('tests/e2e/.state.json'), 'utf8')) as {
     captureToken: string;
@@ -49,20 +47,20 @@ export async function createRecordInReview(
   const client = new pg.Client({ connectionString: E2E_DATABASE_URL });
   await client.connect();
   try {
-    let row: { id: string; statusToken: string; reviewStatus: string } | undefined;
+    let row: { id: string; statusToken: string; reviewStatus: string; pipelineState: string } | undefined;
     await expect
       .poll(
         async () => {
-          const r = await client.query<{ id: string; statusToken: string; reviewStatus: string }>(
-            'SELECT id, "statusToken", "reviewStatus" FROM "CmrRecord" WHERE "publicId" = $1',
+          const r = await client.query<{ id: string; statusToken: string; reviewStatus: string; pipelineState: string }>(
+            'SELECT id, "statusToken", "reviewStatus", "pipelineState" FROM "CmrRecord" WHERE "publicId" = $1',
             [publicId],
           );
           row = r.rows[0];
-          return row?.reviewStatus;
+          return row ? `${row.pipelineState}/${row.reviewStatus}` : 'missing';
         },
-        { timeout: 30_000, message: `record ${publicId} should reach ${expected}` },
+        { timeout: 30_000, message: `record ${publicId} should be DONE and NEEDS_REVIEW` },
       )
-      .toBe(expected);
+      .toBe('DONE/NEEDS_REVIEW');
     return { id: row!.id, publicId, statusToken: row!.statusToken };
   } finally {
     await client.end();

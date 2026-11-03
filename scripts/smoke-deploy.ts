@@ -3,9 +3,10 @@
  *
  *   SMOKE_BASE_URL=https://cmr-flow.onrender.com SMOKE_CAPTURE_TOKEN=<demo dock token> pnpm tsx scripts/smoke-deploy.ts
  *
- * Steps: health (retries through a cold start), upload, extraction DONE, phone confirmation,
- * verify page. It uses the mock scenario `generic`, not `pod-clean-100002`, so repeated runs never
- * create duplicates of the demo POD. Each run leaves one record behind (reset with db:reset-demo).
+ * Steps: health (retries through a cold start), upload, extraction DONE, NEEDS_REVIEW (every read
+ * record waits for a clerk; there is no phone confirm step), verify page. It uses the mock
+ * scenario `generic`, not `pod-clean-100002`, so repeated runs never create duplicates of the demo POD.
+ * Each run leaves one record behind (reset with db:reset-demo).
  * The instance must run EXTRACTION_MODE=mock (the scenario header is ignored in live mode).
  */
 import 'dotenv/config';
@@ -54,7 +55,7 @@ async function main(): Promise<void> {
   }
 
   const rows: Row[] = [];
-  const steps = ['health', 'upload', 'extraction DONE', 'confirm', 'verify page'];
+  const steps = ['health', 'upload', 'extraction DONE', 'NEEDS_REVIEW', 'verify page'];
   let failed = false;
 
   const run = async (step: string, fn: () => Promise<string>) => {
@@ -128,20 +129,16 @@ async function main(): Promise<void> {
   });
 
   await run(steps[3]!, async () => {
-    const res = await fetch(`${base}/api/internal/captures/${statusToken}/confirm`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ edits: [], podAssertion: null, box24Acknowledged: true, actor }),
-      signal: AbortSignal.timeout(30_000),
+    const res = await fetch(`${base}/api/internal/captures/${statusToken}`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(15_000),
     });
-    const body = (await res.json().catch(() => null)) as {
-      confirmed?: boolean;
-      error?: { code?: string; message?: string };
-    } | null;
-    if (!res.ok || body?.confirmed !== true) {
-      throw new Error(`HTTP ${res.status} ${body?.error?.code ?? ''} ${body?.error?.message ?? ''}`.trim());
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const doc = (await res.json()) as { reviewStatus?: string };
+    if (doc.reviewStatus !== 'NEEDS_REVIEW') {
+      throw new Error(`review status ${doc.reviewStatus ?? 'unknown'}, expected NEEDS_REVIEW`);
     }
-    return 'confirmed';
+    return 'waiting for a clerk';
   });
 
   await run(steps[4]!, async () => {

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { rejectAsClerk } from './helpers/office-actions';
-import { addPhoto, captureToken, confirmDelivery, reachPages, recordByPublicId } from './helpers';
+import { addPhoto, captureToken, reachPages, sendAndGetReceipt, waitForRecord } from './helpers';
 
 // FR-X-06: the driver sees the office's reason on the status page and can scan again with the
 // same capture link and moment.
@@ -11,9 +11,9 @@ test.describe('driver status page', () => {
   }) => {
     await reachPages(page);
     await addPhoto(page, 'reject-me.jpg');
-    await page.getByRole('button', { name: /Send CMR/ }).click();
-    const publicId = await confirmDelivery(page);
-    const row = await recordByPublicId(publicId);
+    const publicId = await sendAndGetReceipt(page);
+    // Rejecting is a clerk action on a finished extraction.
+    const row = await waitForRecord(publicId, { reviewStatus: 'NEEDS_REVIEW' });
 
     // The Check status link on the done screen opens the status page: still in review.
     await page.getByRole('link', { name: 'Check status' }).click();
