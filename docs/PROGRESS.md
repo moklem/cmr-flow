@@ -19,7 +19,7 @@
 
 - Deployed URL: https://cmr-flow.onrender.com (Render Free web service `cmr-flow`, Frankfurt, deploys `main`; created through the Render MCP connector, not the Blueprint, so `DATABASE_URL` was set by hand)
 - Postgres created / expires: created 2026-11-03, free plan expires 2026-12-03 (Postgres 17, `cmr-flow-db`, Frankfurt)
-- Hosted smoke check: PASSED 2026-11-03 against the live URL (health, upload, extraction DONE with NEEDS_REVIEW, phone confirm, verify page) using `scripts/smoke-deploy.ts`
+- Hosted smoke check: PASSED 2026-11-03 against the live URL after the immediate-receipt redeploy (commit 77f8b94): health, upload, extraction DONE, NEEDS_REVIEW, verify page, using `scripts/smoke-deploy.ts`
 - First hosted build failed: the service-wide `NODE_OPTIONS=--max-old-space-size=384` also capped `next build` and the type check ran out of memory. Fixed in `scripts/build.mjs` (build heap 1536 MB, runtime cap kept), commit feb5523.
 - Real-phone walkthrough: (pending, human step)
 
@@ -141,7 +141,7 @@
 - `render.yaml` Blueprint: free web service `cmr-flow` and free Postgres 17 `cmr-flow-db`, both Frankfurt. Start command `pnpm prisma migrate deploy && pnpm db:seed && pnpm start` (no pre-deploy step on Free). Secrets are not in the file: `SESSION_SECRET` is generated, `APP_BASE_URL`, `BACKOFFICE_USERS`, `RESEND_API_KEY`, `OPENROUTER_API_KEY`, `EXTRACTION_MODEL` are `sync: false`. Build uses `pnpm install --frozen-lockfile --prod=false`.
 - `lib/mail`: `Mailer` interface, `ResendMailer` (plain fetch to api.resend.com, 15 s timeout, no new dependency) and `ConsoleMailer` (metadata only). `RESEND_API_KEY` and `MAIL_FROM` are now in `lib/env.ts`. Not wired into any flow yet.
 - `pnpm db:reset-demo` (`scripts/demo-reset.ts`): needs `ALLOW_DEMO_RESET=true` always; one transaction with `DISABLE TRIGGER USER` on the four protected tables, `TRUNCATE` of records and history, `ENABLE TRIGGER USER` in `finally`; purges pg-boss jobs via `deleteAllJobs(queue)`; re-runs the seed. Orders, capture links, users and API keys are kept. The kernel-guard allow-list already named this script, so it was not changed.
-- `scripts/smoke-deploy.ts`: health (90 s cold-start retry), upload with mock scenario `generic`, extraction DONE, confirm, verify page. `.github/workflows/keepalive.yml` is the fallback pinger; UptimeRobot every 5 minutes is the primary.
+- `scripts/smoke-deploy.ts`: health (90 s cold-start retry), upload with mock scenario `generic`, extraction DONE, NEEDS_REVIEW, verify page. `.github/workflows/keepalive.yml` is the fallback pinger; UptimeRobot every 5 minutes is the primary.
 - Not verified without a real Render environment: the start command end to end, memory limit under extraction, TLS from the app and from the scripts to Render Postgres, the cold-start behaviour, the Free tier limits quoted in `docs/DEPLOY.md`.
 
 ### 01-12 follow-up: phone flow report (two issues)
@@ -157,5 +157,5 @@ Decided by the user after a walkthrough of the hosted app. Amendment: SPEC 24.4 
 - Removed: AUTO_APPROVE and AUTO_APPROVE_THRESHOLD (env, render.yaml; old values are ignored), holdApproval, ProcessingStep, ConfirmStep, ConfirmFieldRow, PodHint, PostSendFlow, confirm-draft, edit-input, the confirm route, lib/cmr/confirm.ts, confirm-fields.ts, lib/cmr/awaiting.ts and the awaiting-phone chips.
 - Kept dormant: data.assertions in the version schema, VersionReason user_confirmed and its office label (older hashed versions), the POD_SIGNATURE_DISPUTED flag code and messages (stored flags must still render), the system_approval_reverted path (reverts legacy system approvals).
 - E2E: new helpers sendAndGetReceipt and waitForRecord; scan-pod-approved became scan-pod-clean (clerk approves by hand, no /confirm request, phone status document without extraction data, one cmr.approved webhook row); scan-pod-unsigned (no hint, POD_INCOMPLETE, approve refused 422 BLOCKING_FLAGS); capture-flow covers the gate (Retake, Escape, two-step keep); phone-flow-single-record is now one send, one record, one version. smoke-deploy: health, upload, extraction DONE, NEEDS_REVIEW, verify page.
-- Verified (local, final state): `pnpm lint` and `pnpm typecheck` clean; `pnpm test` 50 files, 496 tests passed (unit and integration against Docker Postgres); `pnpm test:e2e` 26 passed, 0 failed, 0 skipped (Pixel 7 project, mock extraction). Not run: smoke-deploy against the live URL (done after the deploy), a real phone, WebKit.
+- Verified (local, final state): `pnpm lint` and `pnpm typecheck` clean; `pnpm test` 50 files, 496 tests passed (unit and integration against Docker Postgres); `pnpm test:e2e` 26 passed, 0 failed, 0 skipped (Pixel 7 project, mock extraction). Hosted smoke PASSED after deploy. Not run: a real phone, WebKit.
 - Open: FR-O-06 "% auto-approved" needs a replacement metric (Phase 3); CLAUDE.md still says "auto-approval" in the project description; the live Render env may still carry AUTO_APPROVE variables (ignored).
