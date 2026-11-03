@@ -9,13 +9,19 @@ describe('parseEnv', () => {
     expect(env.EXTRACTION_MODE).toBe('mock');
     expect(env.EXTRACTION_TOOL_CHOICE).toBe('auto');
     expect(env.RUN_WORKERS).toBe(true);
-    expect(env.AUTO_APPROVE).toBe(true);
+    expect(env.CONFIRM_THRESHOLD).toBe(0.85);
   });
 
   it('parses boolean strings correctly ("false" is false)', () => {
-    const env = parseEnv({ ...base, RUN_WORKERS: 'false', AUTO_APPROVE: '0' });
+    const env = parseEnv({ ...base, RUN_WORKERS: 'false', ALLOW_DEMO_RESET: '1' });
     expect(env.RUN_WORKERS).toBe(false);
-    expect(env.AUTO_APPROVE).toBe(false);
+    expect(env.ALLOW_DEMO_RESET).toBe(true);
+  });
+
+  it('ignores the retired AUTO_APPROVE settings (an old .env or Render value is harmless, SPEC 24.4)', () => {
+    const env = parseEnv({ ...base, AUTO_APPROVE: 'true', AUTO_APPROVE_THRESHOLD: '0.5' });
+    expect(env).not.toHaveProperty('AUTO_APPROVE');
+    expect(env).not.toHaveProperty('AUTO_APPROVE_THRESHOLD');
   });
 
   it('rejects live mode without EXTRACTION_MODEL', () => {

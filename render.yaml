@@ -47,10 +47,6 @@ services:
         value: auto
       - key: MOCK_LATENCY_MS
         value: "1500"
-      - key: AUTO_APPROVE
-        value: "true"
-      - key: AUTO_APPROVE_THRESHOLD
-        value: "0.9"
       - key: CONFIRM_THRESHOLD
         value: "0.85"
       - key: DSV_ORDER_REF_REGEX

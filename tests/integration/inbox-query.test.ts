@@ -31,15 +31,20 @@ async function make(key: string, s: Spec) {
       () => ({
         events: [],
         projection: {
-          reviewStatus: s.status,
+          // The kernel refuses a system approval (SPEC 24.4): APPROVED is set on the plain projection below.
+          reviewStatus: s.status === 'APPROVED' ? 'NEEDS_REVIEW' : s.status,
           flagCodes: s.flags,
           consigneeName: s.consignee,
           orderRef: s.orderRef,
           deliveryCity: 'Poznań',
+          pipelineState: 'DONE',
         },
       }),
       { db },
     );
+    if (s.status === 'APPROVED') {
+      await db.cmrRecord.update({ where: { id: record.id }, data: { reviewStatus: 'APPROVED', decidedBy: 'office' } });
+    }
   }
 }
 
@@ -121,12 +126,35 @@ describe('inbox query (FR-O-02)', () => {
     expect(f.take).toBe(50);
   });
 
+  it('noFlags marks a fully read review item without any flag, and nothing else (a hint, not a decision)', async () => {
+    const { rows } = await queryInbox(parseInboxFilters({ status: 'ALL', q: tag }), db);
+    const byId = Object.fromEntries(rows.map((r) => [r.id, r.noFlags]));
+    expect(byId[ids.review!.id]).toBe(false); // has a flag
+    expect(byId[ids.review2!.id]).toBe(false);
+    expect(byId[ids.approved!.id]).toBe(false); // not in review
+    expect(byId[ids.rejected!.id]).toBe(false);
+
+    const clean = await createCmr(captureInput(), { db });
+    const q = `NF${Date.now()} Clean GmbH`;
+    const project = (pipelineState: 'RECEIVED' | 'DONE') =>
+      mutate(
+        clean.record.id,
+        SYSTEM,
+        () => ({ events: [], projection: { reviewStatus: 'NEEDS_REVIEW', flagCodes: [], consigneeName: q, pipelineState } }),
+        { db },
+      );
+    await project('RECEIVED');
+    expect((await queryInbox(parseInboxFilters({ status: 'ALL', q }), db)).rows[0]!.noFlags).toBe(false);
+    await project('DONE');
+    expect((await queryInbox(parseInboxFilters({ status: 'ALL', q }), db)).rows[0]!.noFlags).toBe(true);
+  });
+
   it('result rows carry only table columns (no extraction, no blobs)', async () => {
     const { rows } = await queryInbox(parseInboxFilters({ status: 'ALL', q: tag }), db);
     expect(rows.length).toBeGreaterThan(0);
     for (const r of rows) {
       expect(Object.keys(r).sort()).toEqual(
-        ['awaitingPhone', 'captureMoment', 'consigneeName', 'createdAt', 'deliveryCity', 'flagCodes', 'id', 'orderRef', 'origin', 'publicId', 'reviewStatus'].sort(),
+        ['captureMoment', 'consigneeName', 'createdAt', 'deliveryCity', 'flagCodes', 'id', 'noFlags', 'orderRef', 'origin', 'publicId', 'reviewStatus'].sort(),
       );
       expect(r).not.toHaveProperty('extraction');
     }

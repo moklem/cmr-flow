@@ -2,7 +2,7 @@ import type { CmrFields } from '@/lib/cmr/schema';
 
 // Pure (no db imports). A partial (salvaged) extraction may have lost context, so every leaf
 // confidence is capped; together with the EXTRACTION_PARTIAL flag from plan 01-08 such a version
-// can never auto-approve (D-04).
+// is always flagged and needs a close look in the back office (D-04).
 
 export const PARTIAL_CONFIDENCE_CAP = 0.5;
 

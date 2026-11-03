@@ -9,7 +9,6 @@ import { RecordHeader } from '@/components/office/RecordHeader';
 import type { ReviewStatusName } from '@/components/office/StatusChip';
 import { VersionsTab } from '@/components/office/VersionsTab';
 import { requireOfficePage } from '@/lib/auth/dal';
-import { isAwaitingPhoneConfirmation } from '@/lib/cmr/awaiting';
 import { verifyRecord } from '@/lib/cmr/chain-loader';
 import { loadHistory } from '@/lib/cmr/history';
 import { cmrFieldsSchema } from '@/lib/cmr/schema';
@@ -64,7 +63,6 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
         orderBy: { page: 'asc' },
         select: { id: true, page: true },
       },
-      versions: { where: { reason: 'user_confirmed' }, select: { id: true }, take: 1 },
     },
   });
 
@@ -180,7 +178,6 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
         status={record.reviewStatus as ReviewStatusName}
         flagCodes={record.flagCodes}
         blocked={blocked}
-        awaitingPhone={isAwaitingPhoneConfirmation({ ...record, confirmed: record.versions.length > 0 })}
       />
       <div className="grid grid-cols-12 gap-8" style={{ minWidth: 960 }}>
         <div className="col-span-5 self-start lg:sticky lg:top-8">

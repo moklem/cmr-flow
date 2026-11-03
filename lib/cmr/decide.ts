@@ -19,26 +19,25 @@ import { validateFields } from '@/lib/validation/rules';
 import type { Flag } from '@/lib/validation/types';
 
 /**
- * The decision step, run INSIDE a mutate() callback (extraction now; phone confirmation 01-11 and
- * office edits 01-10 later). It only READS through ctx.tx; every write goes through the returned
+ * The decision step, run INSIDE a mutate() callback (extraction and office edits). It only READS through ctx.tx; every write goes through the returned
  * plan parts, so the kernel stays the single writer. No network, no model call in here.
  *
  *   validate -> match (or clerk-chosen order) -> compare -> calibrate -> duplicate check -> evaluate
  *
- * A clerk decision is sticky: once an office user approved or rejected, re-evaluation refreshes
- * flags and match data but never touches reviewStatus/decidedBy/decidedAt (T-01-43).
+ * Approval is ALWAYS a clerk action (SPEC 24.4): this step never approves. It refreshes flags and
+ * match data and leaves the record in NEEDS_REVIEW. A clerk decision is sticky: once an office
+ * user approved or rejected, re-evaluation never touches reviewStatus/decidedBy/decidedAt (T-01-43).
  */
 
 export type DecideInput = {
   /** Version data to evaluate: the extraction result, or the edited/confirmed data. */
   data: CmrFields;
   parseStatus: 'ok' | 'partial';
-  /** Why we are evaluating: extraction, the phone confirmation or an office edit. */
+  /** Why we are evaluating: extraction or an office edit. */
   reason: VersionReason;
   /** An order a clerk picked by hand: counts as MATCHED (never exactRef). */
   manualOrderId?: string;
-  /** Overrides; by default read from data.assertions and data.meta. */
-  podAssertion?: 'present' | 'not_signed' | null;
+  /** Override; by default read from data.meta. */
   documentType?: 'cmr' | 'other' | 'unknown';
   userConfirmedPaths?: string[];
 };
@@ -51,8 +50,6 @@ export type DecideOutput = {
   events: PlanEvent[];
   projection: ProjectionPatch;
   webhooks: { event: string; data: unknown }[];
-  decision: 'APPROVED' | 'NEEDS_REVIEW';
-  reasons: string[];
   flags: Flag[];
   match: MatchResult;
 };
@@ -159,24 +156,19 @@ export async function decideInTx(ctx: MutateCtx, input: DecideInput): Promise<De
       : null;
   const duplicateOf = byHash?.publicId ?? byOrder?.publicId ?? null;
 
-  // 6. flags and decision
+  // 6. flags (no approval decision: approval is a clerk action)
   const result = evaluate({
     data,
     ruleIssues: validated.issues,
     compareIssues,
     match: { status: match.status, exactRef: match.exactRef, orderId: match.orderId },
     moment: record.captureMoment ?? 'DELIVERY_POD',
-    podAssertion: input.podAssertion ?? data.assertions?.podAssertion ?? null,
     parseStatus: input.parseStatus,
     documentType: input.documentType ?? data.meta.documentType.value ?? 'unknown',
     duplicateOf,
     qualityOverrides: overridesOf(record.meta),
     userConfirmedPaths: input.userConfirmedPaths ?? [],
-    config: {
-      autoApprove: env.AUTO_APPROVE,
-      autoApproveThreshold: env.AUTO_APPROVE_THRESHOLD,
-      confirmThreshold: env.CONFIRM_THRESHOLD,
-    },
+    config: { confirmThreshold: env.CONFIRM_THRESHOLD },
   });
 
   // 7. projection and events
@@ -213,7 +205,7 @@ export async function decideInTx(ctx: MutateCtx, input: DecideInput): Promise<De
   }
 
   const webhooks: { event: string; data: unknown }[] = [];
-  const hook = (event: string, status: 'APPROVED' | 'NEEDS_REVIEW') =>
+  const hook = (event: string, status: 'NEEDS_REVIEW') =>
     webhooks.push({
       event,
       data: {
@@ -228,30 +220,17 @@ export async function decideInTx(ctx: MutateCtx, input: DecideInput): Promise<De
 
   if (record.decidedBy === 'office') {
     // Sticky clerk decision: flags and match data refresh, the decision stays.
-  } else if (result.decision === 'APPROVED') {
-    projection.reviewStatus = 'APPROVED';
-    projection.decidedBy = 'system';
-    projection.decidedAt = ctx.now;
-    if (record.reviewStatus !== 'APPROVED') {
-      events.push({
-        type: 'approved',
-        payload: { by: 'system', rule: 'auto_approve', trigger: input.reason },
-        asSystem: true,
-      });
-      hook('cmr.approved', 'APPROVED');
-    }
   } else {
     projection.reviewStatus = 'NEEDS_REVIEW';
     projection.decidedBy = null;
     projection.decidedAt = null;
     if (record.reviewStatus === 'APPROVED') {
-      // A system approval that no longer holds is reverted, with an audit event.
+      // Only legacy records approved by the system before 2026-11-03 get here: revert them.
       events.push({
         type: 'flag_added',
         payload: {
           reason: 'system_approval_reverted',
           codes: projection.flagCodes ?? [],
-          reasons: result.reasons,
           trigger: input.reason,
         },
         asSystem: true,
@@ -265,8 +244,6 @@ export async function decideInTx(ctx: MutateCtx, input: DecideInput): Promise<De
     events,
     projection,
     webhooks,
-    decision: result.decision,
-    reasons: result.reasons,
     flags: result.flags,
     match,
   };

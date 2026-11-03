@@ -23,8 +23,6 @@ process.env.DATABASE_URL = TEST_URL;
 process.env.APP_BASE_URL = 'http://localhost:3000';
 process.env.MOCK_LATENCY_MS = '0';
 process.env.EXTRACTION_MODE = 'mock';
-process.env.AUTO_APPROVE = 'true';
-process.env.AUTO_APPROVE_THRESHOLD = '0.9';
 process.env.CONFIRM_THRESHOLD = '0.85';
 const ORIGIN = 'http://localhost:3000';
 
@@ -145,7 +143,7 @@ describe('editFields: a new version through the kernel and the decision step (FR
 
   it('an edit never approves on its own: approval stays an explicit clerk action (T-01-55)', async () => {
     const rec = await run('pod-reservations-100008', 203);
-    // After these edits nothing is left that would stop the strict auto-approval rule.
+    // After these edits no flag is left, and the record still waits for a clerk.
     await editFields(
       rec.id,
       clerk,
@@ -195,7 +193,7 @@ describe('editFields: a new version through the kernel and the decision step (FR
 });
 
 describe('linkOrder: accept a suggestion or link by hand (matched event by the office)', () => {
-  it('ORDER_SUGGESTED -> MATCHED, audited, not auto-approved; the link survives later edits', async () => {
+  it('ORDER_SUGGESTED -> MATCHED, audited, never approved by the link; the link survives later edits', async () => {
     const rec = await run('pod-noref-suggested', 211);
     const row = await load(rec.id);
     expect(row.matchStatus).toBe('SUGGESTED');
@@ -208,7 +206,7 @@ describe('linkOrder: accept a suggestion or link by hand (matched event by the o
     expect(linked.matchStatus).toBe('MATCHED');
     expect(linked.orderId).toBe(order.id);
     expect(linked.flagCodes).not.toContain('ORDER_SUGGESTED');
-    expect(linked.reviewStatus).toBe('NEEDS_REVIEW'); // exactRef is false, so never auto-approved
+    expect(linked.reviewStatus).toBe('NEEDS_REVIEW'); // a link only suggests, a clerk approves
     expect(linked.decidedBy).toBeNull();
 
     const matched = (await eventsOf(rec.id)).filter((e) => e.type === 'matched').at(-1)!;

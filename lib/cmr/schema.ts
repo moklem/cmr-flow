@@ -137,8 +137,9 @@ export const cmrFieldsSchema = z.object({
     documentType: fieldSchema(z.enum(DOCUMENT_TYPES)),
   }),
   /**
-   * What the person at the phone said (FR-B-19). Plain values, not Field-wrapped, and part of the
-   * version data so the assertion is hashed with the record (RESEARCH Pattern 2).
+   * No longer written since 2026-11-03 (SPEC 24.4): the phone does not assert anything about box
+   * 24 any more. Kept so older versions in the live database, which contain it and are hashed,
+   * parse unchanged. Plain values, not Field-wrapped.
    */
   assertions: z
     .object({

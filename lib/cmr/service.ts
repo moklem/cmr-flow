@@ -338,6 +338,19 @@ export async function mutate(
           throw new Error('a mutation must append at least one event');
         }
 
+        // SPEC 24.4: approval is always human. Only an office user may move a record to APPROVED,
+        // append an 'approved' event or emit cmr.approved; the system (extraction, re-evaluation)
+        // and field users never can. Nothing has been written yet when this throws.
+        if (actorInput.kind !== 'office_user') {
+          const approves =
+            (plan.projection?.reviewStatus === 'APPROVED' && record.reviewStatus !== 'APPROVED') ||
+            plan.events.some((e) => e.type === 'approved') ||
+            (plan.webhooks ?? []).some((w) => w.event === 'cmr.approved');
+          if (approves) {
+            throw new Error('only an office user may approve a record (SPEC 24.4)');
+          }
+        }
+
         const actor = await resolveActorRef(tx, actorInput);
         // Events flagged asSystem are hashed under the system actor (T-01-44).
         const systemActor = plan.events.some((e) => e.asSystem)

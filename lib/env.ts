@@ -35,8 +35,6 @@ const schema = z
 
     DSV_ORDER_REF_REGEX: z.string().default('DSV-RD-\\d{4}-\\d{6}'),
     CONFIRM_THRESHOLD: num(0.85),
-    AUTO_APPROVE: bool(true),
-    AUTO_APPROVE_THRESHOLD: num(0.9),
 
     BACKOFFICE_USERS: z.string().default(''),
     SESSION_SECRET: z.preprocess(emptyToUndefined, z.string().optional()),

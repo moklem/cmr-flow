@@ -16,9 +16,10 @@ import type { PrismaClient } from '@/generated/prisma/client';
  * stay untouched), a hash-chained event by an office actor, and the decision step (decideInTx), so
  * flags, order match and the projection are re-derived exactly as after extraction.
  *
- * A clerk's edit never approves a record on its own (T-01-55): approval after an edit stays an
- * explicit clerk action. A decision the clerk already made (approved, rejected) stays (sticky), and
- * a system approval that no longer holds is reverted by decideInTx as before.
+ * A clerk's edit never approves a record on its own (T-01-55): decideInTx cannot approve at all
+ * any more (SPEC 24.4), approval stays an explicit clerk action. A decision the clerk already made
+ * (approved, rejected) stays (sticky); a legacy system approval from before 2026-11-03 is reverted
+ * by decideInTx on the next re-evaluation.
  */
 
 type Clerk = { username: string };
@@ -73,18 +74,6 @@ function tagMatchedByOffice(events: DecideOutput['events']): DecideOutput['event
   );
 }
 
-/** T-01-55: a system approval that would only appear because of a clerk's edit is not granted. */
-function holdApproval(ctx: MutateCtx, d: DecideOutput): DecideOutput {
-  if (ctx.record.reviewStatus === 'APPROVED') return d;
-  if (d.projection.reviewStatus !== 'APPROVED' || d.projection.decidedBy !== 'system') return d;
-  return {
-    ...d,
-    projection: { ...d.projection, reviewStatus: 'NEEDS_REVIEW', decidedBy: null, decidedAt: null },
-    events: d.events.filter((e) => !(e.type === 'approved' && e.asSystem)),
-    webhooks: d.webhooks.filter((w) => w.event !== 'cmr.approved'),
-  };
-}
-
 async function outcome(cmrId: string, db: PrismaClient, changed: boolean): Promise<OfficeEditResult> {
   const r = await db.cmrRecord.findUniqueOrThrow({
     where: { id: cmrId },
@@ -115,18 +104,15 @@ export async function editFields(
 
       const touchesRef = edits.some((e) => e.path === 'otherIndications.dsvOrderRef');
       const manualOrderId = touchesRef ? undefined : await manualOrderOf(ctx);
-      const decided = holdApproval(
-        ctx,
-        await decideInTx(ctx, {
-          data: next,
-          parseStatus: parseStatusOf(ctx),
-          reason: 'office_edit',
-          manualOrderId,
-          userConfirmedPaths: listLeaves(next)
-            .filter((l) => l.field.source === 'user' || l.field.source === 'office')
-            .map((l) => l.path),
-        }),
-      );
+      const decided = await decideInTx(ctx, {
+        data: next,
+        parseStatus: parseStatusOf(ctx),
+        reason: 'office_edit',
+        manualOrderId,
+        userConfirmedPaths: listLeaves(next)
+          .filter((l) => l.field.source === 'user' || l.field.source === 'office')
+          .map((l) => l.path),
+      });
       return {
         version: { data: decided.data, reason: 'office_edit' },
         events: [
@@ -145,7 +131,7 @@ export async function editFields(
 /**
  * Link a record to an order by hand (accepting a suggestion or picking one from the search).
  * Recorded as a `matched` event by the office actor; a manual link is MATCHED but never an exact
- * printed reference, so it can not trigger auto-approval.
+ * printed reference. It does not approve anything (SPEC 24.4).
  */
 export async function linkOrder(
   cmrId: string,
@@ -164,15 +150,12 @@ export async function linkOrder(
       dsvOrderId = order.dsvOrderId;
       if (ctx.record.orderId === order.id && ctx.record.matchStatus === 'MATCHED') return null;
 
-      const decided = holdApproval(
-        ctx,
-        await decideInTx(ctx, {
-          data: current,
-          parseStatus: parseStatusOf(ctx),
-          reason: 'office_edit',
-          manualOrderId: order.id,
-        }),
-      );
+      const decided = await decideInTx(ctx, {
+        data: current,
+        parseStatus: parseStatusOf(ctx),
+        reason: 'office_edit',
+        manualOrderId: order.id,
+      });
       const events = tagMatchedByOffice(decided.events);
       if (!events.some((e) => e.type === 'matched')) {
         events.unshift({ type: 'matched', payload: { by: 'office', orderId: order.id, trigger: 'office_edit' } });

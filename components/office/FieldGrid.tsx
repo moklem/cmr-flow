@@ -26,7 +26,7 @@ function rowsOf(data: CmrFields, defs: FieldDef[], line?: number): Row[] {
 
 /**
  * Registry-driven field grid (UI-SPEC O3): groups, labels and boxes all come from FIELD_REGISTRY, so
- * a field added to the registry appears here, on the phone confirm screen and in the diff at once.
+ * a field added to the registry appears here and in the diff at once.
  * Goods lines render as one small table each.
  */
 export function FieldGrid({ cmrId, data, canEdit }: { cmrId: string; data: CmrFields; canEdit: boolean }) {

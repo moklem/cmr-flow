@@ -1,7 +1,7 @@
 import { getAtPath, isFieldShape, lookupDef, type FieldDef } from './fields';
 import { emptyGoodsLine, type CmrFields, type Field } from './schema';
 
-// Human edits (FR-B-17 confirm screen, FR-O-03 office detail): the edited leaf gets the new
+// Human edits (FR-O-03 office detail; the phone confirm screen was retired on 2026-11-03): the edited leaf gets the new
 // value, confidence 1.0 and source 'user' or 'office'. Pure: returns a new object.
 
 export type Edit = { path: string; value: unknown };

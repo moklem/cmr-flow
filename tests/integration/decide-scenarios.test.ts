@@ -17,8 +17,6 @@ import { captureInput, page, TEST_URL } from './helpers';
 process.env.DATABASE_URL = TEST_URL;
 process.env.MOCK_LATENCY_MS = '0';
 process.env.EXTRACTION_MODE = 'mock';
-process.env.AUTO_APPROVE = 'true';
-process.env.AUTO_APPROVE_THRESHOLD = '0.9';
 process.env.CONFIRM_THRESHOLD = '0.85';
 const db = createPrismaClient(TEST_URL, 10);
 const client = new MockExtractionClient();
@@ -75,12 +73,12 @@ afterAll(async () => {
 describe('D-17 scenarios through the real pipeline (mock extraction)', () => {
   let clean: Awaited<ReturnType<typeof run>>;
 
-  it('pod-clean-100002 -> APPROVED by the system, MATCHED by exact ref, one cmr.approved row', async () => {
+  it('pod-clean-100002 -> NEEDS_REVIEW (never auto-approved), MATCHED by exact ref, one cmr.needs_review row', async () => {
     clean = await run('pod-clean-100002', 101);
     const row = clean.row;
-    expect(row.reviewStatus).toBe('APPROVED');
-    expect(row.decidedBy).toBe('system');
-    expect(row.decidedAt).not.toBeNull();
+    expect(row.reviewStatus).toBe('NEEDS_REVIEW');
+    expect(row.decidedBy).toBeNull();
+    expect(row.decidedAt).toBeNull();
     expect(row.matchStatus).toBe('MATCHED');
     expect(row.matchScore).toBe(1);
     expect(row.flagCodes).toEqual([]);
@@ -89,25 +87,23 @@ describe('D-17 scenarios through the real pipeline (mock extraction)', () => {
     expect(row.orderRef).toBe('DSV-RD-2026-100002');
 
     const evs = await eventsOf(clean.id);
-    expect(evs.map((e) => e.type)).toEqual(['captured', 'extracted', 'matched', 'approved']);
-    const approved = evs.find((e) => e.type === 'approved')!;
-    expect(approved.actor).toMatchObject({ kind: 'system' });
-    expect(approved.payload).toMatchObject({ by: 'system', rule: 'auto_approve' });
+    expect(evs.map((e) => e.type)).toEqual(['captured', 'extracted', 'matched']);
+    expect(evs.map((e) => e.type)).not.toContain('approved');
 
-    const hooks = await deliveriesOf(clean.id, 'cmr.approved');
+    const hooks = await deliveriesOf(clean.id, 'cmr.needs_review');
     expect(hooks).toHaveLength(1);
-    expect(hooks[0]!.payload).toMatchObject({ cmrId: clean.id, publicId: clean.publicId, reviewStatus: 'APPROVED', orderId: order.id });
-    expect(await deliveriesOf(clean.id, 'cmr.needs_review')).toHaveLength(0);
+    expect(hooks[0]!.payload).toMatchObject({ cmrId: clean.id, publicId: clean.publicId, reviewStatus: 'NEEDS_REVIEW', orderId: order.id });
+    expect(await deliveriesOf(clean.id, 'cmr.approved')).toHaveLength(0);
     await expectValidChain(clean.id);
   });
 
-  it('a second pod-clean-100002 upload -> DUPLICATE_SUSPECTED and NEEDS_REVIEW; the first stays APPROVED', async () => {
+  it('a second pod-clean-100002 upload -> DUPLICATE_SUSPECTED and NEEDS_REVIEW; the first stays in review', async () => {
     const second = await run('pod-clean-100002', 102);
     expect(second.row.reviewStatus).toBe('NEEDS_REVIEW');
     expect(second.row.flagCodes).toContain('DUPLICATE_SUSPECTED');
     const flag = (second.row.flags as { code: string; params?: { publicId?: string } }[]).find((f) => f.code === 'DUPLICATE_SUSPECTED');
     expect(flag?.params?.publicId).toBe(clean.publicId);
-    expect((await load(clean.id)).reviewStatus).toBe('APPROVED');
+    expect((await load(clean.id)).reviewStatus).toBe('NEEDS_REVIEW');
     expect(await deliveriesOf(second.id, 'cmr.needs_review')).toHaveLength(1);
     expect(await deliveriesOf(second.id, 'cmr.approved')).toHaveLength(0);
     await expectValidChain(second.id);
@@ -180,7 +176,7 @@ describe('D-17 scenarios through the real pipeline (mock extraction)', () => {
     expect(r.row.flagCodes).toContain('RESERVATIONS_LOADING');
   });
 
-  it('partial -> EXTRACTION_PARTIAL, never APPROVED with AUTO_APPROVE true, every stored leaf <= 0.5 (D-04)', async () => {
+  it('partial -> EXTRACTION_PARTIAL, every stored leaf <= 0.5 (D-04)', async () => {
     const r = await run('partial', 109);
     expect(r.row.reviewStatus).toBe('NEEDS_REVIEW');
     expect(r.row.flagCodes).toContain('EXTRACTION_PARTIAL');
@@ -202,13 +198,13 @@ describe('D-17 scenarios through the real pipeline (mock extraction)', () => {
   });
 });
 
-describe('re-evaluation inside the kernel (phone confirmation and office edits reuse decideInTx)', () => {
-  /** What 01-10 / 01-11 will do: a new version of the same data, evaluated by the same step. */
+describe('re-evaluation inside the kernel (office edits reuse decideInTx)', () => {
+  /** What an office edit does: a new version of the same data, evaluated by the same step. */
   async function reevaluate(
     cmrId: string,
     actor: Parameters<typeof mutate>[1],
     edit: (d: ReturnType<typeof cmrFieldsSchema.parse>) => void,
-    reason: 'user_confirmed' | 'office_edit',
+    reason: 'office_edit',
   ) {
     return mutate(
       cmrId,
@@ -219,7 +215,7 @@ describe('re-evaluation inside the kernel (phone confirmation and office edits r
         const d = await decideInTx(ctx, { data, parseStatus: 'ok', reason });
         return {
           version: { data: d.data, reason },
-          events: [{ type: reason === 'user_confirmed' ? 'confirmed' : 'office_edit', payload: { test: true } }, ...d.events],
+          events: [{ type: 'office_edit', payload: { test: true } }, ...d.events],
           projection: d.projection,
           webhooks: d.webhooks,
         };
@@ -228,55 +224,50 @@ describe('re-evaluation inside the kernel (phone confirmation and office edits r
     );
   }
 
-  const fieldUser = { kind: 'field_user' as const, label: 'Test Driver', deviceId: 'dev-d1' };
+  const clerk = { kind: 'office_user' as const, label: 'decideclerk' };
 
-  it('approve, revert, approve again: system events are hashed under the system actor even when a field user triggers them', async () => {
-    // Order 100010 (Munich): reject nothing, this is the only record of it in this describe.
+  it('a clean record is never approved by re-evaluation: an office edit keeps it in review', async () => {
     const base = await run('pod-noref-unmatched', 121);
     expect(base.row.reviewStatus).toBe('NEEDS_REVIEW');
-
-    // Phone user confirms with the printed reference filled in (source user): the exact-ref route
-    // is closed to a typed reference only if it matches an order; here the order is 100010.
-    const res = await reevaluate(
+    await reevaluate(
       base.id,
-      fieldUser,
+      clerk,
       (d) => {
-        d.otherIndications.dsvOrderRef = { value: 'DSV-RD-2026-100010', confidence: 1, source: 'user' };
-        d.consignee.name = { value: 'Isarland Wohnen Test GmbH', confidence: 1, source: 'user' };
-        d.goods[0]!.packages = { value: 16, confidence: 1, source: 'user' };
-        d.goods[0]!.grossWeightKg = { value: 6400, confidence: 1, source: 'user' };
+        d.otherIndications.dsvOrderRef = { value: 'DSV-RD-2026-100010', confidence: 1, source: 'office' };
+        d.consignee.name = { value: 'Isarland Wohnen Test GmbH', confidence: 1, source: 'office' };
+        d.goods[0]!.packages = { value: 16, confidence: 1, source: 'office' };
+        d.goods[0]!.grossWeightKg = { value: 6400, confidence: 1, source: 'office' };
       },
-      'user_confirmed',
+      'office_edit',
     );
-    expect(res.versionNo).toBe(2);
     const row = await load(base.id);
-    // A user-typed reference and values cannot approve a record whose box 24 is only the model's
-    // reading; here box 24 was read as signed by the model, so the signals are independent enough.
     expect(row.matchStatus).toBe('MATCHED');
     expect(row.flags).toEqual([]);
-    expect(row.reviewStatus).toBe('APPROVED');
-    expect(row.decidedBy).toBe('system');
-    const evs = await eventsOf(base.id);
-    const confirmed = evs.find((e) => e.type === 'confirmed')!;
-    const approved = evs.filter((e) => e.type === 'approved').at(-1)!;
-    expect(confirmed.actor).toMatchObject({ kind: 'field_user' });
-    expect(approved.actor).toMatchObject({ kind: 'system' });
-    expect(await deliveriesOf(base.id, 'cmr.approved')).toHaveLength(1);
+    expect(row.reviewStatus).toBe('NEEDS_REVIEW');
+    expect(row.decidedBy).toBeNull();
+    expect((await eventsOf(base.id)).filter((e) => e.type === 'approved')).toHaveLength(0);
+    expect(await deliveriesOf(base.id, 'cmr.approved')).toHaveLength(0);
     await expectValidChain(base.id);
+  });
 
-    // An edit that now disagrees with the order reverts the system approval.
-    await reevaluate(base.id, fieldUser, (d) => {
-      d.goods[0]!.packages = { value: 15, confidence: 1, source: 'user' };
-    }, 'user_confirmed');
+  it('a legacy record approved by the system (before 2026-11-03) is reverted by the next re-evaluation', async () => {
+    const base = await run('pod-clean-100002', 122);
+    // Simulate the old behaviour: the projection says APPROVED by the system.
+    await db.$executeRawUnsafe(
+      `UPDATE "CmrRecord" SET "reviewStatus" = 'APPROVED', "decidedBy" = 'system', "decidedAt" = now() WHERE id = '${base.id}'`,
+    );
+    await reevaluate(base.id, clerk, (d) => {
+      d.goods[0]!.packages = { value: 15, confidence: 1, source: 'office' };
+    }, 'office_edit');
     const reverted = await load(base.id);
     expect(reverted.reviewStatus).toBe('NEEDS_REVIEW');
     expect(reverted.decidedBy).toBeNull();
-    expect(reverted.flagCodes).toContain('DATA_MISMATCH');
-    const evs2 = await eventsOf(base.id);
-    const added = evs2.filter((e) => e.type === 'flag_added').at(-1)!;
+    expect(reverted.decidedAt).toBeNull();
+    const evs = await eventsOf(base.id);
+    const added = evs.filter((e) => e.type === 'flag_added').at(-1)!;
     expect(added.payload).toMatchObject({ reason: 'system_approval_reverted' });
     expect(added.actor).toMatchObject({ kind: 'system' });
-    expect(await deliveriesOf(base.id, 'cmr.needs_review')).toHaveLength(2); // extraction + revert
+    expect(evs.filter((e) => e.type === 'approved')).toHaveLength(0);
     await expectValidChain(base.id);
   });
 
@@ -308,7 +299,7 @@ describe('re-evaluation inside the kernel (phone confirmation and office edits r
     expect(await load(r.id)).toMatchObject({ reviewStatus: 'REJECTED', decidedBy: 'office' });
   });
 
-  it('a manually chosen order counts as MATCHED but never as an exact reference (no auto-approval)', async () => {
+  it('a manually chosen order counts as MATCHED but never as an exact reference (never approved)', async () => {
     const r = await run('pod-noref-suggested', 132);
     const order = await db.order.findUniqueOrThrow({ where: { dsvOrderId: 'DSV-RD-2026-100002' } });
     await mutate(

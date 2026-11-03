@@ -9,8 +9,8 @@ import type { Issue } from './types';
 //
 // NOTE: the model's self-reported confidences are not calibrated against real phone photos yet.
 // This function makes them more conservative, it does not make them true. The thresholds in env
-// (CONFIRM_THRESHOLD, AUTO_APPROVE_THRESHOLD) are starting values for the fixtures; auto-approval
-// never relies on confidence alone (see evaluate.ts).
+// (CONFIRM_THRESHOLD) is a starting value for the fixtures; it drives the LOW_CONFIDENCE flag and
+// the amber fields in the back office. Nothing is approved on confidence (SPEC 24.4, evaluate.ts).
 
 export const CONFLICT_CAP = 0.5;
 

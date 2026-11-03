@@ -36,9 +36,9 @@ export function buildExtractedVersion(wire: Wire, parseStatus: 'ok' | 'partial')
 
 /**
  * Step 5b: what happens to the record after extraction. Runs INSIDE the mutate callback (same
- * transaction, same eventKey): validators, order match, comparison, duplicate check, flags and the
- * auto-approval decision (plan 01-08). The model call has already happened; nothing here does I/O
- * beyond reads through the transaction. The returned data is the calibrated version to write.
+ * transaction, same eventKey): validators, order match, comparison, duplicate check, flags
+ * and the NEEDS_REVIEW projection (no auto-approval, SPEC 24.4). The model call has already
+ * happened; nothing here does I/O beyond reads through the transaction. The returned data is the calibrated version to write.
  */
 export function decideAfterExtraction(
   ctx: MutateCtx,

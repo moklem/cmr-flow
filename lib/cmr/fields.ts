@@ -1,6 +1,6 @@
 import type { CmrFields, Field, FieldSource } from './schema';
 
-// One registry drives the confirm screen (key fields), the office detail (grouping, inline edit),
+// One registry drives the key fields, the office detail (grouping, inline edit),
 // the version diff, the validators and the wire mapper tests (RESEARCH Pattern 3).
 // Boxes are mapped by meaning and Convention article, not by printed number (SPEC §8).
 

@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { isAwaitingPhoneConfirmation } from '@/lib/cmr/awaiting';
 import { prisma } from '@/lib/db';
 import type { Prisma, PrismaClient } from '@/generated/prisma/client';
 import { FLAG_SEVERITY, type FlagCode } from '@/lib/validation/types';
@@ -71,16 +70,17 @@ const INBOX_SELECT = {
   createdAt: true,
   reviewStatus: true,
   flagCodes: true,
-  // For the "awaiting phone confirmation" marker only (lib/cmr/awaiting.ts).
+  // For the non-binding "No flags" hint only.
   pipelineState: true,
-  decidedBy: true,
-  versions: { where: { reason: 'user_confirmed' }, select: { id: true }, take: 1 },
 } satisfies Prisma.CmrRecordSelect;
 
 type InboxDbRow = Prisma.CmrRecordGetPayload<{ select: typeof INBOX_SELECT }>;
-export type InboxRow = Omit<InboxDbRow, 'pipelineState' | 'decidedBy' | 'versions'> & {
-  /** Read by the office before the person at the phone confirmed (one record, a second version follows). */
-  awaitingPhone: boolean;
+export type InboxRow = Omit<InboxDbRow, 'pipelineState'> & {
+  /**
+   * Review item that was read completely and carries no flag at all. A calm hint for the clerk,
+   * never a decision: approval stays a clerk action (SPEC 24.4).
+   */
+  noFlags: boolean;
 };
 
 function buildWhere(f: InboxFilters): Prisma.CmrRecordWhereInput {
@@ -118,13 +118,9 @@ export async function queryInbox(
     take: filters.take + 1,
     select: INBOX_SELECT,
   });
-  const now = new Date();
-  const out: InboxRow[] = rows.slice(0, filters.take).map(({ pipelineState, decidedBy, versions, ...row }) => ({
+  const out: InboxRow[] = rows.slice(0, filters.take).map(({ pipelineState, ...row }) => ({
     ...row,
-    awaitingPhone: isAwaitingPhoneConfirmation(
-      { ...row, pipelineState, decidedBy, confirmed: versions.length > 0 },
-      now,
-    ),
+    noFlags: row.reviewStatus === 'NEEDS_REVIEW' && pipelineState === 'DONE' && row.flagCodes.length === 0,
   }));
   return { rows: out, hasMore: rows.length > filters.take };
 }

@@ -10,7 +10,8 @@ import { FLAG_SEVERITY, type FlagCode } from '@/lib/validation/types';
  * Office decisions (FR-O-03). Both go through mutate(), so each one is a hash-chained event by an
  * office actor, and the projection (reviewStatus, decidedBy, decidedAt, rejectReason) moves in the
  * same transaction as the event. decidedBy 'office' makes the decision sticky: re-evaluation after
- * an edit or a phone confirmation keeps it (plan 01-08, decideInTx).
+ * an edit keeps it (plan 01-08, decideInTx). Only this module can approve: the kernel refuses an
+ * approval by any other actor (SPEC 24.4).
  */
 
 export const REJECT_REASON_MIN = 3;

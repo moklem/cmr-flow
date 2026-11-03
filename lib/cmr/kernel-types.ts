@@ -46,7 +46,8 @@ export type MutationPlan = {
   version?: { data: unknown; reason: VersionReason };
   /**
    * `asSystem` makes the kernel record that event under the system actor, even when the mutation
-   * runs on behalf of a field user (the auto-approval follows a user's confirmation, FR-B-20).
+   * runs on behalf of a field user (for example the revert of a legacy system approval). It never
+   * lets a non-office actor approve: the kernel guard in mutate() refuses that (SPEC 24.4).
    * Only server code builds plans; it is never part of any request body (T-01-44).
    */
   events: { type: string; payload: unknown; asSystem?: true }[];

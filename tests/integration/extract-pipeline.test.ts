@@ -57,9 +57,10 @@ describe('runExtraction (mock client)', () => {
 
     const row = await db.cmrRecord.findUniqueOrThrow({ where: { id: rec.id } });
     expect(row.pipelineState).toBe('DONE');
-    // Matching, flags and the decision belong to plan 01-08 (decide-scenarios.test.ts); orders and
-    // earlier records in this shared database decide the outcome here, so only the plumbing is pinned.
-    expect(['NEEDS_REVIEW', 'APPROVED']).toContain(row.reviewStatus);
+    // Matching and flags belong to decide-scenarios.test.ts. Whatever they find, a finished
+    // extraction always waits for a clerk (SPEC 24.4).
+    expect(row.reviewStatus).toBe('NEEDS_REVIEW');
+    expect(row.decidedBy).toBeNull();
     expect(row.orderRef).toBe('DSV-RD-2026-100002');
     expect(row.consigneeName).toBe('Wartha Hurtownia Test Sp. z o.o.');
     expect(row.deliveryCity).toBe('Poznań');
@@ -250,10 +251,9 @@ describe('status endpoint (FR-B-16)', () => {
     const before = await call(rec.statusToken);
     expect(before.status).toBe(200);
     expect(before.headers.get('cache-control')).toBe('no-store');
-    const early = (await before.json()) as { pipelineState: string; keyFields: unknown; reviewStatus: string };
+    const early = (await before.json()) as { pipelineState: string; reviewStatus: string };
     expect(early.reviewStatus).toBe('PROCESSING');
     expect(early.pipelineState).toBe('RECEIVED');
-    expect(early.keyFields).toBeNull();
 
     await runExtraction(rec.id, { client });
     const res = await call(rec.statusToken);
@@ -262,25 +262,21 @@ describe('status endpoint (FR-B-16)', () => {
       pipelineState: string;
       reviewStatus: string;
       moment: string;
-      keyFields: { dsvOrderRef: { value: string }; box24Signature: { value: boolean } };
-      flags: unknown[];
       pages: { fileId: string; page: number; mime: string; url: string }[];
-      confirmed: boolean;
       viewUrl: string;
       rescanUrl: string;
-      match: { status: string };
     };
     expect(body.publicId).toBe(rec.publicId);
     expect(body.pipelineState).toBe('DONE');
-    expect(['NEEDS_REVIEW', 'APPROVED']).toContain(body.reviewStatus);
+    expect(body.reviewStatus).toBe('NEEDS_REVIEW'); // always a clerk decision (SPEC 24.4)
     expect(body.moment).toBe('delivery_pod');
-    expect(body.keyFields.dsvOrderRef.value).toBe('DSV-RD-2026-100002');
-    expect(body.keyFields.box24Signature.value).toBe(true);
-    expect(Array.isArray(body.flags)).toBe(true);
-    expect(body.confirmed).toBe(false);
+    // The phone never sees the extraction result (SPEC 24.4, T-r7w-02).
+    for (const hidden of ['keyFields', 'flags', 'match', 'confirmed']) expect(body).not.toHaveProperty(hidden);
+    expect(Object.keys(body).sort()).toEqual(
+      ['capturedAt', 'moment', 'pages', 'pipelineState', 'publicId', 'rejectReason', 'rescanUrl', 'reviewStatus', 'viewUrl'].sort(),
+    );
     expect(body.viewUrl).toBe('/v/' + rec.viewToken);
     expect(body.rescanUrl).toBe('/s/test-link?moment=delivery_pod');
-    expect(['MATCHED', 'UNMATCHED']).toContain(body.match.status);
     expect(JSON.stringify(body)).not.toContain('Test Driver'); // no actor names (T-01-38)
 
     expect(body.pages.map((p) => p.page)).toEqual([1, 2]);

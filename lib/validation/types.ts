@@ -4,6 +4,8 @@ export type Severity = 'info' | 'warn' | 'block';
 
 export type FlagCode =
   | 'POD_INCOMPLETE'
+  // POD_SIGNATURE_DISPUTED: no longer raised since 2026-11-03 (SPEC 24.4); kept so stored flags of
+  // older records still render and filter. Do not remove while such records can exist.
   | 'POD_SIGNATURE_DISPUTED'
   | 'RESERVATIONS_LOADING'
   | 'RESERVATIONS_DELIVERY'

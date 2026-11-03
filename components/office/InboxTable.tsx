@@ -55,9 +55,9 @@ export function InboxTable({ rows }: { rows: InboxRow[] }) {
               <td className={td}>
                 <div className="flex flex-wrap items-center gap-1">
                   <StatusChip status={r.reviewStatus as ReviewStatusName} />
-                  {r.awaitingPhone && (
-                    <span data-testid="awaiting-phone">
-                      <Chip tone="info">{t('awaitingPhone')}</Chip>
+                  {r.noFlags && (
+                    <span data-testid="no-flags-hint">
+                      <Chip tone="info">{t('noFlagsHint')}</Chip>
                     </span>
                   )}
                 </div>
