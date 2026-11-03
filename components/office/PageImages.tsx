@@ -1,26 +1,22 @@
 'use client';
 
-import { Minus, Plus, RotateCw, ScanSearch } from 'lucide-react';
+import { RotateCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { PanZoomImage } from '@/components/ui/PanZoomImage';
 
 type PageRef = { id: string; page: number };
 
-const MIN_ZOOM = 1;
-const MAX_ZOOM = 4;
-const STEP = 0.5;
-
 const BTN =
-  'inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border-2 border-ink bg-surface px-2 text-base font-semibold';
+  'inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border-2 border-ink bg-surface px-2 text-base font-semibold disabled:opacity-40';
 
 /**
- * Page images for the record page (UI-SPEC O3). Zoom and rotation are view-only CSS transforms:
- * the stored original is never altered and nothing is persisted.
+ * Page images for the record page (UI-SPEC O3). Zoom, pan and rotation are view-only CSS transforms
+ * (see PanZoomImage): the stored original is never altered and nothing is persisted.
  */
 export function PageImages({ pages, publicId }: { pages: PageRef[]; publicId: string }) {
   const t = useTranslations('office.pages');
   const [index, setIndex] = useState(0);
-  const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
 
   if (pages.length === 0) return <p className="rounded-lg bg-panel p-4">{t('none')}</p>;
@@ -28,7 +24,6 @@ export function PageImages({ pages, publicId }: { pages: PageRef[]; publicId: st
 
   function select(i: number) {
     setIndex(i);
-    setZoom(1);
     setRotation(0);
   }
 
@@ -53,31 +48,32 @@ export function PageImages({ pages, publicId }: { pages: PageRef[]; publicId: st
         </span>
       </div>
 
-      <div className="flex gap-2">
-        <button type="button" className={BTN} aria-label={t('zoomOut')} onClick={() => setZoom((z) => Math.max(MIN_ZOOM, z - STEP))} disabled={zoom <= MIN_ZOOM}>
-          <Minus aria-hidden="true" size={20} />
-        </button>
-        <button type="button" className={BTN} aria-label={t('zoomIn')} onClick={() => setZoom((z) => Math.min(MAX_ZOOM, z + STEP))} disabled={zoom >= MAX_ZOOM}>
-          <Plus aria-hidden="true" size={20} />
-        </button>
-        <button type="button" className={BTN} aria-label={t('rotate')} onClick={() => setRotation((r) => (r + 90) % 360)}>
-          <RotateCw aria-hidden="true" size={20} />
-        </button>
-        <button type="button" className={BTN} aria-label={t('reset')} onClick={() => { setZoom(1); setRotation(0); }}>
-          <ScanSearch aria-hidden="true" size={20} />
-        </button>
-      </div>
-
-      <div className="max-h-[calc(100dvh-14rem)] overflow-auto rounded-lg border border-line-soft bg-panel">
-        {/* eslint-disable-next-line @next/next/no-img-element -- authenticated bytes from our own API, not optimizable */}
-        <img
-          src={`/api/internal/office/files/${encodeURIComponent(current.id)}`}
-          alt={t('alt', { n: index + 1, publicId })}
-          data-testid="page-image"
-          className="block h-auto w-full origin-center transition-transform"
-          style={{ transform: `rotate(${rotation}deg) scale(${zoom})` }}
-        />
-      </div>
+      {/* Remounted per page so every page starts at fit. */}
+      <PanZoomImage
+        key={current.id}
+        src={`/api/internal/office/files/${encodeURIComponent(current.id)}`}
+        alt={t('alt', { n: index + 1, publicId })}
+        rotation={rotation}
+        buttonClassName={BTN}
+        iconSize={20}
+        resetLabel={t('reset')}
+        onReset={() => setRotation(0)}
+        toolbarExtra={
+          <button
+            type="button"
+            className={BTN}
+            aria-label={t('rotate')}
+            onClick={() => setRotation((r) => (r + 90) % 360)}
+          >
+            <RotateCw aria-hidden="true" size={20} />
+          </button>
+        }
+        className="gap-3"
+        stageClassName="h-[calc(100dvh-14rem)] min-h-96 rounded-lg border border-line-soft bg-panel"
+        scrollable
+        showHint
+        imageTestId="page-image"
+      />
       <p className="text-base text-ink-muted">{t('viewOnly')}</p>
     </section>
   );

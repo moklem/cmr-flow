@@ -61,8 +61,11 @@ test.describe('office review', () => {
 
     // View-only controls exist with accessible names.
     await page.getByRole('button', { name: 'Zoom in' }).click();
+    await expect(img).toHaveAttribute('data-zoom', '1.5');
+    // Rotating changes what "fit" means, so the view goes back to fit.
     await page.getByRole('button', { name: 'Rotate view' }).click();
-    await expect(img).toHaveAttribute('style', /rotate\(90deg\) scale\(1\.5\)/);
+    await expect(img).toHaveAttribute('style', /rotate\(90deg\)/);
+    await expect(img).toHaveAttribute('data-zoom', '1');
 
     // Reject needs a reason.
     await page.getByRole('button', { name: 'Reject', exact: true }).click();

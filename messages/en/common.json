@@ -7,5 +7,6 @@
   "zoomOut": "Zoom out",
   "zoomReset": "Reset zoom",
   "zoomClose": "Close",
+  "zoomHint": "Scroll or pinch to zoom in on the pointer, drag to move, double-click to zoom in or back to fit. Keys: plus, minus, arrows, 0 to reset.",
   "close": "Close"
 }

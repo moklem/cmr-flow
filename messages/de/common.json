@@ -7,5 +7,6 @@
   "zoomOut": "Verkleinern",
   "zoomReset": "Zoom zurücksetzen",
   "zoomClose": "Schließen",
+  "zoomHint": "Mit Scrollen oder Pinch-Geste auf den Zeiger zoomen, zum Verschieben ziehen, Doppelklick wechselt zwischen Zoom und Gesamtansicht. Tasten: Plus, Minus, Pfeile, 0 zum Zurücksetzen.",
   "close": "Schließen"
 }
