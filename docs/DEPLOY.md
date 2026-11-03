@@ -48,7 +48,7 @@ account**. The points marked "unverified" below are expectations to check during
   check; `workers: true` means the in-process pg-boss workers run.
 - **Workers:** pg-boss runs inside the web process (one instance only). The login throttle is
   in-memory and sessions are stateless cookies, both fine for a single instance.
-- `NODE_OPTIONS=--max-old-space-size=384` keeps the heap inside the 512 MB container.
+- `NODE_OPTIONS=--max-old-space-size=384` keeps the heap inside the 512 MB container at runtime. Render applies it to the build too, and the Next type check ran out of memory under it (first hosted build, 2026-11-03), so `scripts/build.mjs` raises the heap to 1536 MB for `next build` only.
 
 Unverified until the first real deploy: whether the start command finishes inside Render's start
 timeout on 0.1 CPU, whether the memory limit holds during extraction plus `sharp`, and whether the
