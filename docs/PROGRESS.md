@@ -17,10 +17,11 @@
 
 ### Deployment status
 
-- Deployed URL: (pending, Task 2)
-- Postgres created / expires: (pending)
-- Hosted smoke check: (pending, Task 3)
-- Real-phone walkthrough: (pending, Task 3)
+- Deployed URL: https://cmr-flow.onrender.com (Render Free web service `cmr-flow`, Frankfurt, deploys `main`; created through the Render MCP connector, not the Blueprint, so `DATABASE_URL` was set by hand)
+- Postgres created / expires: created 2026-11-03, free plan expires 2026-12-03 (Postgres 17, `cmr-flow-db`, Frankfurt)
+- Hosted smoke check: PASSED 2026-11-03 against the live URL (health, upload, extraction DONE with NEEDS_REVIEW, phone confirm, verify page) using `scripts/smoke-deploy.ts`
+- First hosted build failed: the service-wide `NODE_OPTIONS=--max-old-space-size=384` also capped `next build` and the type check ran out of memory. Fixed in `scripts/build.mjs` (build heap 1536 MB, runtime cap kept), commit feb5523.
+- Real-phone walkthrough: (pending, human step)
 
 ### Spike results (2026-11-02)
 
