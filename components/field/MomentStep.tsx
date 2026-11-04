@@ -30,7 +30,7 @@ export function MomentStep({ value, onChange, onNext, orderRef }: Props) {
           </div>
         ) : null}
       </div>
-      <div role="radiogroup" aria-label={t('momentHeading')} className="flex flex-col gap-3">
+      <div role="radiogroup" aria-label={t('momentHeading')} className="flex min-h-0 flex-1 flex-col gap-3">
         {MOMENTS.map((m) => {
           const selected = m === value;
           return (
@@ -40,7 +40,7 @@ export function MomentStep({ value, onChange, onNext, orderRef }: Props) {
               role="radio"
               aria-checked={selected}
               onClick={() => onChange(m)}
-              className={`flex min-h-[72px] w-full items-center justify-between gap-2 rounded-lg border-2 px-4 py-2 text-left ${
+              className={`flex min-h-[72px] w-full flex-1 items-center justify-between gap-2 rounded-lg border-2 px-4 py-2 text-left ${
                 selected ? 'border-accent bg-info-bg' : 'border-line bg-surface'
               }`}
             >

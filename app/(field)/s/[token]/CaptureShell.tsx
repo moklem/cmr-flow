@@ -2,7 +2,8 @@
 
 import { useTranslations, useLocale } from 'next-intl';
 import { useParams, useSearchParams } from 'next/navigation';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { Breadcrumbs, type CrumbStep } from '@/components/field/Breadcrumbs';
 import { DoneStep } from '@/components/field/DoneStep';
 import { FieldHeader } from '@/components/field/FieldHeader';
 import { LanguageNameStep } from '@/components/field/LanguageNameStep';
@@ -24,8 +25,6 @@ import type { AttestationClaim, PageItem, StoredPage } from '@/lib/client/types'
 
 type LinkState = 'checking' | 'ok' | 'invalid';
 type Step = 'language' | 'moment' | 'pages';
-
-const STEP_NUMBER: Record<Step, number> = { language: 1, moment: 2, pages: 3 };
 
 async function toStoredPage(item: PageItem): Promise<StoredPage> {
   // Hash the exact bytes that are stored and later uploaded: the server compares them.
@@ -56,6 +55,9 @@ export function CaptureShell() {
   const [submitting, setSubmitting] = useState(false);
   const [submitFailed, setSubmitFailed] = useState(false);
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  const [pagesPhase, setPagesPhase] = useState<'photo' | 'send'>('photo');
+  const [leaveCheckSignal, setLeaveCheckSignal] = useState(0);
+  const onPhase = useCallback((phase: 'photo' | 'send') => setPagesPhase(phase), []);
 
   const orderRef = search.get('order')?.trim().slice(0, 80) || undefined;
   const mockScenario = search.get('mock')?.trim().slice(0, 80) || undefined;
@@ -219,12 +221,23 @@ export function CaptureShell() {
   }
 
   const step: Step = stepOverride ?? (storedName === '' ? 'language' : 'moment');
+  const crumbCurrent: CrumbStep = step === 'language' ? 'name' : step === 'moment' ? 'moment' : pagesPhase;
 
   return (
     <main className={shellClass}>
       <FieldHeader
         onChangeName={() => setStepOverride('language')}
-        stepLabel={t('stepOf', { n: STEP_NUMBER[step] })}
+        crumbs={
+          <Breadcrumbs
+            current={crumbCurrent}
+            canGoSend={pages.length > 0}
+            onGo={(target) => {
+              if (target === 'name') setStepOverride('language');
+              else if (target === 'moment') setStepOverride('moment');
+              else setLeaveCheckSignal((n) => n + 1);
+            }}
+          />
+        }
       />
       {banner}
       {storageWarning}
@@ -254,6 +267,8 @@ export function CaptureShell() {
           sending={submitting}
           errorKey={submitFailed ? 'sendPrepFailed' : undefined}
           linkReady={linkState !== 'checking'}
+          onPhase={onPhase}
+          leaveCheckSignal={leaveCheckSignal}
         />
       ) : null}
     </main>

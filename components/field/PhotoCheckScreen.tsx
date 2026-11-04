@@ -1,11 +1,10 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { FieldScreen } from '@/components/field/FieldScreen';
+import { PhotoStage } from '@/components/field/PhotoStage';
 import { findingReasons } from '@/components/field/finding-text';
 import { Button } from '@/components/ui/Button';
-import { containRect, fixedLoupe } from '@/lib/client/loupe-math';
 import type { PageItem } from '@/lib/client/types';
 
 type Props = {
@@ -19,41 +18,16 @@ type Props = {
   busy: boolean;
 };
 
-type Size = { w: number; h: number };
-
-const LOUPE_INSET = 8;
 const BULLETS = ['checkReqWhole', 'checkReqSharp', 'checkReqLight', 'checkReqCovered'] as const;
 
 /**
  * Screen A, right after a photo passed (or was deliberately kept through) the automatic quality
- * gate: the WHOLE photo (object-contain) with a fixed 3x magnifier at its bottom right, the four
- * quality requirements, one short responsibility sentence and one per-photo checkbox. The photo
- * takes the space that is left, so the screen never scrolls. The magnifier does not move: no
- * dragging, no keys, no focus marker (SPEC 24.6).
+ * gate: the WHOLE photo (object-contain) that can be zoomed and moved with fingers or the +, - and
+ * reset buttons, the four quality requirements, one short motivating sentence and one per-photo
+ * checkbox. The photo takes the space that is left, so the screen itself never scrolls (SPEC 24.7).
  */
 export function PhotoCheckScreen({ item, pageNumber, ticked, onTick, onNext, onRetake, busy }: Props) {
   const t = useTranslations('field');
-  const boxRef = useRef<HTMLDivElement | null>(null);
-  const [box, setBox] = useState<Size>({ w: 0, h: 0 });
-  const [natural, setNatural] = useState<Size>({ w: 0, h: 0 });
-
-  const measureBox = useCallback(() => {
-    const el = boxRef.current;
-    if (el) setBox({ w: el.clientWidth, h: el.clientHeight });
-  }, []);
-
-  useEffect(() => {
-    const el = boxRef.current;
-    if (!el) return;
-    measureBox();
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(measureBox);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [measureBox]);
-
-  const rect = containRect(box.w, box.h, natural.w, natural.h);
-  const loupe = fixedLoupe(rect);
 
   return (
     <FieldScreen
@@ -80,36 +54,7 @@ export function PhotoCheckScreen({ item, pageNumber, ticked, onTick, onNext, onR
       }
     >
       <h1 className="text-base leading-6 font-semibold">{t('checkHeading')}</h1>
-      <div
-        ref={boxRef}
-        data-testid="photo-preview"
-        className="relative min-h-24 flex-1 overflow-hidden rounded-lg border-2 border-line bg-panel"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
-        <img
-          src={item.url}
-          alt={t('pageAlt', { n: pageNumber })}
-          draggable={false}
-          onLoad={(e) => setNatural({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
-          className="absolute inset-0 h-full w-full object-contain"
-        />
-        {loupe ? (
-          <div
-            aria-hidden="true"
-            data-testid="photo-loupe"
-            className="pointer-events-none absolute border-[3px] border-ink bg-surface bg-no-repeat outline outline-2 outline-white"
-            style={{
-              width: loupe.loupeW,
-              height: loupe.loupeH,
-              right: box.w - rect.x - rect.w + LOUPE_INSET,
-              bottom: box.h - rect.y - rect.h + LOUPE_INSET,
-              backgroundImage: `url("${item.url}")`,
-              backgroundSize: `${loupe.view.backgroundWidth}px ${loupe.view.backgroundHeight}px`,
-              backgroundPosition: `${-loupe.view.offsetX}px ${-loupe.view.offsetY}px`,
-            }}
-          />
-        ) : null}
-      </div>
+      <PhotoStage src={item.url} alt={t('pageAlt', { n: pageNumber })} testId="photo-preview" />
       {item.findings.length > 0 ? (
         <p className="text-base leading-5 text-warn">
           {t('pageQualityWarning', { reasons: findingReasons(item.findings, (k) => t(k)) })}

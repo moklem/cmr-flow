@@ -5,6 +5,7 @@ import {
   captureToken,
   confirmPhoto,
   expectNoVerticalScroll,
+  pageOrder,
   primaryBottom,
   reachPages,
   recordByPublicId,
@@ -16,8 +17,8 @@ import {
 } from './helpers';
 import { E2E_CLERK } from './office-users';
 
-// SPEC 24.6: right after each photo the driver sees Screen A (the whole photo, a FIXED 3x magnifier
-// at its bottom right, four requirements, one tick per photo), then Screen B (pages and the one
+// SPEC 24.6/24.7: right after each photo the driver sees Screen A (the whole photo that can be
+// zoomed, four requirements, one tick per photo), then Screen B (pages and the one
 // signature tick). The signature tick belongs to the exact pages on screen. The claim is recorded
 // in the hash-chained captured event and shown to the clerk. No screen scrolls and the primary
 // button sits at the same place on every screen.
@@ -27,7 +28,7 @@ const nextButton = (page: Page) => page.getByRole('button', { name: 'Next', exac
 const signature = (page: Page) => page.getByTestId('signature-checkbox');
 
 test.describe('driver photo check (Screen A)', () => {
-  test('shows the whole photo, a fixed magnifier at its bottom right, the requirements and a gated Next', async ({
+  test('shows the whole photo with zoom, the requirements and a gated Next', async ({
     page,
   }) => {
     await reachPages(page);
@@ -46,40 +47,13 @@ test.describe('driver photo check (Screen A)', () => {
     await expect(nextButton(page)).toBeDisabled();
     await expect(page.getByTestId('check-hint')).toHaveText('Tick the box to continue');
 
-    // Where the whole photo is drawn (object-contain) and where the magnifier is, in viewport pixels.
-    const geometry = () =>
-      page.evaluate(() => {
-        const img = document.querySelector<HTMLImageElement>('[data-testid="photo-preview"] img')!;
-        const lp = document.querySelector<HTMLElement>('[data-testid="photo-loupe"]')!;
-        const r = img.getBoundingClientRect();
-        const s = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight);
-        const w = img.naturalWidth * s;
-        const h = img.naturalHeight * s;
-        const left = r.left + (r.width - w) / 2;
-        const top = r.top + (r.height - h) / 2;
-        const l = lp.getBoundingClientRect();
-        return { left, top, w, h, loupeRight: l.right, loupeBottom: l.bottom, loupeW: l.width };
-      });
-    const g = await geometry();
-    expect(Math.abs(g.left + g.w - g.loupeRight)).toBeLessThanOrEqual(16);
-    expect(Math.abs(g.top + g.h - g.loupeBottom)).toBeLessThanOrEqual(16);
-    expect(g.loupeW).toBeGreaterThan(g.w * 0.3);
-    expect(g.loupeW).toBeLessThan(g.w * 0.6);
-
-    // The magnifier is fixed: dragging, clicking and arrow keys on the photo change nothing.
-    const loupe = page.getByTestId('photo-loupe');
-    const style = () => loupe.evaluate((el) => (el as HTMLElement).getAttribute('style'));
-    const before = await style();
-    await page.mouse.move(g.left + g.w * 0.1, g.top + g.h * 0.1);
-    await page.mouse.down();
-    await page.mouse.move(g.left + g.w * 0.9, g.top + g.h * 0.2, { steps: 5 });
-    await page.mouse.up();
-    await page.mouse.click(g.left + g.w * 0.3, g.top + g.h * 0.7);
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('ArrowDown');
-    expect(await style()).toBe(before);
-    await expect(page.getByTestId('photo-focus-layer')).toHaveCount(0);
-    await expect(page.getByTestId('loupe-focus')).toHaveCount(0);
+    // The photo can be looked at closer: the zoom buttons change the zoom, reset returns to the whole photo.
+    const image = page.getByTestId('photo-preview-image');
+    await expect(image).toHaveAttribute('data-zoom', '1');
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await expect(image).not.toHaveAttribute('data-zoom', '1');
+    await page.getByRole('button', { name: 'Reset zoom' }).click();
+    await expect(image).toHaveAttribute('data-zoom', '1');
 
     expect(await smallTargets(page)).toEqual([]);
 
@@ -199,12 +173,60 @@ test.describe('driver pages and signature (Screen B)', () => {
   });
 });
 
+test.describe('going back and retaking (SPEC 24.7)', () => {
+  test('breadcrumbs show where the driver is and lead back without losing the photos', async ({ page }) => {
+    await page.goto('/s/' + captureToken());
+    const crumbs = page.getByTestId('breadcrumbs');
+    await expect(crumbs.locator('[aria-current="step"]')).toHaveText('Name');
+    await page.getByLabel('Your name').fill('Flow Driver');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(crumbs.locator('[aria-current="step"]')).toHaveText('Type');
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(crumbs.locator('[aria-current="step"]')).toHaveText('Photo');
+
+    await addPage(page, 'a.jpg');
+    await expect(crumbs.locator('[aria-current="step"]')).toHaveText('Send');
+
+    // Back to Type and forward again: the page is still there.
+    await crumbs.getByRole('button', { name: 'Type' }).click();
+    await expect(page.getByRole('heading', { name: 'What are you photographing?' })).toBeVisible();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.getByTestId('pages-screen')).toBeVisible();
+    await expect(page.locator('li[data-file-name="a.jpg"]')).toHaveCount(1);
+
+    // Photo check of a second page: Send in the breadcrumbs drops it and returns to the pages.
+    await page.getByRole('button', { name: 'Add another page' }).click();
+    await addPhoto(page, 'b.jpg');
+    await expect(crumbs.locator('[aria-current="step"]')).toHaveText('Photo');
+    await crumbs.getByRole('button', { name: 'Send' }).click();
+    await expect(page.getByTestId('pages-screen')).toBeVisible();
+    await expect(page.locator('li[data-file-name]')).toHaveCount(1);
+  });
+
+  test('Retake on the pages screen replaces the selected page', async ({ page }) => {
+    await reachPages(page);
+    await addPage(page, 'a.jpg');
+    await page.getByRole('button', { name: 'Add another page' }).click();
+    await addPage(page, 'b.jpg');
+    await tickSignature(page);
+
+    // Retake page 2 (the selected one): a new photo, the photo check again, then it replaces b.jpg.
+    await page.getByRole('button', { name: 'Retake', exact: true }).click();
+    await addPhoto(page, 'b2.jpg');
+    await confirmPhoto(page);
+    expect(await pageOrder(page)).toEqual(['a.jpg', 'b2.jpg']);
+    // The signature tick belongs to the exact pages: it was cleared by the replacement.
+    await expect(signature(page)).not.toBeChecked();
+    await expect(sendButton(page)).toBeDisabled();
+  });
+});
+
 // No scrolling and the thumb stays put (SPEC 24.6). The photo gets at least about a third of the
 // viewport height: the text is compact, the photo is not.
-const VIEWPORTS: { name: string; size: { width: number; height: number } | null; minPhoto: number }[] = [
-  { name: '360x640', size: { width: 360, height: 640 }, minPhoto: 220 },
-  { name: '390x844', size: { width: 390, height: 844 }, minPhoto: 300 },
-  { name: 'Pixel 7 (412x915)', size: null, minPhoto: 300 },
+const VIEWPORTS: { name: string; size: { width: number; height: number } | null; minPhoto: number; minPages: number }[] = [
+  { name: '360x640', size: { width: 360, height: 640 }, minPhoto: 220, minPages: 200 },
+  { name: '390x844', size: { width: 390, height: 844 }, minPhoto: 300, minPages: 380 },
+  { name: 'Pixel 7 (412x915)', size: null, minPhoto: 300, minPages: 380 },
 ];
 
 test.describe('no scrolling and the primary button stays at the same place', () => {
@@ -238,6 +260,9 @@ test.describe('no scrolling and the primary button stays at the same place', () 
       await confirmPhoto(page);
 
       await expectNoVerticalScroll(page, 'pages and signature');
+      const big = await page.getByTestId('pages-preview').boundingBox();
+      console.log(`pages preview at ${vp.name}: ${Math.round(big!.height)} px high of ${page.viewportSize()!.height}`);
+      expect(big!.height, `pages preview at ${vp.name}`).toBeGreaterThanOrEqual(vp.minPages);
       bottoms.Send = await primaryBottom(page, /Send CMR/);
       expect(await smallTargets(page)).toEqual([]);
       await tickSignature(page);

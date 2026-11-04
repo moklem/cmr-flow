@@ -79,7 +79,7 @@ export async function sendAndGetReceipt(page: Page): Promise<string> {
   await expect(screenA.or(screenB)).toBeVisible({ timeout: 15_000 });
   if (await screenA.isVisible()) {
     await expect(page.getByTestId('photo-preview')).toBeVisible();
-    await expect(page.getByTestId('photo-loupe')).toBeVisible();
+    await expect(page.getByTestId('photo-preview-image')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
     await expect(page.getByTestId('check-hint')).toBeVisible();
     await confirmPhoto(page);

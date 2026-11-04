@@ -34,6 +34,10 @@ type Props = {
   /** Message key of a failed send, shown on the pages screen. */
   errorKey?: 'sendPrepFailed';
   linkReady: boolean;
+  /** Tells the breadcrumbs whether the driver is taking/checking a photo or on the send screen. */
+  onPhase: (phase: 'photo' | 'send') => void;
+  /** Counts up when a breadcrumb asks to leave the photo check for the send screen. */
+  leaveCheckSignal: number;
 };
 
 type Removed = { item: PageItem; index: number };
@@ -51,7 +55,17 @@ function findingFor(reason: QualityReason, q: QualityResult): QualityFinding {
  * the whole photo on Screen A (per-photo tick), then see the pages and tick the signature on
  * Screen B and send. Without any page the empty screen asks for the first photo.
  */
-export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, linkReady }: Props) {
+export function PagesStep({
+  pages,
+  setPages,
+  moment,
+  onSend,
+  sending,
+  errorKey,
+  linkReady,
+  onPhase,
+  leaveCheckSignal,
+}: Props) {
   const t = useTranslations('field');
   const inputRef = useRef<HTMLInputElement>(null);
   const [removed, setRemoved] = useState<Removed | null>(null);
@@ -59,6 +73,8 @@ export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [candidate, setCandidate] = useState<Candidate | null>(null);
+  /** Set while a page is being retaken: the new photo replaces this page instead of being added. */
+  const [replaceId, setReplaceId] = useState<string | null>(null);
   const candidateRef = useRef<Candidate | null>(null);
   const [signature, setSignature] = useState<SignatureTick>(EMPTY_SIGNATURE);
   const [preparing, setPreparing] = useState(false);
@@ -69,6 +85,21 @@ export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, 
   useEffect(() => {
     candidateRef.current = candidate;
   }, [candidate]);
+
+  const phase = candidate || pages.length === 0 ? 'photo' : 'send';
+  useEffect(() => {
+    onPhase(phase);
+  }, [phase, onPhase]);
+
+  // A breadcrumb asked to go back to the pages: drop the photo that is being checked.
+  const seenLeave = useRef(leaveCheckSignal);
+  useEffect(() => {
+    if (seenLeave.current === leaveCheckSignal) return;
+    seenLeave.current = leaveCheckSignal;
+    if (candidateRef.current) URL.revokeObjectURL(candidateRef.current.item.url);
+    setCandidate(null);
+    setReplaceId(null);
+  }, [leaveCheckSignal]);
 
   useEffect(() => {
     return () => {
@@ -98,7 +129,7 @@ export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, 
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = '';
-    if (!file || pages.length >= MAX_PAGES || preparing) return;
+    if (!file || (!replaceId && pages.length >= MAX_PAGES) || preparing) return;
     setFailed(false);
     setPreparing(true);
     try {
@@ -148,13 +179,21 @@ export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, 
   function confirmCandidate() {
     if (!candidate?.ticked) return;
     const item: PageItem = { ...candidate.item, qualityConfirmedAt: new Date().toISOString() };
-    if (pages.length >= MAX_PAGES) {
+    const target = replaceId ? pages.find((p) => p.id === replaceId) : undefined;
+    if (target) {
+      // Retaken page: the new photo takes the place of the old one.
+      URL.revokeObjectURL(target.url);
+      setSignature(EMPTY_SIGNATURE);
+      setPages((prev) => prev.map((p) => (p.id === target.id ? item : p)));
+      setSelectedId(item.id);
+    } else if (pages.length >= MAX_PAGES) {
       URL.revokeObjectURL(item.url);
     } else {
       setSignature(EMPTY_SIGNATURE);
       setPages((prev) => (prev.length >= MAX_PAGES ? prev : [...prev, item]));
       setSelectedId(item.id);
     }
+    setReplaceId(null);
     setCandidate(null);
   }
 
@@ -222,7 +261,7 @@ export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, 
       <PhotoCheckScreen
         key={candidate.item.id}
         item={candidate.item}
-        pageNumber={pages.length + 1}
+        pageNumber={replaceId ? pages.findIndex((p) => p.id === replaceId) + 1 : pages.length + 1}
         ticked={candidate.ticked}
         onTick={(checked) => setCandidate((prev) => (prev ? { ...prev, ticked: checked } : prev))}
         onNext={confirmCandidate}
@@ -238,13 +277,22 @@ export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, 
         onSelect={setSelectedId}
         onMove={move}
         onRemove={remove}
+        onRetakePage={() => {
+          const current = pages.find((p) => p.id === selectedId) ?? pages[pages.length - 1];
+          if (!current) return;
+          setReplaceId(current.id);
+          inputRef.current?.click();
+        }}
         removedNotice={removed !== null}
         onUndo={undo}
         signed={signed}
         onSign={(checked) =>
           setSignature({ ticked: checked, pagesKey: pagesKey(pages), at: checked ? new Date().toISOString() : null })
         }
-        onAddPage={() => inputRef.current?.click()}
+        onAddPage={() => {
+          setReplaceId(null);
+          inputRef.current?.click();
+        }}
         onSend={send}
         moment={moment}
         sending={sending}
@@ -266,8 +314,13 @@ export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, 
           </Button>
         }
       >
-        <h1 className="text-xl font-semibold">{t('emptyHeading')}</h1>
-        <p className="text-lg">{t('emptyBody')}</p>
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+          <span className="flex h-28 w-28 items-center justify-center rounded-full bg-info-bg text-accent">
+            <Camera aria-hidden="true" size={56} />
+          </span>
+          <h1 className="text-xl font-semibold">{t('emptyHeading')}</h1>
+          <p className="text-lg">{t('emptyBody')}</p>
+        </div>
         {removed ? (
           <div role="status" className="flex items-center justify-between gap-2 rounded-lg bg-panel px-3">
             <span className="text-base">{t('pageRemoved')}</span>

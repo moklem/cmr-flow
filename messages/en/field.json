@@ -1,5 +1,4 @@
 {
-  "stepOf": "Step {n} of 4",
   "languageHeading": "Choose your language",
   "nameLabel": "Your name",
   "nameHelper": "Typed once and saved on this phone. It is recorded with your photos.",
@@ -85,5 +84,11 @@
   "signPickup": "The CMR is signed by the sender and by me as driver (boxes 22 and 23).",
   "sendHint": "Tick the signature box to send",
   "moveEarlier": "Earlier",
-  "moveLater": "Later"
+  "moveLater": "Later",
+  "crumbsLabel": "Progress",
+  "crumbName": "Name",
+  "crumbMoment": "Type",
+  "crumbPhoto": "Photo",
+  "crumbSend": "Send",
+  "retakePage": "Retake"
 }

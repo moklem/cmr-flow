@@ -2,14 +2,18 @@
 
 import { Globe } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { LOCALE_NAMES, isLocale } from '@/i18n/locales';
 import { LanguageList } from './LanguageList';
 
-type Props = { onChangeName?: () => void; /** "Step n of 4", shown under the app name. */ stepLabel?: string };
+type Props = {
+  onChangeName?: () => void;
+  /** The breadcrumbs of the flow; they replace the app name and the language button shrinks to its icon. */
+  crumbs?: ReactNode;
+};
 
-export function FieldHeader({ onChangeName, stepLabel }: Props) {
+export function FieldHeader({ onChangeName, crumbs }: Props) {
   const t = useTranslations('field');
   const tc = useTranslations('common');
   const locale = useLocale();
@@ -26,18 +30,19 @@ export function FieldHeader({ onChangeName, stepLabel }: Props) {
 
   return (
     <header className="flex min-h-14 shrink-0 items-center justify-between gap-2 py-1">
-      <div className="flex min-w-0 flex-col">
-        <p className="truncate text-xl leading-tight font-semibold">{tc('appName')}</p>
-        {stepLabel ? <p className="text-base leading-tight text-ink-muted">{stepLabel}</p> : null}
-      </div>
+      {crumbs ?? (
+        <div className="flex min-w-0 flex-col">
+          <p className="truncate text-xl leading-tight font-semibold">{tc('appName')}</p>
+        </div>
+      )}
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t('languageButton', { name })}
-        className="inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-lg border-2 border-line px-3 text-lg font-semibold"
+        className="inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-lg border-2 border-line px-3 text-lg font-semibold"
       >
         <Globe aria-hidden="true" size={24} />
-        <span>{name}</span>
+        <span className={crumbs ? 'sr-only' : undefined}>{name}</span>
       </button>
       <dialog
         ref={dialogRef}

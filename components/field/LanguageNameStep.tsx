@@ -32,9 +32,9 @@ export function LanguageNameStep({ initialName, onDone }: Props) {
       formProps={{ onSubmit: submit, noValidate: true }}
       primary={<Button type="submit">{t('continue')}</Button>}
     >
-      <section className="flex flex-col gap-3">
+      <section className="flex min-h-0 flex-1 flex-col gap-3">
         <h1 className="text-xl font-semibold">{t('languageHeading')}</h1>
-        <LanguageList layout="grid" />
+        <LanguageList layout="fill" />
       </section>
       <section className="flex flex-col gap-2">
         <label htmlFor="actor-name" className="text-lg font-semibold">

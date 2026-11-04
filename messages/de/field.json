@@ -1,5 +1,4 @@
 {
-  "stepOf": "Schritt {n} von 4",
   "languageHeading": "Sprache wählen",
   "nameLabel": "Ihr Name",
   "nameHelper": "Wird einmal eingegeben und auf diesem Telefon gespeichert. Er wird zusammen mit Ihren Fotos erfasst.",
@@ -85,5 +84,11 @@
   "signPickup": "Der CMR ist vom Absender und von mir als Fahrer unterschrieben (Felder 22 und 23).",
   "sendHint": "Zum Senden das Unterschrift-Kästchen anhaken",
   "moveEarlier": "Früher",
-  "moveLater": "Später"
+  "moveLater": "Später",
+  "crumbsLabel": "Fortschritt",
+  "crumbName": "Name",
+  "crumbMoment": "Art",
+  "crumbPhoto": "Foto",
+  "crumbSend": "Senden",
+  "retakePage": "Foto neu"
 }

@@ -1,8 +1,9 @@
 'use client';
 
-import { Camera, ChevronLeft, ChevronRight, LoaderCircle, Trash2 } from 'lucide-react';
+import { Camera, ChevronLeft, ChevronRight, LoaderCircle, RotateCcw, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { FieldScreen } from '@/components/field/FieldScreen';
+import { PhotoStage } from '@/components/field/PhotoStage';
 import { findingReasons } from '@/components/field/finding-text';
 import { Button } from '@/components/ui/Button';
 import { signatureTextKey } from '@/lib/client/attestation';
@@ -14,6 +15,8 @@ type Props = {
   onSelect: (id: string) => void;
   onMove: (index: number, delta: -1 | 1) => void;
   onRemove: (index: number) => void;
+  /** Takes a new photo for the selected page and replaces it. */
+  onRetakePage: () => void;
   /** True for a few seconds after a page was removed: the inline undo row. */
   removedNotice: boolean;
   onUndo: () => void;
@@ -32,9 +35,11 @@ type Props = {
   sendable: boolean;
 };
 
+const ACTION = 'min-h-14 flex-col gap-0! px-1! text-sm! leading-tight';
+
 /**
- * Screen B: compact thumbnails (up to 4), reorder and remove for the selected page in one row,
- * Add another page, one signature checkbox and Send. Same bottom action bar as every driver
+ * Screen B: the selected page large (zoomable), thumbnails (up to 4), earlier, later, retake and
+ * remove for the selected page in one row, Add another page, one signature checkbox and Send. Same bottom action bar as every driver
  * screen, so the thumb stays at the same place (SPEC 24.6).
  */
 export function PagesScreen({
@@ -43,6 +48,7 @@ export function PagesScreen({
   onSelect,
   onMove,
   onRemove,
+  onRetakePage,
   removedNotice,
   onUndo,
   signed,
@@ -92,7 +98,27 @@ export function PagesScreen({
         </Button>
       }
     >
-      <h1 className="text-base leading-6 font-semibold">{t('pagesHeading')}</h1>
+      <h1 className="sr-only">{t('pagesHeading')}</h1>
+      <PhotoStage
+        key={selected?.id ?? 'none'}
+        src={selected?.url ?? ''}
+        alt={t('pageAlt', { n: index + 1 })}
+        testId="pages-preview"
+      >
+        {selected ? (
+          <p
+            data-testid="page-label"
+            className="pointer-events-none absolute bottom-2 left-2 rounded-md bg-ink px-2 py-1 text-base leading-5 font-semibold text-surface"
+          >
+            {t('pageOf', { n: index + 1, total: pages.length })}
+          </p>
+        ) : null}
+      </PhotoStage>
+      {selected && selected.findings.length > 0 ? (
+        <p className="text-base leading-5 text-warn">
+          {t('pageQualityWarning', { reasons: findingReasons(selected.findings, (k) => t(k)) })}
+        </p>
+      ) : null}
 
       <ul className="grid grid-cols-4 gap-2">
         {pages.map((item, i) => (
@@ -102,7 +128,7 @@ export function PagesScreen({
               onClick={() => onSelect(item.id)}
               aria-label={t('previewPage', { n: i + 1 })}
               aria-pressed={item.id === selected?.id}
-              className={`relative block h-20 min-h-12 w-full overflow-hidden rounded-lg bg-surface ${
+              className={`relative block h-14 min-h-12 w-full overflow-hidden rounded-lg bg-surface ${
                 item.id === selected?.id ? 'border-4 border-ink' : 'border-2 border-line'
               }`}
             >
@@ -127,44 +153,45 @@ export function PagesScreen({
         ))}
       </ul>
 
-      {selected ? (
-        <p className="text-base leading-6 font-semibold">{t('pageOf', { n: index + 1, total: pages.length })}</p>
-      ) : null}
-      {selected && selected.findings.length > 0 ? (
-        <p className="text-base leading-5 text-warn">
-          {t('pageQualityWarning', { reasons: findingReasons(selected.findings, (k) => t(k)) })}
-        </p>
-      ) : null}
-
-      <div className="flex gap-2">
+      <div className="grid grid-cols-4 gap-2">
         <Button
           variant="secondary"
           block={false}
-          className="flex-auto gap-1 px-2 text-base whitespace-nowrap"
+          className={ACTION}
           disabled={sending || index <= 0}
           onClick={() => onMove(index, -1)}
         >
-          <ChevronLeft aria-hidden="true" size={20} />
+          <ChevronLeft aria-hidden="true" size={22} />
           {t('moveEarlier')}
         </Button>
         <Button
           variant="secondary"
           block={false}
-          className="flex-auto gap-1 px-2 text-base whitespace-nowrap"
+          className={ACTION}
           disabled={sending || index < 0 || index === pages.length - 1}
           onClick={() => onMove(index, 1)}
         >
-          <ChevronRight aria-hidden="true" size={20} />
+          <ChevronRight aria-hidden="true" size={22} />
           {t('moveLater')}
+        </Button>
+        <Button
+          variant="secondary"
+          block={false}
+          className={ACTION}
+          disabled={sending || preparing || index < 0}
+          onClick={onRetakePage}
+        >
+          <RotateCcw aria-hidden="true" size={22} />
+          {t('retakePage')}
         </Button>
         <Button
           variant="destructive"
           block={false}
-          className="flex-auto gap-1 px-2 text-base whitespace-nowrap"
+          className={ACTION}
           disabled={sending || index < 0}
           onClick={() => onRemove(index)}
         >
-          <Trash2 aria-hidden="true" size={20} />
+          <Trash2 aria-hidden="true" size={22} />
           {t('remove')}
         </Button>
       </div>
