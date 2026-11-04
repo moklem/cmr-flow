@@ -1,17 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import {
-  EMPTY_TICK,
+  EMPTY_SIGNATURE,
+  allPagesConfirmed,
   buildAttestation,
   canSend,
-  confirmTextKey,
-  effectiveTick,
+  effectiveSignature,
   hasAttestation,
   pagesKey,
+  signatureTextKey,
 } from '@/lib/client/attestation';
 import type { CaptureMeta } from '@/lib/client/types';
 
-const p = (...ids: string[]) => ids.map((id) => ({ id }));
-const tickFor = (ids: string[]) => ({ ticked: true, pagesKey: pagesKey(p(...ids)), at: '2026-11-04T10:00:00.000Z' });
+const AT = '2026-11-04T10:00:00.000Z';
+/** Pages whose photo check was ticked (a time) or not (null). */
+const p = (...ids: string[]) => ids.map((id) => ({ id, qualityConfirmedAt: AT as string | null }));
+const sigFor = (ids: string[], at: string | null = AT) => ({ ticked: true, pagesKey: pagesKey(p(...ids)), at });
 
 describe('pagesKey', () => {
   it('joins ids in order', () => {
@@ -21,19 +24,31 @@ describe('pagesKey', () => {
   });
 });
 
-describe('effectiveTick', () => {
+describe('effectiveSignature', () => {
   it('is true only for the pages that were ticked', () => {
-    expect(effectiveTick(tickFor(['a', 'b']), p('a', 'b'))).toBe(true);
+    expect(effectiveSignature(sigFor(['a', 'b']), p('a', 'b'))).toBe(true);
   });
   it('resets on add, remove, reorder and restore', () => {
-    const t = tickFor(['a', 'b']);
-    expect(effectiveTick(t, p('a', 'b', 'c'))).toBe(false);
-    expect(effectiveTick(t, p('a'))).toBe(false);
-    expect(effectiveTick(t, p('b', 'a'))).toBe(false);
+    const s = sigFor(['a', 'b']);
+    expect(effectiveSignature(s, p('a', 'b', 'c'))).toBe(false);
+    expect(effectiveSignature(s, p('a'))).toBe(false);
+    expect(effectiveSignature(s, p('b', 'a'))).toBe(false);
   });
-  it('is false for an unticked or empty tick', () => {
-    expect(effectiveTick(EMPTY_TICK, p('a'))).toBe(false);
-    expect(effectiveTick({ ticked: false, pagesKey: 'a', at: null }, p('a'))).toBe(false);
+  it('is false for an unticked or empty signature', () => {
+    expect(effectiveSignature(EMPTY_SIGNATURE, p('a'))).toBe(false);
+    expect(effectiveSignature({ ticked: false, pagesKey: 'a', at: null }, p('a'))).toBe(false);
+  });
+});
+
+describe('allPagesConfirmed', () => {
+  it('is false for no pages', () => {
+    expect(allPagesConfirmed([])).toBe(false);
+  });
+  it('is false when any page has no photo check tick', () => {
+    expect(allPagesConfirmed([...p('a'), { id: 'b', qualityConfirmedAt: null }])).toBe(false);
+  });
+  it('is true when every page has one', () => {
+    expect(allPagesConfirmed(p('a', 'b', 'c'))).toBe(true);
   });
 });
 
@@ -41,25 +56,37 @@ describe('canSend', () => {
   it('is false for 0 pages even when ticked', () => {
     expect(canSend([], { ticked: true, pagesKey: '', at: 'x' })).toBe(false);
   });
-  it('is false until ticked for exactly these pages', () => {
-    expect(canSend(p('a'), EMPTY_TICK)).toBe(false);
-    expect(canSend(p('a', 'b'), tickFor(['a']))).toBe(false);
+  it('is false until the signature is ticked for exactly these pages', () => {
+    expect(canSend(p('a'), EMPTY_SIGNATURE)).toBe(false);
+    expect(canSend(p('a', 'b'), sigFor(['a']))).toBe(false);
   });
-  it('is true for 1-4 pages ticked for these pages', () => {
+  it('is false when the signature is ticked but one photo check is missing', () => {
+    const pages = [...p('a'), { id: 'b', qualityConfirmedAt: null }];
+    expect(canSend(pages, sigFor(['a', 'b']))).toBe(false);
+  });
+  it('is true for 1-4 confirmed pages with a matching signature tick', () => {
     for (const ids of [['a'], ['a', 'b'], ['a', 'b', 'c', 'd']]) {
-      expect(canSend(p(...ids), tickFor(ids))).toBe(true);
+      expect(canSend(p(...ids), sigFor(ids))).toBe(true);
     }
   });
 });
 
 describe('buildAttestation', () => {
-  it('one tick sets both flags', () => {
-    expect(buildAttestation('delivery_pod', '2026-11-04T10:00:00.000Z')).toEqual({
+  it('returns null whenever Send is not allowed', () => {
+    expect(buildAttestation('delivery_pod', p('a'), EMPTY_SIGNATURE, AT)).toBeNull();
+    expect(buildAttestation('delivery_pod', [], sigFor([]), AT)).toBeNull();
+    expect(buildAttestation('delivery_pod', [{ id: 'a', qualityConfirmedAt: null }], sigFor(['a']), AT)).toBeNull();
+  });
+  it('returns exactly the claim, with the time of the signature tick', () => {
+    expect(buildAttestation('delivery_pod', p('a'), sigFor(['a'], '2026-11-04T09:59:00.000Z'), AT)).toEqual({
       qualityOk: true,
       signed: true,
       moment: 'delivery_pod',
-      at: '2026-11-04T10:00:00.000Z',
+      at: '2026-11-04T09:59:00.000Z',
     });
+  });
+  it('falls back to the send time when the tick has no time', () => {
+    expect(buildAttestation('pickup', p('a'), sigFor(['a'], null), AT)?.at).toBe(AT);
   });
 });
 
@@ -78,16 +105,15 @@ describe('hasAttestation', () => {
     expect(hasAttestation({ attestation: { qualityOk: false, signed: true } })).toBe(false);
   });
   it('is true for a built attestation', () => {
-    expect(hasAttestation({ ...legacy, attestation: buildAttestation('pickup', '2026-11-04T10:00:00.000Z') })).toBe(
-      true,
-    );
+    const claim = buildAttestation('pickup', p('a'), sigFor(['a']), AT);
+    expect(hasAttestation({ ...legacy, attestation: claim ?? undefined })).toBe(true);
   });
 });
 
-describe('confirmTextKey', () => {
+describe('signatureTextKey', () => {
   it('picks the delivery text for delivery_pod and the pickup text otherwise', () => {
-    expect(confirmTextKey('delivery_pod')).toBe('attestConfirmDelivery');
-    expect(confirmTextKey('pickup')).toBe('attestConfirmPickup');
-    expect(confirmTextKey('terminal_arrival')).toBe('attestConfirmPickup');
+    expect(signatureTextKey('delivery_pod')).toBe('signDelivery');
+    expect(signatureTextKey('pickup')).toBe('signPickup');
+    expect(signatureTextKey('terminal_arrival')).toBe('signPickup');
   });
 });

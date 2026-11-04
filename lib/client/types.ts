@@ -8,6 +8,8 @@ export type PageItem = {
   /** Object URL for the thumbnail and the zoom viewer. */
   url: string;
   findings: QualityFinding[];
+  /** ISO time of the photo check tick for this photo (SPEC 24.6); null until the driver ticked it. */
+  qualityConfirmedAt: string | null;
 };
 
 export const MAX_PAGES = 4;
@@ -20,14 +22,15 @@ export type CaptureStatus = 'QUEUED' | 'SENDING' | 'SENT' | 'REJECTED';
 export type StoredPage = { buffer: ArrayBuffer; mime: string; name: string; sha256: string };
 
 /**
- * The driver's single confirmation before Send (SPEC 24.5): the photo is readable and complete,
- * and the CMR is signed for the chosen moment. A claim, not evidence.
+ * The driver's confirmation before Send: the photos meet the requirements and the CMR is signed
+ * for the chosen moment. Built from the per-photo confirmations (photo check screen) plus the one
+ * signature tick (pages and signature screen), SPEC 24.6. A claim, not evidence.
  */
 export type AttestationClaim = {
   qualityOk: true;
   signed: true;
   moment: 'delivery_pod' | 'pickup' | 'terminal_arrival';
-  /** ISO time of the tick. */
+  /** ISO time of the signature tick. */
   at: string;
 };
 

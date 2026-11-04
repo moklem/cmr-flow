@@ -1,20 +1,20 @@
 'use client';
 
-import { Camera, ChevronDown, ChevronUp, LoaderCircle, Trash2 } from 'lucide-react';
+import { Camera, LoaderCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { Button } from '@/components/ui/Button';
-import { AttestationPanel } from '@/components/field/AttestationPanel';
-import { PhotoPreview } from '@/components/field/PhotoPreview';
+import { FieldScreen } from '@/components/field/FieldScreen';
+import { PagesScreen } from '@/components/field/PagesScreen';
+import { PhotoCheckScreen } from '@/components/field/PhotoCheckScreen';
 import { QualitySheet } from '@/components/field/QualitySheet';
-import { ZoomViewer } from '@/components/ui/ZoomViewer';
+import { Button } from '@/components/ui/Button';
 import {
-  EMPTY_TICK,
+  EMPTY_SIGNATURE,
   buildAttestation,
   canSend,
-  effectiveTick,
+  effectiveSignature,
   pagesKey,
-  type AttestationTick,
+  type SignatureTick,
 } from '@/lib/client/attestation';
 import { newUuid } from '@/lib/client/device';
 import { preprocessImage, type PreprocessResult } from '@/lib/client/preprocess';
@@ -27,24 +27,19 @@ const UNDO_MS = 6000;
 type Props = {
   pages: PageItem[];
   setPages: Dispatch<SetStateAction<PageItem[]>>;
-  /** The moment chosen in step 2; decides the wording of the confirmation. */
+  /** The moment chosen in step 2; decides the wording of the signature box. */
   moment: CaptureMeta['moment'];
   onSend: (attestation: AttestationClaim) => void;
   sending: boolean;
-  /** Message key of a failed send, shown above the Send button. */
+  /** Message key of a failed send, shown on the pages screen. */
   errorKey?: 'sendPrepFailed';
   linkReady: boolean;
 };
 
 type Removed = { item: PageItem; index: number };
 type Pending = { processed: PreprocessResult; quality: QualityResult };
-
-const REASON_KEY = {
-  blurry: 'qualityReasonBlurry',
-  dark: 'qualityReasonDark',
-  bright: 'qualityReasonBright',
-  small: 'qualityReasonSmall',
-} as const;
+/** A photo that passed the gate and waits for its photo check tick on Screen A. It is not a page yet. */
+type Candidate = { item: PageItem; ticked: boolean };
 
 function findingFor(reason: QualityReason, q: QualityResult): QualityFinding {
   const metric = reason === 'blurry' ? q.metrics.variance : reason === 'small' ? q.metrics.shortSide : q.metrics.luminance;
@@ -52,8 +47,9 @@ function findingFor(reason: QualityReason, q: QualityResult): QualityFinding {
 }
 
 /**
- * F3: take 1-4 photos, see the whole selected photo with a loupe, reorder with buttons, remove with
- * a 6 second undo, and confirm once (readable and signed) before Send (SPEC 24.5).
+ * F3 as click-through screens (SPEC 24.6): take a photo, pass the automatic quality gate, check
+ * the whole photo on Screen A (per-photo tick), then see the pages and tick the signature on
+ * Screen B and send. Without any page the empty screen asks for the first photo.
  */
 export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, linkReady }: Props) {
   const t = useTranslations('field');
@@ -61,17 +57,24 @@ export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, 
   const [removed, setRemoved] = useState<Removed | null>(null);
   const removedRef = useRef<Removed | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [zoomId, setZoomId] = useState<string | null>(null);
-  const [previewId, setPreviewId] = useState<string | null>(null);
-  const [tick, setTick] = useState<AttestationTick>(EMPTY_TICK);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [candidate, setCandidate] = useState<Candidate | null>(null);
+  const candidateRef = useRef<Candidate | null>(null);
+  const [signature, setSignature] = useState<SignatureTick>(EMPTY_SIGNATURE);
   const [preparing, setPreparing] = useState(false);
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState<Pending | null>(null);
   const [gate, setGate] = useState<GateState>(GATE_CLOSED);
 
   useEffect(() => {
+    candidateRef.current = candidate;
+  }, [candidate]);
+
+  useEffect(() => {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
+      // A photo that never became a page must not leave its object URL behind.
+      if (candidateRef.current) URL.revokeObjectURL(candidateRef.current.item.url);
     };
   }, []);
 
@@ -83,10 +86,13 @@ export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, 
     setRemoved(null);
   }
 
-  function addItem(file: File, findings: QualityFinding[]) {
-    const item: PageItem = { id: newUuid(), file, url: URL.createObjectURL(file), findings };
-    setPages((prev) => (prev.length >= MAX_PAGES ? prev : [...prev, item]));
-    setPreviewId(item.id);
+  /** The photo passed the gate (or was kept on purpose): it goes to Screen A, not to the pages yet. */
+  function offerForCheck(file: File, findings: QualityFinding[]) {
+    const item: PageItem = { id: newUuid(), file, url: URL.createObjectURL(file), findings, qualityConfirmedAt: null };
+    setCandidate((prev) => {
+      if (prev) URL.revokeObjectURL(prev.item.url);
+      return { item, ticked: false };
+    });
   }
 
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
@@ -104,7 +110,7 @@ export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, 
         originalWidth: processed.originalWidth,
         originalHeight: processed.originalHeight,
       });
-      if (quality.ok) addItem(processed.file, []);
+      if (quality.ok) offerForCheck(processed.file, []);
       else {
         setPending({ processed, quality });
         setGate(gateReducer(GATE_CLOSED, { type: 'failed', reasons: quality.reasons }));
@@ -116,11 +122,11 @@ export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, 
     }
   }
 
-  /** Strict gate (FR-B-06): the failed photo is only added after Send anyway and Keep this photo. */
+  /** Strict gate (FR-B-06): the failed photo only reaches Screen A after Send anyway and Keep this photo. */
   function onGateAction(action: GateAction) {
     const next = gateReducer(gate, action);
     if (next.step === 'kept' && pending) {
-      addItem(
+      offerForCheck(
         pending.processed.file,
         pending.quality.reasons.map((r) => findingFor(r, pending.quality)),
       );
@@ -136,6 +142,26 @@ export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, 
       return;
     }
     setGate(next);
+  }
+
+  /** Screen A, Next: the photo becomes a page, with the time of its photo check tick. */
+  function confirmCandidate() {
+    if (!candidate?.ticked) return;
+    const item: PageItem = { ...candidate.item, qualityConfirmedAt: new Date().toISOString() };
+    if (pages.length >= MAX_PAGES) {
+      URL.revokeObjectURL(item.url);
+    } else {
+      setPages((prev) => (prev.length >= MAX_PAGES ? prev : [...prev, item]));
+      setSelectedId(item.id);
+    }
+    setCandidate(null);
+  }
+
+  /** Screen A, Retake: the photo is dropped (a new one needs a new tick) and the camera opens again. */
+  function retakeCandidate() {
+    if (candidate) URL.revokeObjectURL(candidate.item.url);
+    setCandidate(null);
+    inputRef.current?.click();
   }
 
   function move(index: number, delta: -1 | 1) {
@@ -176,17 +202,92 @@ export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, 
   }
 
   const full = pages.length >= MAX_PAGES;
-  const zoomItem = pages.find((p) => p.id === zoomId);
-  const zoomIndex = zoomItem ? pages.indexOf(zoomItem) : -1;
-  // The newest page unless one was picked; falls back to the newest when the picked one is gone.
-  const previewItem = pages.find((p) => p.id === previewId) ?? pages[pages.length - 1];
-  const previewIndex = previewItem ? pages.indexOf(previewItem) : -1;
-  // Read through effectiveTick: any add, remove, reorder or undo-restore resets the tick (D3).
-  const ticked = effectiveTick(tick, pages);
-  const sendable = canSend(pages, tick);
+  // Read through effectiveSignature: any add, remove, reorder or undo-restore resets the tick (SPEC 24.6).
+  const signed = effectiveSignature(signature, pages);
+  const sendable = canSend(pages, signature);
+
+  function send() {
+    const claim = buildAttestation(moment, pages, signature, new Date().toISOString());
+    if (claim) onSend(claim);
+  }
+
+  let screen: React.ReactNode;
+  if (candidate) {
+    screen = (
+      <PhotoCheckScreen
+        key={candidate.item.id}
+        item={candidate.item}
+        pageNumber={pages.length + 1}
+        ticked={candidate.ticked}
+        onTick={(checked) => setCandidate((prev) => (prev ? { ...prev, ticked: checked } : prev))}
+        onNext={confirmCandidate}
+        onRetake={retakeCandidate}
+        busy={preparing}
+      />
+    );
+  } else if (pages.length > 0) {
+    screen = (
+      <PagesScreen
+        pages={pages}
+        selectedId={selectedId}
+        onSelect={setSelectedId}
+        onMove={move}
+        onRemove={remove}
+        removedNotice={removed !== null}
+        onUndo={undo}
+        signed={signed}
+        onSign={(checked) =>
+          setSignature({ ticked: checked, pagesKey: pagesKey(pages), at: checked ? new Date().toISOString() : null })
+        }
+        onAddPage={() => inputRef.current?.click()}
+        onSend={send}
+        moment={moment}
+        sending={sending}
+        preparing={preparing}
+        photoFailed={failed}
+        errorKey={errorKey}
+        full={full}
+        sendable={sendable}
+      />
+    );
+  } else {
+    screen = (
+      <FieldScreen
+        bodyProps={{ 'data-testid': 'empty-screen' }}
+        primary={
+          <Button onClick={() => inputRef.current?.click()} disabled={!linkReady || preparing}>
+            <Camera aria-hidden="true" size={24} />
+            {t('takePhoto')}
+          </Button>
+        }
+      >
+        <h1 className="text-xl font-semibold">{t('emptyHeading')}</h1>
+        <p className="text-lg">{t('emptyBody')}</p>
+        {removed ? (
+          <div role="status" className="flex items-center justify-between gap-2 rounded-lg bg-panel px-3">
+            <span className="text-base">{t('pageRemoved')}</span>
+            <Button variant="secondary" block={false} onClick={undo}>
+              {t('undo')}
+            </Button>
+          </div>
+        ) : null}
+        {failed ? (
+          <p role="alert" className="rounded-lg bg-bad-bg p-3 text-base text-bad">
+            {t('photoFailed')}
+          </p>
+        ) : null}
+        {preparing ? (
+          <p role="status" className="flex items-center gap-2 text-lg">
+            <LoaderCircle aria-hidden="true" size={24} className="animate-spin" />
+            {t('preparingPhoto')}
+          </p>
+        ) : null}
+      </FieldScreen>
+    );
+  }
 
   return (
-    <section className="flex flex-col gap-6">
+    <>
       <input
         ref={inputRef}
         type="file"
@@ -197,171 +298,8 @@ export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, 
         tabIndex={-1}
         aria-hidden="true"
       />
-
-      {pages.length === 0 ? (
-        <>
-          <div>
-            <h1 className="text-2xl font-semibold">{t('emptyHeading')}</h1>
-            <p className="mt-2 text-lg">{t('emptyBody')}</p>
-          </div>
-          <Button onClick={() => inputRef.current?.click()} disabled={!linkReady || preparing}>
-            <Camera aria-hidden="true" size={24} />
-            {t('takePhoto')}
-          </Button>
-        </>
-      ) : (
-        <>
-          {previewItem ? (
-            <PhotoPreview
-              key={previewItem.id}
-              src={previewItem.url}
-              pageNumber={previewIndex + 1}
-              onOpenFullScreen={() => setZoomId(previewItem.id)}
-            />
-          ) : null}
-
-          <ul className="flex flex-col gap-3">
-            {pages.map((item, i) => (
-              <li
-                key={item.id}
-                data-file-name={item.file.name}
-                className="flex flex-col gap-2 rounded-lg bg-panel p-3"
-              >
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewId(item.id)}
-                    aria-label={t('previewPage', { n: i + 1 })}
-                    aria-pressed={item.id === previewItem?.id}
-                    className={`h-24 w-24 shrink-0 overflow-hidden rounded-lg border-2 bg-surface ${
-                      item.id === previewItem?.id ? 'border-4 border-ink' : 'border-line'
-                    }`}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
-                    <img src={item.url} alt="" className="h-full w-full object-cover" />
-                  </button>
-                  <div className="flex flex-col gap-1">
-                    <p className="text-lg font-semibold">{t('pageOf', { n: i + 1, total: pages.length })}</p>
-                    {item.findings.length > 0 ? (
-                      <p className="text-base text-warn">
-                        {t('pageQualityWarning', {
-                          reasons: item.findings
-                            .map((f) => (f.reason in REASON_KEY ? t(REASON_KEY[f.reason as QualityReason]) : f.reason))
-                            .join(', '),
-                        })}
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    variant="secondary"
-                    block={false}
-                    className="flex-1 px-2"
-                    disabled={sending || i === 0}
-                    onClick={() => move(i, -1)}
-                  >
-                    <ChevronUp aria-hidden="true" size={22} />
-                    {t('moveUp')}
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    block={false}
-                    className="flex-1 px-2"
-                    disabled={sending || i === pages.length - 1}
-                    onClick={() => move(i, 1)}
-                  >
-                    <ChevronDown aria-hidden="true" size={22} />
-                    {t('moveDown')}
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    block={false}
-                    className="flex-1 px-2"
-                    disabled={sending}
-                    onClick={() => remove(i)}
-                  >
-                    <Trash2 aria-hidden="true" size={22} />
-                    {t('remove')}
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          <div className="flex flex-col gap-2">
-            <Button variant="secondary" onClick={() => inputRef.current?.click()} disabled={full || sending || preparing}>
-              <Camera aria-hidden="true" size={24} />
-              {t('addPage')}
-            </Button>
-            {full ? <p className="text-base text-ink-muted">{t('maxPages')}</p> : null}
-          </div>
-
-          <AttestationPanel
-            moment={moment}
-            ticked={ticked}
-            disabled={sending}
-            onChange={(checked) =>
-              setTick({ ticked: checked, pagesKey: pagesKey(pages), at: checked ? new Date().toISOString() : null })
-            }
-          />
-
-          {!sendable ? (
-            <p role="status" data-testid="send-hint" className="text-lg font-semibold text-warn">
-              {t('attestTickBox')}
-            </p>
-          ) : null}
-
-          {errorKey ? (
-            <p role="alert" className="rounded-lg bg-bad-bg p-4 text-lg text-bad">
-              {t(errorKey)}
-            </p>
-          ) : null}
-
-          <Button
-            onClick={() => onSend(buildAttestation(moment, tick.at ?? new Date().toISOString()))}
-            disabled={sending || preparing || !sendable}
-          >
-            {t('sendCmr', { n: pages.length })}
-          </Button>
-        </>
-      )}
-
-      {failed ? (
-        <p role="alert" className="rounded-lg bg-bad-bg p-4 text-lg text-bad">
-          {t('photoFailed')}
-        </p>
-      ) : null}
-
-      {preparing ? (
-        <p role="status" className="flex items-center gap-2 text-lg">
-          <LoaderCircle aria-hidden="true" size={24} className="animate-spin" />
-          {t('preparingPhoto')}
-        </p>
-      ) : null}
-
+      {screen}
       <QualitySheet state={gate} onAction={onGateAction} />
-
-      {removed ? (
-        <div
-          role="status"
-          className="fixed inset-x-0 bottom-0 z-10 mx-auto flex w-full max-w-[480px] items-center justify-between gap-2 border-t-2 border-ink bg-surface p-3"
-        >
-          <span className="text-lg">{t('pageRemoved')}</span>
-          <Button variant="secondary" block={false} onClick={undo}>
-            {t('undo')}
-          </Button>
-        </div>
-      ) : null}
-
-      {zoomItem ? (
-        <ZoomViewer
-          src={zoomItem.url}
-          alt={t('pageAlt', { n: zoomIndex + 1 })}
-          open
-          onClose={() => setZoomId(null)}
-        />
-      ) : null}
-    </section>
+    </>
   );
 }

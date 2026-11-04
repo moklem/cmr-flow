@@ -10,6 +10,8 @@ type Props = {
   hint?: ReactNode;
   /** When given, the screen root is a `<form>` (the primary button is then the submit button). */
   formProps?: FormHTMLAttributes<HTMLFormElement>;
+  /** Tight spacing for the photo screens that give the photo every spare pixel. */
+  compact?: boolean;
   /** Screen specific test hooks on the body; every body also carries data-screen-body for the no-scroll check. */
   bodyProps?: { 'data-testid'?: string; 'data-file-name'?: string; 'aria-live'?: 'polite' };
 };
@@ -20,14 +22,14 @@ type Props = {
  * same on every screen and the thumb finds it at the same place (SPEC 24.6). The body must fit
  * without scrolling; its overflow-y-auto is only a safety net for extreme font scaling.
  */
-export function FieldScreen({ children, primary, secondary, hint, formProps, bodyProps }: Props) {
+export function FieldScreen({ children, primary, secondary, hint, formProps, bodyProps, compact }: Props) {
   const inner = (
     <>
       <div
         {...bodyProps}
         data-screen-body=""
         data-testid={bodyProps?.['data-testid'] ?? 'screen-body'}
-        className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-2"
+        className={`flex min-h-0 flex-1 flex-col overflow-y-auto ${compact ? 'gap-2' : 'gap-3 pb-2'}`}
       >
         {children}
       </div>
