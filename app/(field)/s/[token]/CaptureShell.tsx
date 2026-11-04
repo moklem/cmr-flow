@@ -20,6 +20,7 @@ import {
   setActorName,
   subscribeActorName,
 } from '@/lib/client/device';
+import { getStoredContact, syncContact } from '@/lib/client/contact';
 import { discardCapture, drain, enqueueCapture, markSeen } from '@/lib/client/queue';
 import type { AttestationClaim, PageItem, StoredPage } from '@/lib/client/types';
 
@@ -76,6 +77,25 @@ export function CaptureShell() {
       cancelled = true;
     };
   }, [token]);
+
+  // A contact that could not be sent yet (offline, server hiccup) is retried when the page opens,
+  // when the signal returns and when the app comes back to the front (SPEC 24.8). It is never lost.
+  useEffect(() => {
+    const retry = () => {
+      const c = getStoredContact();
+      if (c && !c.synced) void syncContact();
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') retry();
+    };
+    retry();
+    window.addEventListener('online', retry);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('online', retry);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
 
   // Reopening the page after a capture was sent in the background: show its receipt once.
   if (activeKey === null && stepOverride === null && pages.length === 0) {
