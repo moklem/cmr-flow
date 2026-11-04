@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addPhoto, captureToken, recordByPublicId, tickAttestation } from './helpers';
+import { addPhoto, captureToken, expectNoVerticalScroll, recordByPublicId, tickSignature } from './helpers';
 
 // The post-send flow in German (EN and DE are complete in Phase 1): the done screen right after Send
 // and the status page. There is no processing or confirm screen any more (SPEC 24.4). The copy is
@@ -7,6 +7,8 @@ import { addPhoto, captureToken, recordByPublicId, tickAttestation } from './hel
 // has German strings.
 test.describe('field flow in German', () => {
   test('done screen and the status page', async ({ page }) => {
+    // The smallest phone and the longest copy: German must not scroll either (SPEC 24.6).
+    await page.setViewportSize({ width: 360, height: 640 });
     await page.goto('/s/' + captureToken());
     await page.getByRole('radio', { name: 'Deutsch' }).click();
     await page.getByLabel('Ihr Name').fill('Deutscher Fahrer');
@@ -14,15 +16,23 @@ test.describe('field flow in German', () => {
     await page.getByRole('button', { name: 'Weiter' }).click();
     await addPhoto(page, 'de-flow.jpg');
 
-    // The driver's confirmation in German: heading, label with box 24, explanation and the hint.
-    await expect(page.getByRole('heading', { name: 'Vor dem Senden' })).toBeVisible();
-    await expect(page.getByTestId('attest-checkbox')).toBeVisible();
+    // Screen A in German: heading, a requirement, the box label and the hint.
+    await expect(page.getByRole('heading', { name: 'Foto prüfen' })).toBeVisible();
+    await expect(page.getByRole('listitem').filter({ hasText: 'Text ist scharf' })).toBeVisible();
+    await expect(page.locator('label').filter({ hasText: 'Mein Foto erfüllt diese Anforderungen' })).toBeVisible();
+    await expect(page.getByTestId('check-hint')).toHaveText('Zum Weiter das Kästchen anhaken');
+    await expectNoVerticalScroll(page, 'Foto prüfen (DE)');
+    await page.getByTestId('quality-checkbox').check();
+    await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+
+    // Screen B in German: signature label with box 24, the send hint, Send.
+    await expect(page.getByRole('heading', { name: 'Seiten und Unterschrift' })).toBeVisible();
     await expect(page.locator('label').filter({ hasText: 'Feld 24' })).toBeVisible();
-    await expect(page.getByText('Das Büro liest das Dokument und prüft den Inhalt.')).toBeVisible();
     const send = page.getByRole('button', { name: /CMR senden/ });
     await expect(send).toBeDisabled();
-    await expect(page.getByTestId('send-hint')).toHaveText('Zum Senden das Kästchen anhaken');
-    await tickAttestation(page);
+    await expect(page.getByTestId('send-hint')).toHaveText('Zum Senden das Unterschrift-Kästchen anhaken');
+    await expectNoVerticalScroll(page, 'Seiten und Unterschrift (DE)');
+    await tickSignature(page);
     await send.click();
 
     // The receipt appears right after Send: no waiting screen and no confirm screen.

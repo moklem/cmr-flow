@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { addPhoto, reachPages, tickAttestation, withDb } from './helpers';
+import { addPage, reachPages, tickSignature, withDb } from './helpers';
 
 const RECEIPT = /CMR-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}/;
 
@@ -40,10 +40,10 @@ test.describe('offline capture queue', () => {
     context,
   }) => {
     await reachPages(page);
-    await addPhoto(page, 'offline.jpg');
+    await addPage(page, 'offline.jpg');
 
     await context.setOffline(true);
-    await tickAttestation(page);
+    await tickSignature(page);
     await page.getByRole('button', { name: /Send CMR/ }).click();
 
     await expect(page.getByRole('status').filter({ hasText: 'Waiting for signal. We will send this automatically.' })).toBeVisible();
@@ -78,7 +78,7 @@ test.describe('offline capture queue', () => {
 
   test('a lost response is retried with the same captureKey and creates exactly one record', async ({ page }) => {
     await reachPages(page);
-    await addPhoto(page, 'lost-response.jpg');
+    await addPage(page, 'lost-response.jpg');
 
     const statuses: number[] = [];
     await page.route('**/api/internal/captures', async (route) => {
@@ -92,7 +92,7 @@ test.describe('offline capture queue', () => {
       }
     });
 
-    await tickAttestation(page);
+    await tickSignature(page);
     await page.getByRole('button', { name: /Send CMR/ }).click();
     await expect(page.getByText('Could not reach the server.')).toBeVisible();
     await expect(page.getByText(RECEIPT)).toHaveCount(0);

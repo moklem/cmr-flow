@@ -2,7 +2,18 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
-import { addPhoto, captureToken, pageOrder, reachPages, sendAndGetReceipt, waitForRecord, withDb } from './helpers';
+import {
+  addPage,
+  addPhoto,
+  captureToken,
+  confirmPhoto,
+  pageOrder,
+  reachPages,
+  sendAndGetReceipt,
+  smallTargets,
+  waitForRecord,
+  withDb,
+} from './helpers';
 
 test.describe('capture flow', () => {
   test('moment is preselected, pages can be reordered, removed and restored', async ({ page }) => {
@@ -18,16 +29,22 @@ test.describe('capture flow', () => {
     );
     await page.getByRole('button', { name: 'Next' }).click();
 
-    for (const name of ['a.jpg', 'b.jpg', 'c.jpg']) await addPhoto(page, name);
+    await addPage(page, 'a.jpg');
+    for (const name of ['b.jpg', 'c.jpg']) {
+      await page.getByRole('button', { name: 'Add another page' }).click();
+      await addPage(page, name);
+    }
     expect(await pageOrder(page)).toEqual(['a.jpg', 'b.jpg', 'c.jpg']);
 
-    // Page 3 up: a, c, b
-    await page.getByRole('listitem').nth(2).getByRole('button', { name: 'Move up' }).click();
+    // Select page 3 and move it earlier: a, c, b
+    await page.getByRole('button', { name: 'Show page 3' }).click();
+    await page.getByRole('button', { name: 'Earlier' }).click();
     expect(await pageOrder(page)).toEqual(['a.jpg', 'c.jpg', 'b.jpg']);
-    await expect(page.getByRole('listitem').nth(0).getByText('Page 1 of 3')).toBeVisible();
+    await page.getByRole('button', { name: 'Show page 1' }).click();
+    await expect(page.getByText('Page 1 of 3')).toBeVisible();
 
-    // Remove page 1, then undo within 6 s: back to a, c, b
-    await page.getByRole('listitem').nth(0).getByRole('button', { name: 'Remove' }).click();
+    // Remove selected page 1, then undo within 6 s: back to a, c, b
+    await page.getByRole('button', { name: 'Remove' }).click();
     await expect(page.getByText('Page removed.')).toBeVisible();
     expect(await pageOrder(page)).toEqual(['c.jpg', 'b.jpg']);
     await page.getByRole('button', { name: 'Undo' }).click();
@@ -35,23 +52,14 @@ test.describe('capture flow', () => {
     await expect(page.getByText('Page removed.')).toBeHidden();
 
     // Fourth page disables Add another page
-    await addPhoto(page, 'd.jpg');
+    await page.getByRole('button', { name: 'Add another page' }).click();
+    await addPage(page, 'd.jpg');
     await expect(page.getByRole('button', { name: 'Add another page' })).toBeDisabled();
     await expect(page.getByText('Maximum 4 pages')).toBeVisible();
 
     // Touch targets in the field flow (UI-SPEC: at least 48 px). The checkbox itself is small by
     // design; its whole label row is the touch target (SPEC 24.5), so the row is measured instead.
-    const small = await page.evaluate(() => {
-      const out: string[] = [];
-      const targets = 'button, a[href], input:not([type=file]):not([type=checkbox]), [role=radio], label:has(input[type=checkbox])';
-      for (const el of document.querySelectorAll<HTMLElement>(targets)) {
-        const r = el.getBoundingClientRect();
-        if (r.width === 0 || r.height === 0) continue;
-        if (r.height < 47.5 || r.width < 47.5) out.push(`${el.tagName} ${el.textContent?.trim()} ${r.width}x${r.height}`);
-      }
-      return out;
-    });
-    expect(small).toEqual([]);
+    expect(await smallTargets(page)).toEqual([]);
   });
 
   test('language and name survive a reload', async ({ page }) => {
@@ -89,9 +97,11 @@ test.describe('capture flow', () => {
     await expect(sheet.getByRole('button', { name: 'Retake photo' })).toBeFocused();
     await expect(sheet.getByRole('button', { name: 'Send anyway' })).toBeVisible();
     await expect(page.locator('li[data-file-name]')).toHaveCount(0);
+    await expect(page.getByTestId('photo-check')).toHaveCount(0);
     await sheet.getByRole('button', { name: 'Retake photo' }).click();
     await expect(sheet).toBeHidden();
     await expect(page.locator('li[data-file-name]')).toHaveCount(0);
+    await expect(page.getByTestId('photo-check')).toHaveCount(0);
 
     // Escape means Retake, too.
     await pick();
@@ -99,6 +109,7 @@ test.describe('capture flow', () => {
     await page.keyboard.press('Escape');
     await expect(sheet).toBeHidden();
     await expect(page.locator('li[data-file-name]')).toHaveCount(0);
+    await expect(page.getByTestId('photo-check')).toHaveCount(0);
 
     // Send anyway alone adds nothing: a second, explicit step follows.
     await pick();
@@ -107,12 +118,18 @@ test.describe('capture flow', () => {
     await expect(keep).toBeVisible();
     await expect(keep.getByRole('button', { name: 'Retake photo' })).toBeFocused();
     await expect(page.locator('li[data-file-name]')).toHaveCount(0);
+    await expect(page.getByTestId('photo-check')).toHaveCount(0);
 
-    // Yes, keep this photo adds it, with a visible quality warning.
+    // Yes, keep this photo shows it on the photo check screen with a visible quality warning; it is
+    // a page only after the photo tick and Next, and the warning stays visible on the pages screen.
     await keep.getByRole('button', { name: 'Yes, keep this photo' }).click();
-    const item = page.locator('li[data-file-name="blurred.jpg"]');
-    await expect(item).toHaveCount(1);
-    await expect(item.getByText('Quality check failed:')).toBeVisible();
+    const check = page.locator('[data-testid="photo-check"][data-file-name="blurred.jpg"]');
+    await expect(check).toBeVisible();
+    await expect(check.getByText('Quality check failed:')).toBeVisible();
+    await expect(page.locator('li[data-file-name]')).toHaveCount(0);
+    await confirmPhoto(page);
+    await expect(page.locator('li[data-file-name="blurred.jpg"]')).toHaveCount(1);
+    await expect(page.getByTestId('pages-screen').getByText('Quality check failed:')).toBeVisible();
 
     const publicId = await sendAndGetReceipt(page);
     const payload = await withDb(async (db) => {

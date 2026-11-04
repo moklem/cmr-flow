@@ -22,9 +22,24 @@ export async function reachPages(page: Page, query = ''): Promise<void> {
   await page.getByRole('button', { name: 'Next' }).click();
 }
 
+/** Picks a photo; it passes the automatic gate and lands on Screen A (photo check), NOT yet confirmed. */
 export async function addPhoto(page: Page, name: string, buffer: Buffer = SAMPLE): Promise<void> {
   await page.locator('input[type=file]').setInputFiles({ name, mimeType: 'image/jpeg', buffer });
-  await expect(page.locator(`li[data-file-name="${name}"]`)).toHaveCount(1, { timeout: 15000 });
+  await expect(page.locator(`[data-testid="photo-check"][data-file-name="${name}"]`)).toBeVisible({ timeout: 15000 });
+}
+
+/** Screen A: tick the photo check box and click Next; lands on Screen B (pages and signature). */
+export async function confirmPhoto(page: Page): Promise<void> {
+  await page.getByTestId('quality-checkbox').check();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.getByTestId('pages-screen')).toBeVisible();
+}
+
+/** Takes a photo and confirms it on Screen A; the page is then a thumbnail on Screen B. */
+export async function addPage(page: Page, name: string, buffer: Buffer = SAMPLE): Promise<void> {
+  await addPhoto(page, name, buffer);
+  await confirmPhoto(page);
+  await expect(page.locator(`li[data-file-name="${name}"]`)).toHaveCount(1);
 }
 
 export const pageOrder = (page: Page) =>
@@ -47,30 +62,78 @@ export function fixtureImage(stem: string): Buffer {
   return readFileSync(path.resolve('fixtures/cmr-images', `${stem}.jpg`));
 }
 
-/** Ticks the driver's one confirmation (readable and signed, SPEC 24.5) so that Send is enabled. */
-export async function tickAttestation(page: Page): Promise<void> {
-  await page.getByTestId('attest-checkbox').check();
+/** Screen B: ticks the signature box (SPEC 24.6) so that Send is enabled. */
+export async function tickSignature(page: Page): Promise<void> {
+  await page.getByTestId('signature-checkbox').check();
 }
 
 /**
- * Checks the whole-photo preview and loupe, shows that Send waits for the one confirmation, ticks
- * it, clicks Send CMR and returns the receipt number from the done screen. The receipt appears as
- * soon as the upload is acknowledged (or, offline, once it was sent); this never waits for the
- * extraction (SPEC 24.4).
+ * Walks the photo check (Screen A, if it is showing) and the pages and signature screen (Screen B):
+ * shows that Next and Send wait for their ticks, clicks Send CMR and returns the receipt number from
+ * the done screen. The receipt appears as soon as the upload is acknowledged (or, offline, once it
+ * was sent); this never waits for the extraction (SPEC 24.4).
  */
 export async function sendAndGetReceipt(page: Page): Promise<string> {
-  await expect(page.getByTestId('photo-preview')).toBeVisible();
-  await expect(page.getByTestId('photo-loupe')).toBeVisible();
+  const screenA = page.getByTestId('photo-check');
+  const screenB = page.getByTestId('pages-screen');
+  await expect(screenA.or(screenB)).toBeVisible({ timeout: 15_000 });
+  if (await screenA.isVisible()) {
+    await expect(page.getByTestId('photo-preview')).toBeVisible();
+    await expect(page.getByTestId('photo-loupe')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
+    await expect(page.getByTestId('check-hint')).toBeVisible();
+    await confirmPhoto(page);
+  }
   const send = page.getByRole('button', { name: /Send CMR/ });
   await expect(send).toBeDisabled();
   await expect(page.getByTestId('send-hint')).toBeVisible();
-  await tickAttestation(page);
+  await tickSignature(page);
   await expect(page.getByTestId('send-hint')).toHaveCount(0);
   await expect(send).toBeEnabled();
   await send.click();
   const receipt = page.getByTestId('receipt-number');
   await expect(receipt).toBeVisible({ timeout: 15_000 });
   return (await receipt.textContent())!.trim();
+}
+
+/** Fails when the page or the screen body scrolls vertically (SPEC 24.6: drivers never scroll). */
+export async function expectNoVerticalScroll(page: Page, label: string): Promise<void> {
+  const m = await page.evaluate(() => {
+    const doc = document.scrollingElement!;
+    const body = document.querySelector<HTMLElement>('[data-screen-body]');
+    return {
+      docScroll: doc.scrollHeight,
+      inner: window.innerHeight,
+      bodyScroll: body?.scrollHeight ?? 0,
+      bodyClient: body?.clientHeight ?? 0,
+    };
+  });
+  expect(m.docScroll, `${label}: document scrollHeight ${m.docScroll} vs innerHeight ${m.inner}`).toBeLessThanOrEqual(m.inner);
+  expect(m.bodyScroll, `${label}: screen body scrollHeight ${m.bodyScroll} vs clientHeight ${m.bodyClient}`).toBeLessThanOrEqual(
+    m.bodyClient + 1,
+  );
+}
+
+/** Bottom edge (CSS px) of the visible button or link with this accessible name. */
+export async function primaryBottom(page: Page, name: string | RegExp): Promise<number> {
+  const box = await page.getByRole('button', { name }).boundingBox();
+  if (!box) throw new Error(`no button ${String(name)} on screen`);
+  return box.y + box.height;
+}
+
+/** Touch targets under 48 px (checkboxes are measured through their label row, SPEC 24.5). */
+export async function smallTargets(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const out: string[] = [];
+    const targets =
+      'button, a[href], input:not([type=file]):not([type=checkbox]), [role=radio], label:has(input[type=checkbox])';
+    for (const el of document.querySelectorAll<HTMLElement>(targets)) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      if (r.height < 47.5 || r.width < 47.5) out.push(`${el.tagName} ${el.textContent?.trim()} ${r.width}x${r.height}`);
+    }
+    return out;
+  });
 }
 
 /** Polls the database until the extraction pipeline finished and the record has the review status. */
