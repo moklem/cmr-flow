@@ -70,6 +70,16 @@
     "PICKUP": "Pickup",
     "TERMINAL_ARRIVAL": "Terminal arrival"
   },
+  "attestation": {
+    "heading": "Driver confirmed",
+    "quality": "Photo readable and complete",
+    "signedDelivery": "Signed and stamped by the receiver (box 24)",
+    "signedPickup": "Signed by sender and driver (boxes 22 and 23)",
+    "by": "{name}, {time}, {moment}",
+    "claimNote": "This is the driver's statement, not a check of the document.",
+    "mismatch": "The driver confirmed it is signed, but no receiver signature or stamp was detected in box 24.",
+    "none": "No driver confirmation recorded"
+  },
   "status": {
     "NONE": "Not started",
     "PROCESSING": "Processing",

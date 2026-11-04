@@ -70,6 +70,16 @@
     "PICKUP": "Abholung",
     "TERMINAL_ARRIVAL": "Ankunft Terminal"
   },
+  "attestation": {
+    "heading": "Vom Fahrer bestätigt",
+    "quality": "Foto lesbar und vollständig",
+    "signedDelivery": "Vom Empfänger unterschrieben und gestempelt (Feld 24)",
+    "signedPickup": "Von Absender und Fahrer unterschrieben (Felder 22 und 23)",
+    "by": "{name}, {time}, {moment}",
+    "claimNote": "Das ist die Angabe des Fahrers, keine Prüfung des Dokuments.",
+    "mismatch": "Der Fahrer hat bestätigt, dass unterschrieben ist, aber in Feld 24 wurde keine Unterschrift und kein Stempel des Empfängers erkannt.",
+    "none": "Keine Bestätigung des Fahrers erfasst"
+  },
   "status": {
     "NONE": "Nicht gestartet",
     "PROCESSING": "In Bearbeitung",

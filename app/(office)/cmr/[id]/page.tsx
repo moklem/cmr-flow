@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { AuditTab } from '@/components/office/AuditTab';
+import { DriverAttestation } from '@/components/office/DriverAttestation';
 import { FieldGrid } from '@/components/office/FieldGrid';
 import { FlagsTab, type StoredFlag } from '@/components/office/FlagsTab';
 import { OrderPanel, type Candidate, type MatchStatusName } from '@/components/office/OrderPanel';
@@ -9,6 +10,7 @@ import { RecordHeader } from '@/components/office/RecordHeader';
 import type { ReviewStatusName } from '@/components/office/StatusChip';
 import { VersionsTab } from '@/components/office/VersionsTab';
 import { requireOfficePage } from '@/lib/auth/dal';
+import { readAttestation, signedClaimMismatch } from '@/lib/cmr/attestation';
 import { verifyRecord } from '@/lib/cmr/chain-loader';
 import { loadHistory } from '@/lib/cmr/history';
 import { cmrFieldsSchema } from '@/lib/cmr/schema';
@@ -40,6 +42,7 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
       id: true,
       publicId: true,
       origin: true,
+      meta: true,
       captureMoment: true,
       reviewStatus: true,
       flags: true,
@@ -78,6 +81,12 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
   }
 
   const flags = readFlags(record.flags);
+  const attestation = readAttestation(record.meta);
+  const mismatch = signedClaimMismatch({
+    captureMoment: record.captureMoment,
+    attestation,
+    flagCodes: record.flagCodes,
+  });
   const blocked = record.flagCodes.some((c) => FLAG_SEVERITY[c as FlagCode] === 'block');
 
   // The stored data of the current version drives the field grid. A record that is still being read
@@ -179,6 +188,7 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
         flagCodes={record.flagCodes}
         blocked={blocked}
       />
+      <DriverAttestation attestation={attestation} mismatch={mismatch} origin={record.origin} />
       <div className="grid grid-cols-12 gap-8" style={{ minWidth: 960 }}>
         <div className="col-span-5 self-start lg:sticky lg:top-8">
           <PageImages pages={record.files.map((f) => ({ id: f.id, page: f.page ?? 0 }))} publicId={record.publicId} />
