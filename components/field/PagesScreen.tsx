@@ -73,10 +73,18 @@ export function PagesScreen({
         ) : undefined
       }
       secondary={
-        <Button variant="secondary" onClick={onAddPage} disabled={full || sending || preparing}>
-          <Camera aria-hidden="true" size={24} />
-          {t('addPage')}
-        </Button>
+        <label className="flex min-h-12 items-center gap-3 text-base leading-tight font-semibold">
+          <input
+            type="checkbox"
+            data-testid="signature-checkbox"
+            required
+            checked={signed}
+            disabled={sending}
+            onChange={(e) => onSign(e.target.checked)}
+            className="h-7 w-7 shrink-0 accent-accent"
+          />
+          <span>{t(signatureTextKey(moment))}</span>
+        </label>
       }
       primary={
         <Button onClick={onSend} disabled={sending || preparing || !sendable}>
@@ -189,18 +197,10 @@ export function PagesScreen({
         </p>
       ) : null}
 
-      <label className="flex min-h-12 items-center gap-3 text-base leading-tight font-semibold">
-        <input
-          type="checkbox"
-          data-testid="signature-checkbox"
-          required
-          checked={signed}
-          disabled={sending}
-          onChange={(e) => onSign(e.target.checked)}
-          className="h-7 w-7 shrink-0 accent-accent"
-        />
-        <span>{t(signatureTextKey(moment))}</span>
-      </label>
+      <Button variant="secondary" onClick={onAddPage} disabled={full || sending || preparing}>
+        <Camera aria-hidden="true" size={24} />
+        {t('addPage')}
+      </Button>
     </FieldScreen>
   );
 }
