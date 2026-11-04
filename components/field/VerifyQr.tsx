@@ -42,7 +42,7 @@ export function VerifyQr({ viewUrl }: Props) {
       href={viewUrl}
       className="mx-auto flex w-fit flex-col items-center gap-2 rounded-lg border-2 border-line bg-white p-2"
     >
-      <span className="block h-[min(14rem,26dvh)] w-[min(14rem,26dvh)] bg-white">
+      <span className="block h-[max(8rem,min(14rem,calc(100dvh_-_30.5rem)))] w-[max(8rem,min(14rem,calc(100dvh_-_30.5rem)))] bg-white">
         {encoded ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -52,7 +52,7 @@ export function VerifyQr({ viewUrl }: Props) {
             alt={t('qrAlt')}
             width={224}
             height={224}
-            className="h-[min(14rem,26dvh)] w-[min(14rem,26dvh)]"
+            className="h-[max(8rem,min(14rem,calc(100dvh_-_30.5rem)))] w-[max(8rem,min(14rem,calc(100dvh_-_30.5rem)))]"
           />
         ) : null}
       </span>

@@ -151,6 +151,7 @@ export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, 
     if (pages.length >= MAX_PAGES) {
       URL.revokeObjectURL(item.url);
     } else {
+      setSignature(EMPTY_SIGNATURE);
       setPages((prev) => (prev.length >= MAX_PAGES ? prev : [...prev, item]));
       setSelectedId(item.id);
     }
@@ -165,6 +166,7 @@ export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, 
   }
 
   function move(index: number, delta: -1 | 1) {
+    setSignature(EMPTY_SIGNATURE);
     setPages((prev) => {
       const target = index + delta;
       if (target < 0 || target >= prev.length) return prev;
@@ -180,6 +182,7 @@ export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, 
     const item = pages[index];
     if (!item) return;
     finalizeRemoved();
+    setSignature(EMPTY_SIGNATURE);
     setPages((prev) => prev.filter((p) => p.id !== item.id));
     const entry = { item, index };
     removedRef.current = entry;
@@ -194,6 +197,7 @@ export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, 
     timerRef.current = null;
     removedRef.current = null;
     setRemoved(null);
+    setSignature(EMPTY_SIGNATURE);
     setPages((prev) => {
       const next = [...prev];
       next.splice(Math.min(entry.index, next.length), 0, entry.item);
@@ -202,7 +206,8 @@ export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, 
   }
 
   const full = pages.length >= MAX_PAGES;
-  // Read through effectiveSignature: any add, remove, reorder or undo-restore resets the tick (SPEC 24.6).
+  // Every page change clears the tick explicitly (an undo that restores the very same list must not
+  // bring an old tick back); reading it through effectiveSignature is the second line of defence.
   const signed = effectiveSignature(signature, pages);
   const sendable = canSend(pages, signature);
 
