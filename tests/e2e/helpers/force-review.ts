@@ -36,6 +36,7 @@ export async function createRecordInReview(
       actorName,
       deviceId: 'e2e-review-device',
       locale: 'en',
+      attestation: JSON.stringify({ qualityOk: true, signed: true, moment: 'delivery_pod', at: new Date().toISOString() }),
       mockScenario: scenario,
       pageSha256: createHash('sha256').update(bytes).digest('hex'),
       pages: { name: 'review.jpg', mimeType: 'image/jpeg', buffer: bytes },

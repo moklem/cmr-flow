@@ -14,7 +14,7 @@ import { FLAG_SEVERITY, type Flag, type FlagCode, type Issue, type Severity } fr
 // no clock, no random sampling (D-16), no environment reads.
 //
 // The system validates, flags and suggests; approval is ALWAYS a clerk action since 2026-11-03
-// (there is no auto-approval and no decision in the result). The model's own confidence only
+// (the result carries no decision at all). The model's own confidence only
 // drives the LOW_CONFIDENCE flag, never an approval (principle 3). The box-24 check uses the
 // document alone: nothing the person at the phone says counts as evidence. Flags are derived on
 // every call, so a re-evaluation can neither drop nor duplicate them.

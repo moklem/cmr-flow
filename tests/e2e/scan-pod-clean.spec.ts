@@ -116,6 +116,9 @@ test.describe('scan POD: clean, approved by a clerk', () => {
       await expect(inboxRow.getByTestId('no-flags-hint')).toHaveText('No flags, ready to check');
 
       await page.getByRole('link', { name: publicId }).click();
+      // The driver confirmation is shown, and with a signature found there is no mismatch line.
+      await expect(page.getByTestId('driver-attestation')).toContainText('Driver confirmed');
+      await expect(page.getByTestId('attestation-mismatch')).toHaveCount(0);
       const approve = page.getByRole('button', { name: 'Approve', exact: true });
       await expect(approve).toBeEnabled();
       await approve.click();

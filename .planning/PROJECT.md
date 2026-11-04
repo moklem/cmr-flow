@@ -2,7 +2,7 @@
 
 ## What This Is
 
-A working prototype of a mobile web app plus back-office API that turns road-freight CMR consignment notes into checked, searchable records the moment DSV first handles them. Module A creates a digital CMR (eCMR-ready) from a DSV order. Module B reads a photo of a paper CMR with a vision AI model, validates it, matches it to the DSV order and flags problems. A route checker says whether a trip can run on the digital CMR alone. A back office handles review, auto-approval, edits and export, and a REST API with signed webhooks connects DSV's systems.
+A working prototype of a mobile web app plus back-office API that turns road-freight CMR consignment notes into checked, searchable records the moment DSV first handles them. Module A creates a digital CMR (eCMR-ready) from a DSV order. Module B reads a photo of a paper CMR with a vision AI model, validates it, matches it to the DSV order and flags problems. A route checker says whether a trip can run on the digital CMR alone. A back office handles review, human approval, edits and export, and a REST API with signed webhooks connects DSV's systems.
 
 It is built by the project team "Efficient Documentation Handling" (TIDE course, University of Antwerp) for case company DSV (Danish logistics group, asset-light road model with subcontracted hauliers). The person holding the phone is usually a subcontracted driver, not a DSV employee. The full requirements live in `docs/SPEC.md`.
 
@@ -22,7 +22,7 @@ Requirement IDs refer to `docs/SPEC.md` (single source of truth); detailed REQ-I
 
 - [ ] **Scaffold (M0):** Next.js + TypeScript strict + Tailwind PWA, Prisma/PostgreSQL, pg-boss, next-intl (EN/DE/NL/PL), Vitest, Playwright, CI, `render.yaml`, `.env.example`
 - [ ] **Core domain (M1):** Prisma schema with immutability triggers, CMR zod schema (§8), canonical JSON + hash-chained audit (FR-T-01..06), data files, route rules engine as pure tested function, 10 seeded orders
-- [ ] **Module B backend (M2):** upload endpoint, Postgres blob storage, extraction worker with mock mode, validation, order matching, flags, auto-approval (FR-B-09..15, 20, 21)
+- [ ] **Module B backend (M2):** upload endpoint, Postgres blob storage, extraction worker with mock mode, validation, order matching, flags, human approval in the back office (FR-B-09..15, 20, 21)
 - [ ] **Module B frontend (M3):** capture, client-side quality checks and preprocessing, offline queue, processing, confirm screen, POD hint, receipt (FR-B-01..08, 16..19)
 - [ ] **Back office (M4):** login, inbox, detail with versions and audit, approve/reject, orders, capture QR codes, KPIs, CSV export (FR-O-01..07)
 - [ ] **Route checker (M5):** ORS geocode and HGV route, Natural Earth countries crossed, overrides, map, verdict banner (FR-R-01..07)
@@ -50,7 +50,7 @@ Requirement IDs refer to `docs/SPEC.md` (single source of truth); detailed REQ-I
 - **Users:** subcontracted drivers (own, often old phones; gloves, sunlight, weak signal; may not speak EN/DE), DSV dock staff, sender/consignee staff using the driver's phone or a scoped link, back-office clerks and admins, DSV IT via API key.
 - **Course context:** University of Antwerp TIDE course (Transport Innovation, Digitalisation and Entrepreneurship). Background material in `Extra Info/` (kickoff, design thinking session, carrier pain-point briefing, CMR process explainer), earlier process maps `cmr-process*.html`, and the technical solution definition PDF.
 - **Existing assets:** `docs/SPEC.md` v1.0, `CLAUDE.md`, `data/ecmr-parties.json` (provided, to be verified against UN Treaty Collection before demo). No code yet (greenfield).
-- **Demo:** 10-minute script in SPEC §21: scan POD → auto-approved; POD with reservations → review; Module A for orders 100001 (red) and 100002 (green) through delivery; API + webhook + `/verify` + tamper demo; KPIs.
+- **Demo:** 10-minute script in SPEC §21: scan POD → driver confirms readable and signed → Needs review → clerk approves; POD with reservations → review; Module A for orders 100001 (red) and 100002 (green) through delivery; API + webhook + `/verify` + tamper demo; KPIs.
 - **Accounts available:** OpenRouteService key and Render account. No Anthropic key: extraction uses OpenRouter (key supplied by the user later), so development runs in `EXTRACTION_MODE=mock` first.
 
 ## Constraints

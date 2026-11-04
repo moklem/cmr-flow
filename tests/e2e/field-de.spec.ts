@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addPhoto, captureToken, recordByPublicId } from './helpers';
+import { addPhoto, captureToken, recordByPublicId, tickAttestation } from './helpers';
 
 // The post-send flow in German (EN and DE are complete in Phase 1): the done screen right after Send
 // and the status page. There is no processing or confirm screen any more (SPEC 24.4). The copy is
@@ -13,7 +13,17 @@ test.describe('field flow in German', () => {
     await page.getByRole('button', { name: 'Weiter' }).click();
     await page.getByRole('button', { name: 'Weiter' }).click();
     await addPhoto(page, 'de-flow.jpg');
-    await page.getByRole('button', { name: /CMR senden/ }).click();
+
+    // The driver's confirmation in German: heading, label with box 24, explanation and the hint.
+    await expect(page.getByRole('heading', { name: 'Vor dem Senden' })).toBeVisible();
+    await expect(page.getByTestId('attest-checkbox')).toBeVisible();
+    await expect(page.locator('label').filter({ hasText: 'Feld 24' })).toBeVisible();
+    await expect(page.getByText('Das Büro liest das Dokument und prüft den Inhalt.')).toBeVisible();
+    const send = page.getByRole('button', { name: /CMR senden/ });
+    await expect(send).toBeDisabled();
+    await expect(page.getByTestId('send-hint')).toHaveText('Zum Senden das Kästchen anhaken');
+    await tickAttestation(page);
+    await send.click();
 
     // The receipt appears right after Send: no waiting screen and no confirm screen.
     await expect(page.getByRole('heading', { name: 'Gesendet. Danke.' })).toBeVisible({ timeout: 15_000 });

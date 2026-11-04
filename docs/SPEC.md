@@ -288,7 +288,7 @@ Box 20 (the CMR statement) is pre-printed. The PDF always prints it; it is not a
   - Laplacian variance on a 512 px downscale for blur
   - mean luminance for too dark or too bright
   - minimum short side of 1000 px
-  The gate is strict (§24.4). On failure the sheet names every failed check and why it matters. *Retake photo* is the primary action and Escape also means retake. Keeping a failed photo takes two deliberate steps: *Send anyway*, then *Yes, keep this photo*. A kept photo shows a visible warning in the page list, is logged as a quality override in the `captured` event and raises `QUALITY_OVERRIDE` in the back office. **The thresholds in `lib/client/quality-thresholds.ts` are still uncalibrated on real phone photos** (calibration is Phase 4); no new numbers were added.
+  The gate is strict (§24.4). On failure the sheet names every failed check and why it matters. *Retake photo* is the primary action and Escape also means retake. Keeping a failed photo takes two deliberate steps: *Send anyway*, then *Yes, keep this photo*. A kept photo shows a visible warning in the page list, is logged as a quality override in the `captured` event and raises `QUALITY_OVERRIDE` in the back office. **The thresholds in `lib/client/quality-thresholds.ts` are still uncalibrated on real phone photos** (calibration is Phase 4); no new numbers were added. After the gate (a photo that passed or was deliberately kept) the driver sees the whole photo, never cropped, with a rectangular 3x loupe at its bottom right, and must tick the one driver confirmation before Send is enabled (§24.5).
 - **FR-B-07 (must)** Client-side preprocessing: fix EXIF orientation, resize so the long side is ≤ 2400 px, JPEG quality 0.85. **Could:** perspective crop.
 - **FR-B-08 (must)** Offline queue: captures go to IndexedDB with status. Upload retries on the `online` event, on app open and with exponential backoff. Use Background Sync where supported, since iOS Safari has none. The UI shows "Waiting for signal – will send automatically".
 
@@ -299,6 +299,8 @@ Box 20 (the CMR statement) is pre-printed. The PDF always prints it; it is not a
   3. writes the audit event `captured`
   4. enqueues `extract`
   5. returns `{publicId, statusUrl}`
+
+  The multipart field `attestation` (JSON `{qualityOk: true, signed: true, moment, at}`) is required: a missing field, a flag that is not `true`, malformed JSON or a `moment` different from the form `moment` is answered with 400 `VALIDATION_ERROR` and creates nothing. It is stored in `CmrRecord.meta` and in the `captured` event (§24.5).
 - **FR-B-10 (must)** The extraction worker calls the OpenRouter chat-completions API (OpenAI-compatible, Claude vision model) with all pages as base64 image parts and a **forced tool call** (`tool_choice` set to the function) whose JSON-schema parameters equal §8, where every leaf is `{value, confidence, source}`. The prompt rules are:
   - Map by **label meaning**, not box number. Name the IRU 2007 and legacy layouts and say that labels may be in any language.
   - Output `null` with `confidence` ≤ 0.2 for unreadable or absent values. **Never guess.**
@@ -328,10 +330,10 @@ Box 20 (the CMR statement) is pre-printed. The PDF always prints it; it is not a
 - **FR-B-15 (must)** After a match, compare the extracted data with the order: consignee, delivery city, packages and weight (±5 %). Mismatches become issues on those fields.
 
 ### 9.5 After sending on the phone
-- **FR-B-16 (must)** No wait: the done screen appears as soon as the upload is acknowledged (or, offline, once the queued capture was sent and acknowledged) and the receipt number is shown. The extraction runs in the background and the driver never sees its result. The status page `/status/{statusToken}` (the unguessable statusToken is the key, never the publicId; SPEC §24.1) polls `GET /api/internal/captures/{statusToken}` and shows *in review*, *approved* or *rejected with the reason* and *Scan again*. The status document carries receipt, capture time, page count and the decision only (§24.4).
-- **FR-B-17 (retired 2026-11-03)** There is no confirm screen on the phone any more. Key fields are checked and corrected only in the back office (office edits, each a new version, §12 and §24.4). The phone neither edits nor acknowledges extracted fields; a subcontracted driver's claims do not enter the record.
+- **FR-B-16 (must)** No wait after Send, and Send is only enabled after the driver's one confirmation (§24.5, "Tick the box to send"): the done screen appears as soon as the upload is acknowledged (or, offline, once the queued capture was sent and acknowledged) and the receipt number is shown. The extraction runs in the background and the driver never sees its result. The status page `/status/{statusToken}` (the unguessable statusToken is the key, never the publicId; SPEC §24.1) polls `GET /api/internal/captures/{statusToken}` and shows *in review*, *approved* or *rejected with the reason* and *Scan again*. The status document carries receipt, capture time, page count and the decision only (§24.4).
+- **FR-B-17 (retired 2026-11-03)** There is no confirm screen on the phone any more. Key fields are checked and corrected only in the back office (office edits, each a new version, §12 and §24.4). The phone neither edits nor acknowledges extracted fields; a subcontracted driver's claims about the fields do not enter the record. (The one confirmation before Send, §24.5, is recorded as a claim, never as field data.)
 - **FR-B-18 (must)** Done screen right after Send: the big receipt number `publicId`, a QR code of the verify link, a *Check status* link to the status page and the text "Keep this number as proof that you submitted the CMR" plus "The office checks the document".
-- **FR-B-19 (must)** No phone hint and no driver input about box 24. The server raises the blocking flag `POD_INCOMPLETE` when a delivery document shows no receiver signature or stamp in box 24 (document evidence from the extraction only; a value typed by a person, source `user`, never counts as evidence). The back office sees the flag and cannot approve the record until a clerk resolves it.
+- **FR-B-19 (must)** No phone hint after Send and no driver input about the content of box 24. The driver's confirmation before Send that the CMR is signed (§24.5) is recorded but never counts as evidence. The server raises the blocking flag `POD_INCOMPLETE` when a delivery document shows no receiver signature or stamp in box 24 (document evidence from the extraction only; a value typed by a person, source `user`, never counts as evidence). The back office sees the flag and cannot approve the record until a clerk resolves it.
 
 ### 9.6 Flags and approval
 Flags: `{code, severity: "info"|"warn"|"block", message, field?}`.
@@ -451,7 +453,7 @@ The result:
   - **Actions:** Approve, Reject (reason required), Download PDF, Copy API link.
 - **FR-O-04 (must)** Orders page: list the seeded orders, create a CMR (Module A), show the linked CMRs.
 - **FR-O-05 (must)** Capture QR codes page: create capture links (label, e.g. "Terminal Venlo – Dock 3") and print an A4 sheet with a big QR code and instructions in 4 languages.
-- **FR-O-06 (must)** KPI header: records today, % auto-approved, median minutes from capture to approval, open reviews by flag.
+- **FR-O-06 (must)** KPI header: records today, median minutes from capture to approval, open reviews by flag.
 - **FR-O-07 (should)** CSV export of the filtered list.
 
 ---
@@ -560,7 +562,7 @@ RETENTION_DAYS=3650
 
 Field (mobile):
 - Language and name
-- Scan: moment → capture → quality gate → pages review → uploading/queued → done/receipt (status page separate: `/status/{statusToken}`)
+- Scan: moment → capture → quality gate → pages review (preview + loupe + driver confirmation) → uploading/queued → done/receipt (status page separate: `/status/{statusToken}`)
 - Driver Module A: overview (paper grid plus route banner) → guided pickup steps → issue → share (QR, email, print) → delivery (box 24) → delivered
 - Verify page
 
@@ -636,7 +638,7 @@ The team adds ≥ 6 real phone photos of **printed fixtures** (not real CMRs) to
 3. **Scan a POD with reservations** → the claims flag in the review queue → approve after a look.
 4. **Module A** for order 100001 (Antwerp): the route banner shows red "Belgium not a party" → print flow. Switch to order 100002: green → sign → QR → the consignee signs box 24 → delivered → a clerk approves.
 5. **API:** `curl` the record plus the webhook log; show the `/verify` chain ✓, run the tamper script, then ✗.
-6. **KPIs:** median minutes to approval and open reviews by flag. "% auto-approved" is no longer meaningful (no auto-approval, §24.4); a replacement metric is open for Phase 3 (FR-O-06 is unchanged for now).
+6. **KPIs:** records today, median minutes from capture to approval and open reviews by flag.
 
 ---
 
@@ -713,4 +715,14 @@ Decided by the user after a walkthrough of the hosted app (quick task 261103-r7w
 - **Removed.** The auto-approval path and the env settings `AUTO_APPROVE` and `AUTO_APPROVE_THRESHOLD` (an old value in a `.env` or on Render is ignored; `CONFIRM_THRESHOLD` stays because it drives `LOW_CONFIDENCE`); `holdApproval`; the phone processing, confirm and POD-hint screens (`ProcessingStep`, `ConfirmStep`, `ConfirmFieldRow`, `PodHint`, `PostSendFlow`) and their client helpers; `POST /api/internal/captures/{statusToken}/confirm` (`lib/cmr/confirm.ts`, `confirm-fields.ts`); the awaiting-phone marker (`lib/cmr/awaiting.ts`, inbox chip, record header chip); `keyFields`, `flags`, `match` and `confirmed` in the phone status document.
 - **Kept dormant, on purpose.** `data.assertions` in the version schema and the version reason `user_confirmed` with its office label: older versions in the live database contain them and are hashed, so removing them would change how those versions parse. The flag code `POD_SIGNATURE_DISPUTED` and its messages: stored flags of older records must still render and filter (no longer raised). The `system_approval_reverted` path in `decideInTx`: a legacy record approved by the system before 2026-11-03 is reverted to NEEDS_REVIEW (event `flag_added`) on its next re-evaluation.
 - **Added.** The strict two-step quality gate; the kernel guard above; a non-binding inbox chip "No flags, ready to check" for review items without any flag (it changes nothing about approval).
-- **Open.** FR-O-06 "% auto-approved" needs a replacement metric in Phase 3; the quality thresholds need calibration on real photos (Phase 4).
+- **Open.** The quality thresholds need calibration on real photos (Phase 4). (FR-O-06 is resolved in 24.5.)
+
+### 24.5 Driver confirms a readable and signed document (2026-11-04)
+Decided by the user after the hosted walkthrough of 24.4 (quick task 261104-3as). It corrects 24.4, which removed the driver's signed question together with the confirm screen: the driver again states that the CMR is signed, as a recorded claim, and is shown the whole photo first.
+- **Preview and loupe.** After the quality gate the pages step shows the whole selected photo fitted to the screen width (never cropped) with a rectangular 3x loupe at its bottom right. The loupe follows a focus point moved by touch, drag, mouse or arrow keys (pure crop math in `lib/client/loupe-math.ts`). Thumbnails select the page; reorder, remove with undo and add page are unchanged (max 4).
+- **One confirmation.** ONE required checkbox, never pre-ticked (the user chose one box over two). Its label covers (a) the photo shows the whole CMR, is sharp, bright enough, readable, and it is the driver's responsibility that the quality is good enough for the proof of delivery to be accepted, and (b) the CMR is signed: delivery, signed and stamped by the receiver (box 24); pickup and terminal arrival, signed by the sender and by the driver (boxes 22 and 23). Send is disabled with the visible hint "Tick the box to send". The tick belongs to the exact pages on screen and resets whenever pages are added, removed, reordered or restored (`lib/client/attestation.ts`).
+- **Recorded.** `attestation {qualityOk, signed, moment, at, actorName}` in `CmrRecord.meta` and in the hash-chained `captured` event payload; no migration. The API requires it (FR-B-09, 400 `VALIDATION_ERROR` otherwise). The office record page shows a "Driver confirmed" block; records without one (older paper records) show "No driver confirmation recorded".
+- **Responsibility.** The driver is responsible for handing in a readable, complete and signed document, not for what the extraction reads from it. The office reads the document, checks the content and approves every record by hand (24.4).
+- **A claim, not evidence.** The attestation never feeds `lib/validation/evaluate.ts`. `POD_INCOMPLETE` still comes only from the box-24 extraction and still blocks approval. When the driver attested "signed" but no receiver signature or stamp was detected, the record page says so plainly ("The driver confirmed it is signed, but no receiver signature or stamp was detected in box 24").
+- **Older queue entries.** A capture queued by the previous app version has no attestation. It is never sent and never silently lost: it is shown as not sent with *Take photos again* and *Discard*.
+- **KPI.** FR-O-06 has no "% auto-approved" any more: records today, median minutes from capture to approval, open reviews by flag. The 24.4 dormant items (`assertions` schema, `POD_SIGNATURE_DISPUTED`, `user_confirmed`, `CONFIRM_THRESHOLD`) are unchanged.

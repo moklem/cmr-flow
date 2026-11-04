@@ -39,10 +39,12 @@ test.describe('capture flow', () => {
     await expect(page.getByRole('button', { name: 'Add another page' })).toBeDisabled();
     await expect(page.getByText('Maximum 4 pages')).toBeVisible();
 
-    // Touch targets in the field flow (UI-SPEC: at least 48 px)
+    // Touch targets in the field flow (UI-SPEC: at least 48 px). The checkbox itself is small by
+    // design; its whole label row is the touch target (SPEC 24.5), so the row is measured instead.
     const small = await page.evaluate(() => {
       const out: string[] = [];
-      for (const el of document.querySelectorAll<HTMLElement>('button, a[href], input:not([type=file]), [role=radio]')) {
+      const targets = 'button, a[href], input:not([type=file]):not([type=checkbox]), [role=radio], label:has(input[type=checkbox])';
+      for (const el of document.querySelectorAll<HTMLElement>(targets)) {
         const r = el.getBoundingClientRect();
         if (r.width === 0 || r.height === 0) continue;
         if (r.height < 47.5 || r.width < 47.5) out.push(`${el.tagName} ${el.textContent?.trim()} ${r.width}x${r.height}`);

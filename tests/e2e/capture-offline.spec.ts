@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { addPhoto, reachPages, withDb } from './helpers';
+import { addPhoto, reachPages, tickAttestation, withDb } from './helpers';
 
 const RECEIPT = /CMR-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}/;
 
@@ -43,6 +43,7 @@ test.describe('offline capture queue', () => {
     await addPhoto(page, 'offline.jpg');
 
     await context.setOffline(true);
+    await tickAttestation(page);
     await page.getByRole('button', { name: /Send CMR/ }).click();
 
     await expect(page.getByRole('status').filter({ hasText: 'Waiting for signal. We will send this automatically.' })).toBeVisible();
@@ -91,6 +92,7 @@ test.describe('offline capture queue', () => {
       }
     });
 
+    await tickAttestation(page);
     await page.getByRole('button', { name: /Send CMR/ }).click();
     await expect(page.getByText('Could not reach the server.')).toBeVisible();
     await expect(page.getByText(RECEIPT)).toHaveCount(0);

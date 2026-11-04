@@ -32,7 +32,7 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [x] **FR-B-03**: Capture-moment buttons (delivery default)
 - [x] **FR-B-04**: Baseline `<input capture="environment">` capture
 - [x] **FR-B-05**: 1-4 pages, reorder, delete
-- [x] **FR-B-06**: Client quality check (blur, light, size) with Retake / Send anyway (two steps, logged)
+- [x] **FR-B-06**: Client quality check (blur, light, size) with Retake / Send anyway (two steps, logged); then the whole photo with a 3x loupe and one driver confirmation (readable and complete, signed) before Send
 - [x] **FR-B-07**: Client preprocessing: EXIF orientation, resize ≤ 2400 px, JPEG 0.85
 - [x] **FR-B-08**: Offline queue in IndexedDB with retry on open / `online` / backoff, idempotent via `captureKey`
 - [x] **FR-B-09**: `POST /api/internal/captures` stores files, creates record, audit event `captured`, enqueues `extract`, returns receipt
@@ -41,10 +41,10 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [x] **FR-B-13**: Field validation rules lower confidence
 - [x] **FR-B-14**: Order matching (exact ref, then scored candidates MATCHED / SUGGESTED / UNMATCHED)
 - [x] **FR-B-15**: Compare extracted data with matched order, mismatches become issues
-- [x] **FR-B-16**: Receipt right after Send; status page polls
+- [x] **FR-B-16**: Receipt right after Send (Send is enabled only after the driver's one confirmation); status page polls
 - [x] **FR-B-17**: Retired 2026-11-03: key fields checked in the back office (no phone confirm)
-- [x] **FR-B-18**: Done screen with receipt number and verify QR
-- [x] **FR-B-19**: POD_INCOMPLETE from document evidence, no driver input
+- [x] **FR-B-18**: Done screen with receipt number and verify QR; the driver's confirmation is recorded with the capture
+- [x] **FR-B-19**: POD_INCOMPLETE from document evidence; the driver's signed confirmation is recorded but never counts as evidence
 - [x] **FR-B-20**: Always human approval; webhooks `cmr.needs_review` on read, `cmr.approved` only on a clerk decision (SPEC §24.4)
 
 ### Module A: create a digital CMR (A, P)
@@ -73,7 +73,7 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [x] **FR-O-03**: Detail page: images/PDF, fields with confidence colors, inline edit, order match panel, tabs, approve/reject
 - [ ] **FR-O-04**: Orders page with create-CMR action and linked CMRs
 - [ ] **FR-O-05**: Capture QR codes page with printable A4 sheet in 4 languages
-- [ ] **FR-O-06**: KPI header (records today, % auto-approved, median minutes, open reviews by flag)
+- [ ] **FR-O-06**: KPI header (records today, median minutes from capture to approval, open reviews by flag)
 
 ### External API and webhooks (API)
 - [ ] **FR-API-01**: `/api/v1` JSON, Bearer API keys (hashed), consistent error shape

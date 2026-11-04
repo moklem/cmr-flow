@@ -47,13 +47,27 @@ export function fixtureImage(stem: string): Buffer {
   return readFileSync(path.resolve('fixtures/cmr-images', `${stem}.jpg`));
 }
 
+/** Ticks the driver's one confirmation (readable and signed, SPEC 24.5) so that Send is enabled. */
+export async function tickAttestation(page: Page): Promise<void> {
+  await page.getByTestId('attest-checkbox').check();
+}
+
 /**
- * Clicks Send CMR and returns the receipt number from the done screen. The receipt appears as soon
- * as the upload is acknowledged (or, offline, once it was sent); this never waits for the
+ * Checks the whole-photo preview and loupe, shows that Send waits for the one confirmation, ticks
+ * it, clicks Send CMR and returns the receipt number from the done screen. The receipt appears as
+ * soon as the upload is acknowledged (or, offline, once it was sent); this never waits for the
  * extraction (SPEC 24.4).
  */
 export async function sendAndGetReceipt(page: Page): Promise<string> {
-  await page.getByRole('button', { name: /Send CMR/ }).click();
+  await expect(page.getByTestId('photo-preview')).toBeVisible();
+  await expect(page.getByTestId('photo-loupe')).toBeVisible();
+  const send = page.getByRole('button', { name: /Send CMR/ });
+  await expect(send).toBeDisabled();
+  await expect(page.getByTestId('send-hint')).toBeVisible();
+  await tickAttestation(page);
+  await expect(page.getByTestId('send-hint')).toHaveCount(0);
+  await expect(send).toBeEnabled();
+  await send.click();
   const receipt = page.getByTestId('receipt-number');
   await expect(receipt).toBeVisible({ timeout: 15_000 });
   return (await receipt.textContent())!.trim();

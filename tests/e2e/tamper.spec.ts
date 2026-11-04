@@ -24,6 +24,7 @@ test('tampering with a stored event turns the verify page red', async ({ page, r
       actorName: 'Tamper Test Driver',
       deviceId: 'e2e-tamper-device',
       locale: 'en',
+      attestation: JSON.stringify({ qualityOk: true, signed: true, moment: 'delivery_pod', at: new Date().toISOString() }),
       pageSha256: createHash('sha256').update(bytes).digest('hex'),
       pages: { name: 'skeleton-sample.jpg', mimeType: 'image/jpeg', buffer: bytes },
     },

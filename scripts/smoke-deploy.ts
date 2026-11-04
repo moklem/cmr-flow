@@ -3,7 +3,7 @@
  *
  *   SMOKE_BASE_URL=https://cmr-flow.onrender.com SMOKE_CAPTURE_TOKEN=<demo dock token> pnpm tsx scripts/smoke-deploy.ts
  *
- * Steps: health (retries through a cold start), upload, extraction DONE, NEEDS_REVIEW (every read
+ * Steps: health (retries through a cold start), upload (with a driver attestation), extraction DONE, NEEDS_REVIEW (every read
  * record waits for a clerk; there is no phone confirm step), verify page. It uses the mock
  * scenario `generic`, not `pod-clean-100002`, so repeated runs never create duplicates of the demo POD.
  * Each run leaves one record behind (reset with db:reset-demo).
@@ -85,6 +85,8 @@ async function main(): Promise<void> {
     form.set('actorName', actor.name);
     form.set('deviceId', actor.deviceId);
     form.set('locale', actor.locale);
+    // The driver attestation (SPEC 24.5) is required by the API: readable and signed, for this moment.
+    form.set('attestation', JSON.stringify({ qualityOk: true, signed: true, moment: 'delivery_pod', at: new Date().toISOString() }));
     form.append('pageSha256', createHash('sha256').update(bytes).digest('hex'));
     form.append('pages', new Blob([new Uint8Array(bytes)], { type: 'image/jpeg' }), 'pod-clean-100002.jpg');
     const res = await fetch(`${base}/api/internal/captures`, {

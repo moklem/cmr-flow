@@ -3,7 +3,7 @@ import { addPhoto, fixtureImage, reachPages, sendAndGetReceipt, waitForRecord } 
 import { E2E_CLERK } from './office-users';
 
 // SPEC section 20, scenario 2 (SPEC 24.4): no receiver signature or stamp in box 24. The phone
-// asks nothing and shows no hint; the server raises the blocking flag POD_INCOMPLETE from the
+// shows no hint after Send (the driver's own confirmation before Send is a claim, not evidence, SPEC 24.5); the server raises the blocking flag POD_INCOMPLETE from the
 // document alone, and a clerk cannot approve the record until the flag is resolved.
 test.describe('scan POD: unsigned box 24', () => {
   test('receipt at once with no POD hint; NEEDS_REVIEW with POD_INCOMPLETE; approval is refused', async ({ page }) => {
@@ -39,6 +39,11 @@ test.describe('scan POD: unsigned box 24', () => {
     });
     expect(refused.status()).toBe(422);
     expect(((await refused.json()) as { error: { code: string } }).error.code).toBe('BLOCKING_FLAGS');
+    // The driver attested "signed" on the phone; the extraction found nothing, and the clerk is told plainly.
+    await expect(page.getByTestId('driver-attestation')).toContainText('Driver confirmed');
+    await expect(page.getByTestId('attestation-mismatch')).toContainText(
+      'The driver confirmed it is signed, but no receiver signature or stamp was detected',
+    );
     // Rejecting stays possible.
     await expect(page.getByRole('button', { name: 'Reject', exact: true })).toBeEnabled();
   });
