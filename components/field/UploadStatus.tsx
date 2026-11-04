@@ -12,11 +12,26 @@ type Props = {
   progress: number;
   online: boolean;
   onNewPhotos: () => void;
+  onDiscard: () => void;
 };
 
 /** F4: uploading, queued and error states. After the server acknowledged, DoneStep takes over. */
-export function UploadStatus({ entry, progress, online, onNewPhotos }: Props) {
+export function UploadStatus({ entry, progress, online, onNewPhotos, onDiscard }: Props) {
   const t = useTranslations('field');
+
+  if (entry.status === 'REJECTED' && entry.rejectCode === 'ATTESTATION_MISSING') {
+    return (
+      <section className="flex flex-col gap-4" aria-live="polite">
+        <p role="alert" className="rounded-lg bg-bad-bg p-4 text-lg text-bad">
+          {t('attestationMissing')}
+        </p>
+        <Button onClick={onNewPhotos}>{t('newPhotos')}</Button>
+        <Button variant="secondary" onClick={onDiscard}>
+          {t('discardCapture')}
+        </Button>
+      </section>
+    );
+  }
 
   if (entry.status === 'REJECTED') {
     return (

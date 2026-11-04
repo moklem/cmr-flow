@@ -20,7 +20,7 @@ import {
   subscribeActorName,
 } from '@/lib/client/device';
 import { discardCapture, drain, enqueueCapture, markSeen } from '@/lib/client/queue';
-import type { PageItem, StoredPage } from '@/lib/client/types';
+import type { AttestationClaim, PageItem, StoredPage } from '@/lib/client/types';
 
 type LinkState = 'checking' | 'ok' | 'invalid';
 type Step = 'language' | 'moment' | 'pages';
@@ -77,7 +77,11 @@ export function CaptureShell() {
 
   // Reopening the page after a capture was sent in the background: show its receipt once.
   if (activeKey === null && stepOverride === null && pages.length === 0) {
-    const unseen = queue.entries.find((e) => e.status === 'SENT' && !e.seen);
+    // A capture saved by an app version without the driver confirmation is never sent and never
+    // lost silently: it is shown with Take photos again / Discard (SPEC 24.5).
+    const unseen = queue.entries.find(
+      (e) => (e.status === 'SENT' && !e.seen) || (e.status === 'REJECTED' && e.rejectCode === 'ATTESTATION_MISSING'),
+    );
     if (unseen) setActiveKey(unseen.captureKey);
   }
   const active = activeKey ? queue.entries.find((e) => e.captureKey === activeKey) : undefined;
@@ -93,7 +97,7 @@ export function CaptureShell() {
     setPages(updater);
   }
 
-  async function submit() {
+  async function submit(attestation: AttestationClaim) {
     if (pages.length === 0 || submitting) return;
     setSubmitting(true);
     setSubmitFailed(false);
@@ -117,6 +121,7 @@ export function CaptureShell() {
           qualityOverrides,
           orderHint: orderRef,
           mockScenario,
+          attestation,
         },
       });
       for (const item of pages) URL.revokeObjectURL(item.url);
@@ -198,6 +203,11 @@ export function CaptureShell() {
             setActiveKey(null);
             setStepOverride('pages');
           }}
+          onDiscard={() => {
+            void discardCapture(active.captureKey);
+            setActiveKey(null);
+            setStepOverride('moment');
+          }}
         />
       </main>
     );
@@ -232,7 +242,8 @@ export function CaptureShell() {
         <PagesStep
           pages={pages}
           setPages={updatePages}
-          onSend={() => void submit()}
+          moment={moment}
+          onSend={(attestation) => void submit(attestation)}
           sending={submitting}
           errorKey={submitFailed ? 'sendPrepFailed' : undefined}
           linkReady={linkState !== 'checking'}

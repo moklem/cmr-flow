@@ -65,6 +65,8 @@ export function uploadCapture(item: CaptureItem, onProgress?: (fraction: number)
     form.set('deviceId', m.deviceId);
     form.set('locale', m.locale);
     form.set('qualityOverrides', JSON.stringify(m.qualityOverrides));
+    // The server answers 400 without it; the queue never sends an entry that lacks it (hasAttestation).
+    form.set('attestation', JSON.stringify(m.attestation));
     if (m.orderHint) form.set('orderHint', m.orderHint);
     if (m.mockScenario) form.set('mockScenario', m.mockScenario);
     for (const page of item.pages) {

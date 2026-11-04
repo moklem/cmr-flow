@@ -4,20 +4,32 @@ import { Camera, ChevronDown, ChevronUp, LoaderCircle, Trash2 } from 'lucide-rea
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { Button } from '@/components/ui/Button';
+import { AttestationPanel } from '@/components/field/AttestationPanel';
+import { PhotoPreview } from '@/components/field/PhotoPreview';
 import { QualitySheet } from '@/components/field/QualitySheet';
 import { ZoomViewer } from '@/components/ui/ZoomViewer';
+import {
+  EMPTY_TICK,
+  buildAttestation,
+  canSend,
+  effectiveTick,
+  pagesKey,
+  type AttestationTick,
+} from '@/lib/client/attestation';
 import { newUuid } from '@/lib/client/device';
 import { preprocessImage, type PreprocessResult } from '@/lib/client/preprocess';
 import { assessQuality, type QualityReason, type QualityResult } from '@/lib/client/quality';
 import { GATE_CLOSED, gateReducer, type GateAction, type GateState } from '@/lib/client/quality-gate';
-import { MAX_PAGES, type PageItem, type QualityFinding } from '@/lib/client/types';
+import { MAX_PAGES, type AttestationClaim, type CaptureMeta, type PageItem, type QualityFinding } from '@/lib/client/types';
 
 const UNDO_MS = 6000;
 
 type Props = {
   pages: PageItem[];
   setPages: Dispatch<SetStateAction<PageItem[]>>;
-  onSend: () => void;
+  /** The moment chosen in step 2; decides the wording of the confirmation. */
+  moment: CaptureMeta['moment'];
+  onSend: (attestation: AttestationClaim) => void;
   sending: boolean;
   /** Message key of a failed send, shown above the Send button. */
   errorKey?: 'sendPrepFailed';
@@ -39,14 +51,19 @@ function findingFor(reason: QualityReason, q: QualityResult): QualityFinding {
   return { reason, metric: Math.round(metric * 10) / 10 };
 }
 
-/** F3: take 1-4 photos, reorder with buttons, remove with a 6 second undo, zoom a thumbnail. */
-export function PagesStep({ pages, setPages, onSend, sending, errorKey, linkReady }: Props) {
+/**
+ * F3: take 1-4 photos, see the whole selected photo with a loupe, reorder with buttons, remove with
+ * a 6 second undo, and confirm once (readable and signed) before Send (SPEC 24.5).
+ */
+export function PagesStep({ pages, setPages, moment, onSend, sending, errorKey, linkReady }: Props) {
   const t = useTranslations('field');
   const inputRef = useRef<HTMLInputElement>(null);
   const [removed, setRemoved] = useState<Removed | null>(null);
   const removedRef = useRef<Removed | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [zoomId, setZoomId] = useState<string | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const [tick, setTick] = useState<AttestationTick>(EMPTY_TICK);
   const [preparing, setPreparing] = useState(false);
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState<Pending | null>(null);
@@ -69,6 +86,7 @@ export function PagesStep({ pages, setPages, onSend, sending, errorKey, linkRead
   function addItem(file: File, findings: QualityFinding[]) {
     const item: PageItem = { id: newUuid(), file, url: URL.createObjectURL(file), findings };
     setPages((prev) => (prev.length >= MAX_PAGES ? prev : [...prev, item]));
+    setPreviewId(item.id);
   }
 
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
@@ -160,6 +178,12 @@ export function PagesStep({ pages, setPages, onSend, sending, errorKey, linkRead
   const full = pages.length >= MAX_PAGES;
   const zoomItem = pages.find((p) => p.id === zoomId);
   const zoomIndex = zoomItem ? pages.indexOf(zoomItem) : -1;
+  // The newest page unless one was picked; falls back to the newest when the picked one is gone.
+  const previewItem = pages.find((p) => p.id === previewId) ?? pages[pages.length - 1];
+  const previewIndex = previewItem ? pages.indexOf(previewItem) : -1;
+  // Read through effectiveTick: any add, remove, reorder or undo-restore resets the tick (D3).
+  const ticked = effectiveTick(tick, pages);
+  const sendable = canSend(pages, tick);
 
   return (
     <section className="flex flex-col gap-6">
@@ -187,6 +211,15 @@ export function PagesStep({ pages, setPages, onSend, sending, errorKey, linkRead
         </>
       ) : (
         <>
+          {previewItem ? (
+            <PhotoPreview
+              key={previewItem.id}
+              src={previewItem.url}
+              pageNumber={previewIndex + 1}
+              onOpenFullScreen={() => setZoomId(previewItem.id)}
+            />
+          ) : null}
+
           <ul className="flex flex-col gap-3">
             {pages.map((item, i) => (
               <li
@@ -197,9 +230,12 @@ export function PagesStep({ pages, setPages, onSend, sending, errorKey, linkRead
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
-                    onClick={() => setZoomId(item.id)}
-                    aria-label={t('zoomPage', { n: i + 1 })}
-                    className="h-24 w-24 shrink-0 overflow-hidden rounded-lg border-2 border-line bg-surface"
+                    onClick={() => setPreviewId(item.id)}
+                    aria-label={t('previewPage', { n: i + 1 })}
+                    aria-pressed={item.id === previewItem?.id}
+                    className={`h-24 w-24 shrink-0 overflow-hidden rounded-lg border-2 bg-surface ${
+                      item.id === previewItem?.id ? 'border-4 border-ink' : 'border-line'
+                    }`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
                     <img src={item.url} alt="" className="h-full w-full object-cover" />
@@ -261,13 +297,31 @@ export function PagesStep({ pages, setPages, onSend, sending, errorKey, linkRead
             {full ? <p className="text-base text-ink-muted">{t('maxPages')}</p> : null}
           </div>
 
+          <AttestationPanel
+            moment={moment}
+            ticked={ticked}
+            disabled={sending}
+            onChange={(checked) =>
+              setTick({ ticked: checked, pagesKey: pagesKey(pages), at: checked ? new Date().toISOString() : null })
+            }
+          />
+
+          {!sendable ? (
+            <p role="status" data-testid="send-hint" className="text-lg font-semibold text-warn">
+              {t('attestTickBox')}
+            </p>
+          ) : null}
+
           {errorKey ? (
             <p role="alert" className="rounded-lg bg-bad-bg p-4 text-lg text-bad">
               {t(errorKey)}
             </p>
           ) : null}
 
-          <Button onClick={onSend} disabled={sending || preparing}>
+          <Button
+            onClick={() => onSend(buildAttestation(moment, tick.at ?? new Date().toISOString()))}
+            disabled={sending || preparing || !sendable}
+          >
             {t('sendCmr', { n: pages.length })}
           </Button>
         </>

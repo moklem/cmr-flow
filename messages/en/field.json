@@ -71,5 +71,15 @@
   "copyNumber": "Copy number",
   "copied": "Copied",
   "scanNext": "Scan next CMR",
-  "statusLoadFailed": "Could not load the status. Trying again."
+  "statusLoadFailed": "Could not load the status. Trying again.",
+  "previewLabel": "Photo of page {n}. Move the magnifier with the arrow keys",
+  "loupeHint": "Touch or drag on the photo to check details in the magnifier",
+  "previewPage": "Show page {n}",
+  "attestHeading": "Before you send",
+  "attestConfirmDelivery": "I confirm: the photo shows the whole CMR with all edges, is sharp, bright enough and without glare, and is readable. It is my responsibility that the quality is good enough for the proof of delivery to be accepted. The CMR is signed and stamped by the receiver (box 24).",
+  "attestConfirmPickup": "I confirm: the photo shows the whole CMR with all edges, is sharp, bright enough and without glare, and is readable. It is my responsibility that the quality is good enough for the document to be accepted. The CMR is signed by the sender and by me as driver (boxes 22 and 23).",
+  "attestExplain": "The office reads the document and checks its content. You are responsible for a readable, complete and signed document, not for what the computer reads from it.",
+  "attestTickBox": "Tick the box to send",
+  "attestationMissing": "This capture was saved by an older version of the app and was not sent: it has no confirmation that the photo is readable and signed. Take the photos again, or discard it.",
+  "discardCapture": "Discard"
 }

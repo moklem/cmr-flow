@@ -71,5 +71,15 @@
   "copyNumber": "Nummer kopieren",
   "copied": "Kopiert",
   "scanNext": "Nächstes CMR scannen",
-  "statusLoadFailed": "Der Status konnte nicht geladen werden. Wir versuchen es erneut."
+  "statusLoadFailed": "Der Status konnte nicht geladen werden. Wir versuchen es erneut.",
+  "previewLabel": "Foto von Seite {n}. Die Lupe mit den Pfeiltasten bewegen",
+  "loupeHint": "Auf dem Foto tippen oder ziehen, um Details in der Lupe zu prüfen",
+  "previewPage": "Seite {n} anzeigen",
+  "attestHeading": "Vor dem Senden",
+  "attestConfirmDelivery": "Ich bestätige: Das Foto zeigt den ganzen CMR-Frachtbrief mit allen Rändern, ist scharf, hell genug und ohne Spiegelung und gut lesbar. Es liegt in meiner Verantwortung, dass die Qualität für die Annahme des Ablieferungsnachweises ausreicht. Der CMR ist vom Empfänger unterschrieben und gestempelt (Feld 24).",
+  "attestConfirmPickup": "Ich bestätige: Das Foto zeigt den ganzen CMR-Frachtbrief mit allen Rändern, ist scharf, hell genug und ohne Spiegelung und gut lesbar. Es liegt in meiner Verantwortung, dass die Qualität für die Annahme des Dokuments ausreicht. Der CMR ist vom Absender und von mir als Fahrer unterschrieben (Felder 22 und 23).",
+  "attestExplain": "Das Büro liest das Dokument und prüft den Inhalt. Sie sind für ein lesbares, vollständiges und unterschriebenes Dokument verantwortlich, nicht dafür, was der Computer daraus liest.",
+  "attestTickBox": "Zum Senden das Kästchen anhaken",
+  "attestationMissing": "Diese Aufnahme wurde von einer älteren Version der App gespeichert und nicht gesendet: Es fehlt die Bestätigung, dass das Foto lesbar und unterschrieben ist. Fotos neu aufnehmen oder verwerfen.",
+  "discardCapture": "Verwerfen"
 }

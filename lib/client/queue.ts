@@ -3,6 +3,7 @@
 // lost; uploads are idempotent through the stored captureKey. If IndexedDB is unusable the queue
 // falls back to memory and says so (mode 'memory').
 import { openDB, type IDBPDatabase } from 'idb';
+import { hasAttestation } from './attestation';
 import { nextDelayMs, uploadCapture } from './upload';
 import type { CaptureItem, CaptureMeta, QueueEntry, StoredPage } from './types';
 
@@ -170,6 +171,13 @@ async function dueItems(force: boolean): Promise<CaptureItem[]> {
 async function drainOnce(force: boolean): Promise<void> {
   const due = await dueItems(force);
   for (const item of due) {
+    if (!hasAttestation(item.meta)) {
+      // Written by an app version without the driver confirmation: never sent, photos stay until
+      // the driver chooses Take photos again or Discard (SPEC 24.5).
+      await putItem({ ...item, status: 'REJECTED', rejectCode: 'ATTESTATION_MISSING' });
+      await refreshView();
+      continue;
+    }
     inFlightKey = item.captureKey;
     progress[item.captureKey] = 0;
     await putItem({ ...item, status: 'SENDING' });
