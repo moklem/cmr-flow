@@ -10,6 +10,7 @@ import { QUEUES } from '@/lib/jobs/queues';
 import { resolveActorRef } from '@/lib/cmr/actors';
 import { loadChainInput, verifyRecord } from '@/lib/cmr/chain-loader';
 import { createCmr, type CreateCaptureInput } from '@/lib/cmr/service';
+import { testAttestation } from './helpers';
 
 const url = process.env.TEST_DATABASE_URL ?? 'postgresql://cmr:cmr@localhost:5433/cmr_test';
 // getBoss() reads the lazy env; it must point at the test database.
@@ -35,7 +36,7 @@ function input(overrides: Partial<CreateCaptureInput> = {}): CreateCaptureInput 
     moment: 'DELIVERY_POD',
     actor: { kind: 'field_user', label: 'Test Driver', deviceId: 'dev-1', locale: 'en' },
     pages: [page(1), page(2)],
-    meta: { qualityOverrides: [] },
+    meta: { qualityOverrides: [], attestation: testAttestation() },
     ...overrides,
   };
 }
@@ -85,6 +86,7 @@ describe('createCmr kernel entry', () => {
       moment: 'DELIVERY_POD',
       pages: files.map((f) => ({ page: f.page, sha256: f.sha256, bytes: f.bytes, mime: 'image/jpeg' })),
       qualityOverrides: [],
+      attestation: { ...testAttestation(), actorName: 'Test Driver' },
     });
     // only {ref, kind} in the chain (D-11)
     expect(Object.keys(ev.actor as object).sort()).toEqual(['kind', 'ref']);

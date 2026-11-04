@@ -30,6 +30,12 @@ async function upload(fields: Record<string, string>, headers: Record<string, st
     deviceId: 'device-live-1',
     locale: 'en',
     qualityOverrides: '[]',
+    attestation: JSON.stringify({
+      qualityOk: true,
+      signed: true,
+      moment: 'delivery_pod',
+      at: '2026-11-04T10:00:00.000Z',
+    }),
     ...fields,
   };
   for (const [k, v] of Object.entries(base)) fd.append(k, v);

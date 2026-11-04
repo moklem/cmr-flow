@@ -6,6 +6,7 @@ import { sha256Hex } from '@/lib/audit/canonical';
 import { createPrismaClient } from '@/lib/db';
 import { getBoss } from '@/lib/jobs/boss';
 import { MAX_REQUEST_BYTES } from '@/lib/uploads/validate';
+import { verifyRecord } from '@/lib/cmr/chain-loader';
 import { POST } from '@/app/api/internal/captures/route';
 import { GET as GET_LINK } from '@/app/api/internal/capture-links/[token]/route';
 import { GET as GET_FILE } from '@/app/api/internal/files/[token]/[fileId]/route';
@@ -35,6 +36,12 @@ async function formRequest(
     deviceId: 'device-test-1',
     locale: 'en',
     qualityOverrides: '[]',
+    attestation: JSON.stringify({
+      qualityOk: true,
+      signed: true,
+      moment: 'delivery_pod',
+      at: '2026-11-04T10:00:00.000Z',
+    }),
     ...fields,
   };
   for (const [k, v] of Object.entries(base)) if (v !== undefined) fd.append(k, v);
@@ -122,6 +129,48 @@ describe('POST /api/internal/captures', () => {
     const pubA = ((await a.json()) as { publicId: string }).publicId;
     const recA = await db.cmrRecord.findUniqueOrThrow({ where: { publicId: pubA } });
     expect((recA.meta as { mockScenario?: string }).mockScenario).toBe('pod-clean-100002');
+  });
+
+  describe('driver attestation (SPEC 24.5)', () => {
+    const claim = (over: Record<string, unknown> = {}) =>
+      JSON.stringify({ qualityOk: true, signed: true, moment: 'delivery_pod', at: '2026-11-04T10:00:00.000Z', ...over });
+
+    async function expectNothingCreated(captureKey: string) {
+      expect(await db.cmrRecord.findUnique({ where: { captureKey } })).toBeNull();
+    }
+
+    it.each([
+      ['missing', undefined],
+      ['qualityOk false', claim({ qualityOk: false })],
+      ['signed false', claim({ signed: false })],
+      ['malformed JSON', '{not json'],
+      ['moment different from the form moment', claim({ moment: 'pickup' })],
+      ['unknown extra key', claim({ extra: 1 })],
+      ['non-ISO time', claim({ at: 'yesterday' })],
+    ])('rejects an attestation that is %s with VALIDATION_ERROR and creates nothing', async (_name, attestation) => {
+      const captureKey = randomUUID();
+      const res = await POST(await formRequest([{ bytes: jpeg }], { captureKey, attestation }));
+      await expectError(res, 400, 'VALIDATION_ERROR');
+      await expectNothingCreated(captureKey);
+    });
+
+    it('stores the attestation in meta and in the captured event, and the chain verifies', async () => {
+      const res = await POST(await formRequest([{ bytes: jpeg }]));
+      expect(res.status).toBe(201);
+      const { publicId } = (await res.json()) as { publicId: string };
+      const rec = await db.cmrRecord.findUniqueOrThrow({ where: { publicId } });
+      const expected = {
+        qualityOk: true,
+        signed: true,
+        moment: 'DELIVERY_POD',
+        at: '2026-11-04T10:00:00.000Z',
+        actorName: 'Test Driver',
+      };
+      expect((rec.meta as { attestation?: unknown }).attestation).toEqual(expected);
+      const captured = await db.auditEvent.findFirstOrThrow({ where: { cmrId: rec.id, type: 'captured' } });
+      expect((captured.payload as { attestation?: unknown }).attestation).toEqual(expected);
+      expect((await verifyRecord(rec.id, db)).valid).toBe(true);
+    });
   });
 
   it('rejects 5 pages with TOO_MANY_PAGES', async () => {

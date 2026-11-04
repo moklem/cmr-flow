@@ -15,7 +15,7 @@ import { startWorkers } from '@/lib/jobs/start';
 import { GET as GET_STATUS } from '@/app/api/internal/captures/[statusToken]/route';
 import { GET as GET_FILE } from '@/app/api/internal/files/[token]/[fileId]/route';
 import type { PipelineState } from '@/generated/prisma/enums';
-import { captureInput, page } from './helpers';
+import { captureInput, page, testAttestation } from './helpers';
 
 const url = process.env.TEST_DATABASE_URL ?? 'postgresql://cmr:cmr@localhost:5433/cmr_test';
 // The pipeline, the kernel and the routes use the lazy singletons, which read DATABASE_URL / env.
@@ -28,7 +28,7 @@ const client = new MockExtractionClient();
 
 async function capture(scenario: string) {
   const { record } = await createCmr(
-    captureInput({ pages: [page(1), page(2)], meta: { qualityOverrides: [], mockScenario: scenario } }),
+    captureInput({ pages: [page(1), page(2)], meta: { qualityOverrides: [], attestation: testAttestation(), mockScenario: scenario } }),
     { db },
   );
   return record;

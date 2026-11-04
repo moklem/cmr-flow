@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { sha256Hex } from '@/lib/audit/canonical';
 import { ApiError } from '@/lib/api/errors';
 import { defineRoute } from '@/lib/api/define-route';
+import { attestationWireSchema } from '@/lib/cmr/attestation';
 import { createCmr } from '@/lib/cmr/service';
 import { acceptMockScenario } from '@/lib/extraction';
 import { prisma } from '@/lib/db';
@@ -35,17 +36,19 @@ const fields = z.object({
       }),
     )
     .max(MAX_PAGES * 4),
+  attestation: attestationWireSchema,
   orderHint: optionalText(80),
   mockScenario: optionalText(80),
 });
 
-function parseJsonField(raw: FormDataEntryValue | null): unknown {
-  if (raw === null || raw === '') return [];
-  if (typeof raw !== 'string') throw new ApiError(400, 'VALIDATION_ERROR', 'qualityOverrides must be a JSON string');
+/** JSON in a multipart text field. A missing value is `missing` (the schema decides whether that is allowed). */
+function parseJsonField(name: string, raw: FormDataEntryValue | null, missing: unknown): unknown {
+  if (raw === null || raw === '') return missing;
+  if (typeof raw !== 'string') throw new ApiError(400, 'VALIDATION_ERROR', `${name} must be a JSON string`);
   try {
     return JSON.parse(raw);
   } catch {
-    throw new ApiError(400, 'VALIDATION_ERROR', 'qualityOverrides must be valid JSON');
+    throw new ApiError(400, 'VALIDATION_ERROR', `${name} must be valid JSON`);
   }
 }
 
@@ -85,10 +88,16 @@ export const POST = defineRoute({ auth: 'none' }, async ({ request }) => {
     deviceId: text('deviceId'),
     locale: text('locale'),
     pageSha256: form.getAll('pageSha256').filter((v): v is string => typeof v === 'string'),
-    qualityOverrides: parseJsonField(form.get('qualityOverrides')),
+    qualityOverrides: parseJsonField('qualityOverrides', form.get('qualityOverrides'), []),
+    // No default: a missing driver attestation is a 400 (SPEC 24.5).
+    attestation: parseJsonField('attestation', form.get('attestation'), undefined),
     orderHint: text('orderHint'),
     mockScenario: text('mockScenario') ?? request.headers.get('x-mock-scenario') ?? undefined,
   });
+
+  if (parsed.attestation.moment !== parsed.moment) {
+    throw new ApiError(400, 'VALIDATION_ERROR', 'attestation.moment must match moment');
+  }
 
   const files = form.getAll('pages');
   if (files.length === 0 || files.some((f) => typeof f === 'string')) {
@@ -135,6 +144,12 @@ export const POST = defineRoute({ auth: 'none' }, async ({ request }) => {
     pages: validated,
     meta: {
       qualityOverrides: parsed.qualityOverrides,
+      attestation: {
+        qualityOk: true,
+        signed: true,
+        moment: MOMENTS[parsed.attestation.moment],
+        at: parsed.attestation.at,
+      },
       // Only meaningful in mock mode; dropped (not stored) in live mode (T-01-32).
       mockScenario: acceptMockScenario(parsed.mockScenario),
       orderHint: parsed.orderHint ?? link.orderHint ?? undefined,

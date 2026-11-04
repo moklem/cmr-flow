@@ -17,7 +17,7 @@ import { MockExtractionClient } from '@/lib/extraction/mock';
 import { runExtraction } from '@/lib/extraction/pipeline';
 import { getBoss } from '@/lib/jobs/boss';
 import { seedOrders } from '@/prisma/seed-data/orders';
-import { captureInput, page, TEST_URL } from './helpers';
+import { captureInput, page, testAttestation, TEST_URL } from './helpers';
 
 process.env.DATABASE_URL = TEST_URL;
 process.env.APP_BASE_URL = 'http://localhost:3000';
@@ -37,7 +37,7 @@ async function run(scenario: string, seed: number) {
   // Every test uses its own record of the same orders; earlier ones must not count as duplicates.
   await db.$executeRawUnsafe(`UPDATE "CmrRecord" SET "reviewStatus" = 'REJECTED'`);
   const { record } = await createCmr(
-    captureInput({ pages: [page(seed)], meta: { qualityOverrides: [], mockScenario: scenario } }),
+    captureInput({ pages: [page(seed)], meta: { qualityOverrides: [], attestation: testAttestation(), mockScenario: scenario } }),
     { db },
   );
   expect((await runExtraction(record.id, { client })).outcome).toBe('done');

@@ -29,6 +29,8 @@ export type CreateCaptureInput = {
   pages: { bytes: Uint8Array; mime: string; sha256: string; fileName?: string }[];
   meta: {
     qualityOverrides: { page: number; reason: string; metric?: number }[];
+    /** The driver's claim (SPEC 24.5); stored with the typed name, never used as evidence. */
+    attestation: { qualityOk: true; signed: true; moment: CaptureMoment; at: string };
     mockScenario?: string;
     orderHint?: string;
   };
@@ -151,6 +153,7 @@ export async function createCmr(
         const statusToken = newToken();
         const viewToken = newToken();
         const capturedAt = new Date(nowIso());
+        const attestation = { ...input.meta.attestation, actorName: input.actor.label };
 
         // The unique captureKey insert comes first: a concurrent duplicate fails here, before any
         // blob is written.
@@ -171,6 +174,7 @@ export async function createCmr(
             meta: toPlainJson({
               fileNames: input.pages.map((p) => p.fileName ?? null),
               qualityOverrides: input.meta.qualityOverrides,
+              attestation,
               mockScenario: input.meta.mockScenario,
               orderHint: input.meta.orderHint,
             }) as object,
@@ -205,6 +209,7 @@ export async function createCmr(
               moment: input.moment,
               pages: pagePayload,
               qualityOverrides: input.meta.qualityOverrides,
+              attestation,
             },
           },
         ]);

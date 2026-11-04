@@ -1,4 +1,4 @@
-/** A quality warning the user accepted with "Use anyway" (FR-B-06). Page numbers are added at send time. */
+/** A quality warning the user kept through the two-step quality gate (FR-B-06). Page numbers are added at send time. */
 export type QualityFinding = { reason: string; metric?: number };
 
 /** One captured page held in memory on the capture screen until it is queued for upload. */
@@ -19,6 +19,18 @@ export type CaptureStatus = 'QUEUED' | 'SENDING' | 'SENT' | 'REJECTED';
 /** Pages are stored as ArrayBuffer + mime, not Blob: old iOS Safari builds fail on Blob in IndexedDB. */
 export type StoredPage = { buffer: ArrayBuffer; mime: string; name: string; sha256: string };
 
+/**
+ * The driver's single confirmation before Send (SPEC 24.5): the photo is readable and complete,
+ * and the CMR is signed for the chosen moment. A claim, not evidence.
+ */
+export type AttestationClaim = {
+  qualityOk: true;
+  signed: true;
+  moment: 'delivery_pod' | 'pickup' | 'terminal_arrival';
+  /** ISO time of the tick. */
+  at: string;
+};
+
 export type CaptureMeta = {
   captureToken: string;
   moment: 'delivery_pod' | 'pickup' | 'terminal_arrival';
@@ -28,6 +40,8 @@ export type CaptureMeta = {
   qualityOverrides: { page: number; reason: string; metric?: number }[];
   orderHint?: string;
   mockScenario?: string;
+  /** Optional in the type only: queue entries written by the previous app version lack it and are never sent. */
+  attestation?: AttestationClaim;
 };
 
 export type CaptureResult = { publicId: string; statusToken: string; statusUrl: string; viewUrl: string };

@@ -11,7 +11,7 @@ import { MockExtractionClient } from '@/lib/extraction/mock';
 import { runExtraction } from '@/lib/extraction/pipeline';
 import { getBoss } from '@/lib/jobs/boss';
 import { seedOrders } from '@/prisma/seed-data/orders';
-import { captureInput, page, TEST_URL } from './helpers';
+import { captureInput, page, testAttestation, TEST_URL } from './helpers';
 
 // The pipeline, the kernel and the decision step use the lazy singletons, which read env.
 process.env.DATABASE_URL = TEST_URL;
@@ -30,7 +30,7 @@ async function load(id: string) {
 /** Upload through createCmr with a mock scenario and run the extraction. Distinct page bytes per seed. */
 async function run(scenario: string, seed: number, pages = [page(seed)]) {
   const { record } = await createCmr(
-    captureInput({ pages, meta: { qualityOverrides: [], mockScenario: scenario } }),
+    captureInput({ pages, meta: { qualityOverrides: [], attestation: testAttestation(), mockScenario: scenario } }),
     { db },
   );
   const out = await runExtraction(record.id, { client });
