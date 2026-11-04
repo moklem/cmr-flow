@@ -118,6 +118,7 @@ Items acknowledged and carried forward from previous milestone close:
 |---|-------------|------|--------|-----------|
 | 261103-r7w | Phone flow without extraction wait; strict quality gate; always human approved | 2026-11-03 | cfaa069 | [261103-r7w-phone-flow-without-extraction-wait-and-a](./quick/261103-r7w-phone-flow-without-extraction-wait-and-a/) |
 | 261104-3as | Driver attestation (one checkbox: readable and signed), whole-photo preview with loupe, no auto-approval wording | 2026-11-04 | 4b0e294 | [261104-3as-driver-attestation-step-readable-and-sig](./quick/261104-3as-driver-attestation-step-readable-and-sig/) |
+| 261104-4x3 | Phone flow as separate screens: photo check (fixed magnifier, bullets, tick), then pages and signature; no scrolling, fixed button position | 2026-11-04 | 4b8a436 | [261104-4x3-phone-flow-as-separate-screens-without-s](./quick/261104-4x3-phone-flow-as-separate-screens-without-s/) |
 
 ## Session Continuity
 
