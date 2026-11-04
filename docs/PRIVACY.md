@@ -15,6 +15,14 @@ protection assessment. Re-check every point below before any real personal data 
   removed") without breaking the chain.
 - **Field users.** Drivers and dock staff do not log in. We record the name they typed, a device
   ID and the time. This is "who said they were whom", not verified identity.
+- **Driver contact (2026-11-04, SPEC 24.8).** After sending, the driver may give one mobile
+  number or one email address (typed twice, not verified). Purpose: the office can reach the driver
+  when something is wrong with a document, for example a photo that cannot be read. Where: a
+  separate mutable `DriverContact` table keyed by device ID, and the driver's own phone
+  (localStorage). It is never written to the audit chain, versions, webhooks, the status page, the
+  API or the CSV export. Who sees it: logged-in office users, on the record page only. Retention:
+  deleted `CONTACT_RETENTION_DAYS` (default 90) after the last update or use (a new capture from
+  the same device counts as use) by a daily job. The driver can change it from the phone menu.
 - **No real personal data in the repo.** Fixtures, seeds and tests use invented companies,
   people and plates.
 
@@ -57,5 +65,9 @@ and OpenRouter's current terms before any real data is sent.
 ## Retention
 
 `RETENTION_DAYS` (default 3650) documents the intended retention. No automatic deletion exists in
-Phase 1. Because the history tables are immutable, deletion of a record is a later, explicit
-design decision.
+Phase 1 for records. Because the history tables are immutable, deletion of a record is a later,
+explicit design decision.
+
+The one automatic deletion is the driver contact: a daily job removes contacts that were neither
+updated nor used for `CONTACT_RETENTION_DAYS` (default 90) days. It is the reason the contact lives
+outside the hash chain.

@@ -1,11 +1,13 @@
 import { z } from 'zod';
 import { sha256Hex } from '@/lib/audit/canonical';
 import { ApiError } from '@/lib/api/errors';
+import { clientIp } from '@/lib/api/rate-limit';
 import { defineRoute } from '@/lib/api/define-route';
 import { attestationWireSchema } from '@/lib/cmr/attestation';
 import { createCmr } from '@/lib/cmr/service';
 import { acceptMockScenario } from '@/lib/extraction';
 import { prisma } from '@/lib/db';
+import { log } from '@/lib/log';
 import { MAX_PAGES, MAX_PAGE_BYTES, MAX_REQUEST_BYTES, readCappedBody, validatePage } from '@/lib/uploads/validate';
 import type { CaptureMoment } from '@/generated/prisma/enums';
 
@@ -50,11 +52,6 @@ function parseJsonField(name: string, raw: FormDataEntryValue | null, missing: u
   } catch {
     throw new ApiError(400, 'VALIDATION_ERROR', `${name} must be valid JSON`);
   }
-}
-
-function clientIp(request: Request): string | undefined {
-  const xff = request.headers.get('x-forwarded-for');
-  return xff ? xff.split(',')[0]?.trim() || undefined : undefined;
 }
 
 export const POST = defineRoute({ auth: 'none' }, async ({ request }) => {
@@ -155,6 +152,15 @@ export const POST = defineRoute({ auth: 'none' }, async ({ request }) => {
       orderHint: parsed.orderHint ?? link.orderHint ?? undefined,
     },
   });
+
+  if (created) {
+    // Keeps the driver contact alive for the retention job (SPEC 24.8). Best effort: never fails a capture.
+    try {
+      await prisma.driverContact.updateMany({ where: { deviceId: parsed.deviceId }, data: { lastUsedAt: new Date() } });
+    } catch (err) {
+      log.warn({ err }, 'could not refresh driver contact lastUsedAt');
+    }
+  }
 
   return Response.json(
     {

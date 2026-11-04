@@ -24,6 +24,14 @@ describe('parseEnv', () => {
     expect(env).not.toHaveProperty('AUTO_APPROVE_THRESHOLD');
   });
 
+  it('CONTACT_RETENTION_DAYS defaults to 90, accepts a positive integer, rejects 0 and negatives', () => {
+    expect(parseEnv(base).CONTACT_RETENTION_DAYS).toBe(90);
+    expect(parseEnv({ ...base, CONTACT_RETENTION_DAYS: '' }).CONTACT_RETENTION_DAYS).toBe(90);
+    expect(parseEnv({ ...base, CONTACT_RETENTION_DAYS: '30' }).CONTACT_RETENTION_DAYS).toBe(30);
+    expect(() => parseEnv({ ...base, CONTACT_RETENTION_DAYS: '0' })).toThrow();
+    expect(() => parseEnv({ ...base, CONTACT_RETENTION_DAYS: '-1' })).toThrow();
+  });
+
   it('rejects live mode without EXTRACTION_MODEL', () => {
     expect(() => parseEnv({ ...base, EXTRACTION_MODE: 'live' })).toThrow(/EXTRACTION_MODEL/);
     expect(() => parseEnv({ ...base, EXTRACTION_MODE: 'live', EXTRACTION_MODEL: '' })).toThrow();

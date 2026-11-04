@@ -36,6 +36,7 @@ export const RESET_TABLES = [
   'ShareLink',
   'CmrRecord',
   'ActorProfile',
+  'DriverContact',
 ] as const;
 
 export function assertResetAllowed(flag: string | undefined): void {

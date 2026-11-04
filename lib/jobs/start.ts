@@ -3,6 +3,7 @@ import { env } from '@/lib/env';
 import { checkModel } from '@/lib/extraction/bootcheck';
 import { log } from '@/lib/log';
 import { getBoss } from '@/lib/jobs/boss';
+import { contactPurgeHandler } from '@/lib/jobs/handlers/contact-purge';
 import { extractHandler } from '@/lib/jobs/handlers/extract';
 import { sweepHandler, sweepStuck } from '@/lib/jobs/handlers/sweep';
 import { QUEUES, type QueueName } from '@/lib/jobs/queues';
@@ -13,6 +14,7 @@ export type Handler = (jobs: Job<object>[]) => Promise<void>;
 export const handlers: Partial<Record<QueueName, Handler>> = {
   [QUEUES.extract]: extractHandler,
   [QUEUES.sweep]: sweepHandler,
+  [QUEUES.contactPurge]: contactPurgeHandler,
 };
 
 export async function startWorkers(): Promise<void> {
@@ -29,6 +31,8 @@ export async function startWorkers(): Promise<void> {
     }
     // Every minute, and once now: recovers records left PROCESSING while the instance slept (D-06).
     await boss.schedule(QUEUES.sweep, '* * * * *');
+    // Daily retention purge of driver contacts (SPEC 24.8).
+    await boss.schedule(QUEUES.contactPurge, '17 3 * * *');
     await sweepStuck().catch((err: unknown) => log.error({ err }, 'initial sweep failed'));
 
     process.once('SIGTERM', () => {

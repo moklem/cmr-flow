@@ -41,6 +41,7 @@ const schema = z
 
     RUN_WORKERS: bool(true),
     RETENTION_DAYS: num(3650),
+    CONTACT_RETENTION_DAYS: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).default(90)),
     ALLOW_DEMO_RESET: bool(false),
 
     RESEND_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),

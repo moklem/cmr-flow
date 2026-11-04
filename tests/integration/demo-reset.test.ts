@@ -64,6 +64,8 @@ describe('demo reset', () => {
     const seeded = await runSeed(db, { APP_BASE_URL: 'http://localhost:3000' });
     await createCmr(captureInput(), { db });
     await createCmr(captureInput(), { db });
+    await db.driverContact.create({ data: { deviceId: 'reset-test-device', channel: 'EMAIL', value: 'reset@example.test' } });
+    expect(await count('DriverContact')).toBeGreaterThanOrEqual(1);
     expect(await count('CmrRecord')).toBeGreaterThanOrEqual(2);
     expect(await count('AuditEvent')).toBeGreaterThanOrEqual(2);
     expect(await count('Blob')).toBeGreaterThanOrEqual(2);
@@ -78,7 +80,7 @@ describe('demo reset', () => {
 
       const result = await resetDemo({ url: TEST_URL, allowDemoReset: 'true', appBaseUrl: 'http://localhost:3000' });
 
-      for (const table of ['CmrRecord', 'CmrVersion', 'AuditEvent', 'FileRef', 'Blob', 'ShareLink', 'ActorProfile', 'WebhookDelivery']) {
+      for (const table of ['CmrRecord', 'CmrVersion', 'AuditEvent', 'FileRef', 'Blob', 'ShareLink', 'ActorProfile', 'WebhookDelivery', 'DriverContact']) {
         expect(await count(table), table).toBe(0);
       }
       expect(await count('Order')).toBe(10);

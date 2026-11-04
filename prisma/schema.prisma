@@ -79,6 +79,11 @@ enum DecidedBy {
   office
 }
 
+enum ContactChannel {
+  PHONE
+  EMAIL
+}
+
 // FR-X-02: POD status on the order so invoicing can tell POD approval from pickup approval.
 enum PodStatus {
   NONE
@@ -243,6 +248,22 @@ model ActorProfile {
   ip          String?
   redactedAt  DateTime? @db.Timestamptz(3)
   createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+}
+
+// Driver contact (quick 261104-j72, SPEC 24.8): ONE mobile number or email typed by the driver,
+// keyed by device id. Personal data: it is NEVER referenced from the hash chain, versions,
+// webhooks, status document, API or CSV, and it is deleted by the retention job. Not in the
+// immutability triggers on purpose (it must be changeable and erasable).
+model DriverContact {
+  id         String         @id @default(cuid())
+  deviceId   String         @unique
+  channel    ContactChannel
+  value      String
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime       @updatedAt @db.Timestamptz(3)
+  lastUsedAt DateTime       @default(now()) @db.Timestamptz(3)
+
+  @@index([updatedAt])
 }
 
 model ShareLink {
