@@ -4,6 +4,7 @@ import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
+import { FieldScreen } from './FieldScreen';
 
 export const MOMENTS = ['delivery_pod', 'pickup', 'terminal_arrival'] as const;
 export type Moment = (typeof MOMENTS)[number];
@@ -20,9 +21,9 @@ type Props = { value: Moment; onChange: (m: Moment) => void; onNext: () => void;
 export function MomentStep({ value, onChange, onNext, orderRef }: Props) {
   const t = useTranslations('field');
   return (
-    <section className="flex flex-col gap-6">
+    <FieldScreen primary={<Button onClick={onNext}>{t('next')}</Button>}>
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{t('momentHeading')}</h1>
+        <h1 className="text-xl font-semibold">{t('momentHeading')}</h1>
         {orderRef ? (
           <div>
             <Chip tone="info">{t('orderChip', { ref: orderRef })}</Chip>
@@ -52,7 +53,6 @@ export function MomentStep({ value, onChange, onNext, orderRef }: Props) {
           );
         })}
       </div>
-      <Button onClick={onNext}>{t('next')}</Button>
-    </section>
+    </FieldScreen>
   );
 }

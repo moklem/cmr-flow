@@ -7,9 +7,9 @@ import { Button } from '@/components/ui/Button';
 import { LOCALE_NAMES, isLocale } from '@/i18n/locales';
 import { LanguageList } from './LanguageList';
 
-type Props = { onChangeName?: () => void };
+type Props = { onChangeName?: () => void; /** "Step n of 4", shown under the app name. */ stepLabel?: string };
 
-export function FieldHeader({ onChangeName }: Props) {
+export function FieldHeader({ onChangeName, stepLabel }: Props) {
   const t = useTranslations('field');
   const tc = useTranslations('common');
   const locale = useLocale();
@@ -25,8 +25,11 @@ export function FieldHeader({ onChangeName }: Props) {
   }, [open]);
 
   return (
-    <header className="flex items-center justify-between gap-2 py-4">
-      <p className="text-2xl font-semibold">{tc('appName')}</p>
+    <header className="flex min-h-14 shrink-0 items-center justify-between gap-2 py-1">
+      <div className="flex min-w-0 flex-col">
+        <p className="truncate text-xl leading-tight font-semibold">{tc('appName')}</p>
+        {stepLabel ? <p className="text-base leading-tight text-ink-muted">{stepLabel}</p> : null}
+      </div>
       <button
         type="button"
         onClick={() => setOpen(true)}

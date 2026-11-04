@@ -2,6 +2,7 @@
 
 import { LoaderCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { FieldScreen } from '@/components/field/FieldScreen';
 import { Button } from '@/components/ui/Button';
 import { retryNow } from '@/lib/client/queue';
 import type { QueueEntry } from '@/lib/client/types';
@@ -15,32 +16,37 @@ type Props = {
   onDiscard: () => void;
 };
 
+const LIVE = { 'aria-live': 'polite' } as const;
+
 /** F4: uploading, queued and error states. After the server acknowledged, DoneStep takes over. */
 export function UploadStatus({ entry, progress, online, onNewPhotos, onDiscard }: Props) {
   const t = useTranslations('field');
 
   if (entry.status === 'REJECTED' && entry.rejectCode === 'ATTESTATION_MISSING') {
     return (
-      <section className="flex flex-col gap-4" aria-live="polite">
+      <FieldScreen
+        bodyProps={LIVE}
+        secondary={
+          <Button variant="secondary" onClick={onDiscard}>
+            {t('discardCapture')}
+          </Button>
+        }
+        primary={<Button onClick={onNewPhotos}>{t('newPhotos')}</Button>}
+      >
         <p role="alert" className="rounded-lg bg-bad-bg p-4 text-lg text-bad">
           {t('attestationMissing')}
         </p>
-        <Button onClick={onNewPhotos}>{t('newPhotos')}</Button>
-        <Button variant="secondary" onClick={onDiscard}>
-          {t('discardCapture')}
-        </Button>
-      </section>
+      </FieldScreen>
     );
   }
 
   if (entry.status === 'REJECTED') {
     return (
-      <section className="flex flex-col gap-4" aria-live="polite">
+      <FieldScreen bodyProps={LIVE} primary={<Button onClick={onNewPhotos}>{t('newPhotos')}</Button>}>
         <p role="alert" className="rounded-lg bg-bad-bg p-4 text-lg text-bad">
           {entry.rejectCode === 'CAPTURE_LINK_INVALID' ? t('linkInvalid') : t('uploadRejected')}
         </p>
-        <Button onClick={onNewPhotos}>{t('newPhotos')}</Button>
-      </section>
+      </FieldScreen>
     );
   }
 
@@ -50,7 +56,7 @@ export function UploadStatus({ entry, progress, online, onNewPhotos, onDiscard }
   if (!waiting && !failed) {
     const pct = Math.round(progress * 100);
     return (
-      <section className="flex flex-col gap-3" aria-live="polite">
+      <FieldScreen bodyProps={LIVE}>
         <p className="flex items-center gap-2 text-lg">
           <LoaderCircle aria-hidden="true" size={24} className="animate-spin" />
           {t('sending', { pct })}
@@ -65,21 +71,21 @@ export function UploadStatus({ entry, progress, online, onNewPhotos, onDiscard }
         >
           <div className="h-full bg-accent" style={{ width: `${pct}%` }} />
         </div>
-      </section>
+      </FieldScreen>
     );
   }
 
   return (
-    <section className="flex flex-col gap-4" aria-live="polite">
+    <FieldScreen
+      bodyProps={LIVE}
+      primary={<Button onClick={() => void retryNow()}>{t('tryAgainNow')}</Button>}
+    >
       {failed && online ? (
         <p role="alert" className="rounded-lg bg-bad-bg p-4 text-lg text-bad">
           {entry.lastError === 'server' ? t('serverError') : t('networkError')}
         </p>
       ) : null}
       <p className="text-lg">{t('queuedHint')}</p>
-      <Button variant="secondary" onClick={() => void retryNow()}>
-        {t('tryAgainNow')}
-      </Button>
-    </section>
+    </FieldScreen>
   );
 }

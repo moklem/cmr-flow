@@ -135,7 +135,8 @@ export function CaptureShell() {
     }
   }
 
-  const shellClass = 'mx-auto w-full max-w-[480px] px-4 pb-8';
+  // A 100dvh column (h-screen fallback for Chrome < 108): the screens fill it and never scroll (SPEC 24.6).
+  const shellClass = 'mx-auto flex h-screen w-full max-w-[480px] flex-col overflow-hidden px-4 supports-[height:100dvh]:h-dvh';
 
   if (storedName === null) {
     return (
@@ -145,10 +146,14 @@ export function CaptureShell() {
     );
   }
 
-  const banner = <OfflineBanner entries={queue.entries} online={online} />;
+  const banner = (
+    <div className="shrink-0">
+      <OfflineBanner entries={queue.entries} online={online} />
+    </div>
+  );
   const storageWarning =
     queue.loaded && queue.mode === 'memory' ? (
-      <p role="status" className="mb-4 rounded-lg bg-warn-bg p-4 text-lg text-warn">
+      <p role="status" className="mb-2 shrink-0 rounded-lg bg-warn-bg p-3 text-lg text-warn">
         {t('storageUnavailable')}
       </p>
     ) : null;
@@ -217,10 +222,12 @@ export function CaptureShell() {
 
   return (
     <main className={shellClass}>
-      <FieldHeader onChangeName={() => setStepOverride('language')} />
+      <FieldHeader
+        onChangeName={() => setStepOverride('language')}
+        stepLabel={t('stepOf', { n: STEP_NUMBER[step] })}
+      />
       {banner}
       {storageWarning}
-      <p className="mb-4 text-base text-ink-muted">{t('stepOf', { n: STEP_NUMBER[step] })}</p>
       {step === 'language' ? (
         <LanguageNameStep
           initialName={storedName}

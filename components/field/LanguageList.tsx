@@ -6,10 +6,10 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { LOCALES, LOCALE_NAMES, type Locale } from '@/i18n/locales';
 
-type Props = { onChosen?: (locale: Locale) => void };
+type Props = { onChosen?: (locale: Locale) => void; layout?: 'column' | 'grid' };
 
-/** Four full-width 56 px language buttons with native names, no flags. */
-export function LanguageList({ onChosen }: Props) {
+/** Four language buttons with native names, no flags: a 56 px column, or a 2x2 grid of 48 px buttons. */
+export function LanguageList({ onChosen, layout = 'column' }: Props) {
   const current = useLocale();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -34,7 +34,7 @@ export function LanguageList({ onChosen }: Props) {
   }
 
   return (
-    <div role="radiogroup" className="flex flex-col gap-2">
+    <div role="radiogroup" className={layout === 'grid' ? 'grid grid-cols-2 gap-2' : 'flex flex-col gap-2'}>
       {LOCALES.map((locale) => {
         const selected = locale === current;
         return (
@@ -46,7 +46,7 @@ export function LanguageList({ onChosen }: Props) {
             lang={locale}
             disabled={busy}
             onClick={() => void choose(locale)}
-            className={`flex min-h-14 w-full items-center justify-between rounded-lg border-2 px-4 text-lg font-semibold ${
+            className={`flex ${layout === 'grid' ? 'min-h-12' : 'min-h-14'} w-full items-center justify-between rounded-lg border-2 px-4 text-lg font-semibold ${
               selected ? 'border-accent bg-info-bg' : 'border-line bg-surface'
             }`}
           >

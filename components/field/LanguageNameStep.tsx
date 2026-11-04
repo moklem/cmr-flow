@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { FieldScreen } from './FieldScreen';
 import { LanguageList } from './LanguageList';
 
 type Props = { initialName: string; onDone: (name: string) => void };
@@ -27,10 +28,13 @@ export function LanguageNameStep({ initialName, onDone }: Props) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-6">
+    <FieldScreen
+      formProps={{ onSubmit: submit, noValidate: true }}
+      primary={<Button type="submit">{t('continue')}</Button>}
+    >
       <section className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold">{t('languageHeading')}</h1>
-        <LanguageList />
+        <h1 className="text-xl font-semibold">{t('languageHeading')}</h1>
+        <LanguageList layout="grid" />
       </section>
       <section className="flex flex-col gap-2">
         <label htmlFor="actor-name" className="text-lg font-semibold">
@@ -63,7 +67,6 @@ export function LanguageNameStep({ initialName, onDone }: Props) {
           </p>
         ) : null}
       </section>
-      <Button type="submit">{t('continue')}</Button>
-    </form>
+    </FieldScreen>
   );
 }
