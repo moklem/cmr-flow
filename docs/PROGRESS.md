@@ -187,3 +187,15 @@ Decided by the user after testing 261104-3as on a real phone (blur and darkness 
 ## 2026-11-04: zoomable photo, breadcrumbs, way back (SPEC 24.7)
 
 UX fixes after a real-phone test: the fixed magnifier is replaced by the zoomable photo (PhotoStage with the office pan/zoom viewer), Screen B shows the selected page large, breadcrumbs (Name > Type > Photo > Send) replace "Step n of 4" and lead back to finished steps, Retake replaces the selected page, and the language, moment and empty screens fill the height. `lib/client/loupe-math.ts` and its test were removed. Photo area measured in e2e: 224 px (360x640), 428 px (390x844), 423 px (Pixel 7); pages preview 236, 440, 435 px.
+
+
+## 2026-11-04: driver contact after Send (SPEC 24.8, quick task 261104-j72)
+
+Decided by the user: the office cannot reach a driver who has closed the app. After Send, the receipt screen opens a sheet that asks for ONE contact (mobile number or email), typed twice, with a short why / which-is-better / who-sees-it text. Saved on the phone and once on the server, changeable from the header menu, shown on the office record page with Call, WhatsApp and mailto links.
+
+- Server: new mutable table `DriverContact` (additive migration, outside the audit chain, versions, webhooks, status document, API and CSV), `POST /api/internal/driver-contact` (zod, E.164 or email normalisation, statusToken plus device binding with one 404 for unknown token and foreign device, in-memory rate limit 10 per 10 minutes), daily `contact-purge` job with `CONTACT_RETENTION_DAYS` (default 90), `docs/PRIVACY.md` updated, demo reset clears the table. New dependency `libphonenumber-js` (min build).
+- Phone: `ContactSheet` (full-height layer built from `FieldScreen`), `lib/client/contact.ts` (localStorage store, sync with retry on open, `online`, visible and every receipt), saved contact and "Change contact" in the header menu, EN and DE strings.
+- Office: "Driver contact" block, loader `lib/office/driver-contact.ts` (office-only, enforced by a source grep test).
+- Verified (local, final state): `pnpm lint` and `pnpm typecheck` clean; `pnpm test` 57 files, 582 tests passed; `pnpm test:e2e` 45 passed, 0 failed, 0 skipped (one full run, first try; Pixel 7 project, which includes the sheet at 360x640 and 412 px wide without scrolling and the 48 px target check). Not run: a real phone, WebKit.
+- Tests: new unit tests (normalisation, rate limiter, env, client store), integration tests (endpoint, retention, privacy proof, loader, import boundary), e2e `driver-contact.spec.ts`; `sendAndGetReceipt` dismisses the sheet by default.
+- Open: OTP verification of the contact (later); real-device check of the sheet on old Android and iOS Safari 16; the rate limiter guards only this endpoint; an inbox chip for "no contact" was skipped; German copy of the sheet is machine-assisted.

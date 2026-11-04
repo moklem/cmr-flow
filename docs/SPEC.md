@@ -332,7 +332,7 @@ Box 20 (the CMR statement) is pre-printed. The PDF always prints it; it is not a
 ### 9.5 After sending on the phone
 - **FR-B-16 (must)** No wait after Send, and Send is only enabled after every page was confirmed on the photo check screen and the signature box is ticked (§24.6, hint "Tick the signature box to send"): the done screen appears as soon as the upload is acknowledged (or, offline, once the queued capture was sent and acknowledged) and the receipt number is shown. The extraction runs in the background and the driver never sees its result. The status page `/status/{statusToken}` (the unguessable statusToken is the key, never the publicId; SPEC §24.1) polls `GET /api/internal/captures/{statusToken}` and shows *in review*, *approved* or *rejected with the reason* and *Scan again*. The status document carries receipt, capture time, page count and the decision only (§24.4).
 - **FR-B-17 (retired 2026-11-03)** There is no confirm screen on the phone any more. Key fields are checked and corrected only in the back office (office edits, each a new version, §12 and §24.4). The phone neither edits nor acknowledges extracted fields; a subcontracted driver's claims about the fields do not enter the record. (The one confirmation before Send, §24.5, is recorded as a claim, never as field data.)
-- **FR-B-18 (must)** Done screen right after Send: the big receipt number `publicId`, a QR code of the verify link, a *Check status* link to the status page and the text "Keep this number as proof that you submitted the CMR" plus "The office checks the document".
+- **FR-B-18 (must)** Done screen right after Send: the big receipt number `publicId`, a QR code of the verify link, a *Check status* link to the status page and the text "Keep this number as proof that you submitted the CMR" plus "The office checks the document". A phone without a saved contact also gets the contact sheet over this screen (see 24.8).
 - **FR-B-19 (must)** No phone hint after Send and no driver input about the content of box 24. The driver's confirmation before Send that the CMR is signed (§24.5) is recorded but never counts as evidence. The server raises the blocking flag `POD_INCOMPLETE` when a delivery document shows no receiver signature or stamp in box 24 (document evidence from the extraction only; a value typed by a person, source `user`, never counts as evidence). The back office sees the flag and cannot approve the record until a clerk resolves it.
 
 ### 9.6 Flags and approval
@@ -451,6 +451,7 @@ The result:
   - **Right:** the §8 fields grouped by box with confidence colors (green ≥ 0.9, amber ≥ 0.6, red below), inline edit (creates a version, reason `office_edit`) and an order match panel (accept a suggestion or search orders).
   - **Tabs:** Flags, Route check (map plus reasons), Versions (diff between versions), Audit trail (chain status badge).
   - **Actions:** Approve, Reject (reason required), Download PDF, Copy API link.
+  - **Driver contact:** a block with Call, WhatsApp and mailto links, or "No contact given by the driver" (see 24.8).
 - **FR-O-04 (must)** Orders page: list the seeded orders, create a CMR (Module A), show the linked CMRs.
 - **FR-O-05 (must)** Capture QR codes page: create capture links (label, e.g. "Terminal Venlo – Dock 3") and print an A4 sheet with a big QR code and instructions in 4 languages.
 - **FR-O-06 (must)** KPI header: records today, median minutes from capture to approval, open reviews by flag.
@@ -554,6 +555,7 @@ SESSION_SECRET=
 MAIL_FROM=cmr-demo@example.com
 SMTP_URL=            # or RESEND_API_KEY=
 RETENTION_DAYS=3650
+CONTACT_RETENTION_DAYS=90                      # days a driver contact is kept after its last update or use (24.8)
 ```
 
 ---
@@ -562,7 +564,7 @@ RETENTION_DAYS=3650
 
 Field (mobile):
 - Language and name
-- Scan: moment → capture → quality gate → photo check (per photo) → pages and signature → uploading/queued → done/receipt (status page separate: `/status/{statusToken}`)
+- Scan: moment → capture → quality gate → photo check (per photo) → pages and signature → uploading/queued → done/receipt with the one-time contact sheet (24.8; status page separate: `/status/{statusToken}`)
 - Driver Module A: overview (paper grid plus route banner) → guided pickup steps → issue → share (QR, email, print) → delivery (box 24) → delivered
 - Verify page
 
@@ -745,3 +747,17 @@ Decided by the user after testing 24.6 on a real phone (the flow had no scrollin
 - **Breadcrumbs instead of "Step n of 4".** The header shows Name > Type > Photo > Send. Finished steps are buttons back to them (the photos taken so far are kept); while a photo is being checked, Send leads back to the pages and drops the unconfirmed photo. The language button shrinks to its icon.
 - **Retake and remove on the pages screen.** Earlier, Later, Retake and Remove act on the selected page. Retake takes a new photo that goes through the quality gate and the photo check and then replaces that page; the signature tick is cleared because the pages changed.
 - **Less blank space.** The language buttons, the moment cards and the empty screen fill the height instead of leaving a gap in the middle.
+
+
+### 24.8 Driver contact after Send (2026-11-04)
+
+Decided by the user: once a driver has closed the app the office cannot reach him when a document has a problem (a photo that cannot be read, a missing signature). The driver therefore gives ONE contact, a mobile number or an email address, once. The capture contract, the attestation, the approval logic and the hash chain are unchanged.
+
+- **Flow.** The receipt appears at once, as before. If the phone has no saved contact, a full-height sheet opens over the receipt. It explains in three short sentences why the office asks (so you can fix a problem fast and get paid sooner), which option is better (the one you check more often; a phone number is usually fastest on the road) and who sees it (only the office, only for document problems, deleted after a while). Two options: Mobile number or Email, at least 48 px high. The value is typed twice; Confirm stays disabled until both entries match and are valid, and a visible message says why (the entries differ, a phone number without country code, an invalid number or address). A valid phone number is shown back in international format ("Will be saved as +49 170 1234567"). "Not now" closes the sheet for this receipt only; it comes back on the next receipt.
+- **Stored once, kept.** The confirmed value is saved on the phone (localStorage, key `cmrflow.contact`) and sent once to `POST /api/internal/driver-contact` (JSON, zod validated, rate limited to 10 requests per 10 minutes per IP and device). The endpoint authenticates like the other field endpoints: the `statusToken` of a capture plus the device id that made that capture; an unknown token and a foreign device give the same 404. A later receipt never asks again, also after a reload; it silently sends the saved contact again, which covers a database reset and a failed first send and refreshes the retention clock. If sending fails (offline, 5xx, 429) the contact stays on the phone and is retried when the page opens, when the signal returns (`online`), when the app comes to the front and on every later receipt.
+- **Changeable.** The header menu (language, name and contact) shows the saved contact and "Change contact", which opens the same form pre-filled with the type-twice confirmation. Saving replaces the contact on the phone and on the server.
+- **Phone numbers.** Normalised to E.164 with `libphonenumber-js` (min build, no network): a leading `00` becomes `+`, a number without country code is refused with a hint. Emails are trimmed and lowercased with a simple syntax check. There is no SMS or email verification.
+- **Office.** The record page shows a "Driver contact" block next to "Driver confirmed": a phone number with Call (`tel:`) and WhatsApp (`https://wa.me/<digits>`) links, an email with a mailto link, or "No contact given by the driver" for a phone that gave none and for records without a field device. The note "Typed by the driver, not verified" is shown. Only logged-in office users see it. The record is linked to the contact through the device id of its `captured` event actor (record, actor profile, device id, contact), so a changed contact is shown on all earlier records of that phone.
+- **Storage and retention.** Table `DriverContact` (device id unique, channel `PHONE` or `EMAIL`, value, `createdAt`, `updatedAt`, `lastUsedAt`), a mutable table outside the immutability triggers. A daily pg-boss job (`contact-purge`, 03:17) deletes contacts that were neither updated nor used for `CONTACT_RETENTION_DAYS` (default 90); a new capture from the same device refreshes `lastUsedAt`. The demo reset truncates the table.
+- **Never stored with it.** The contact is not written to the audit log, a version, a webhook payload, the status document, the public API or the CSV export; a hash chain cannot erase personal data. The loader `lib/office/driver-contact.ts` and the table accessor are imported only from office code, the endpoint, the capture route (to refresh `lastUsedAt`), the purge job and the demo reset; an integration test greps the source for that. Future API or CSV work must not join this table.
+- **Honest limits.** The contact is a statement of the driver, not verified; verification by a one-time code (SMS or email) is a later upgrade that needs a provider. iOS Safari can delete site data after 7 days without use, and the driver is then asked again; a new phone, a cleared browser or another browser has a new device id and the question comes again. The rate limiter is in process memory (one Render instance) and only guards this endpoint; the other field endpoints have no limiter yet. An inbox chip for "no contact" is not built.
