@@ -80,6 +80,14 @@
     "mismatch": "Der Fahrer hat bestätigt, dass unterschrieben ist, aber in Feld 24 wurde keine Unterschrift und kein Stempel des Empfängers erkannt.",
     "none": "Keine Bestätigung des Fahrers erfasst"
   },
+  "contact": {
+    "heading": "Kontakt des Fahrers",
+    "call": "Anrufen",
+    "whatsapp": "WhatsApp",
+    "email": "E-Mail schreiben",
+    "none": "Der Fahrer hat keinen Kontakt angegeben",
+    "note": "Vom Fahrer eingegeben, nicht geprüft."
+  },
   "status": {
     "NONE": "Nicht gestartet",
     "PROCESSING": "In Bearbeitung",

@@ -80,6 +80,14 @@
     "mismatch": "The driver confirmed it is signed, but no receiver signature or stamp was detected in box 24.",
     "none": "No driver confirmation recorded"
   },
+  "contact": {
+    "heading": "Driver contact",
+    "call": "Call",
+    "whatsapp": "WhatsApp",
+    "email": "Write email",
+    "none": "No contact given by the driver",
+    "note": "Typed by the driver, not verified."
+  },
   "status": {
     "NONE": "Not started",
     "PROCESSING": "Processing",

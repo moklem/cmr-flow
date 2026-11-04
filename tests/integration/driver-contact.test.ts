@@ -1,5 +1,7 @@
 import 'dotenv/config';
 import { randomBytes, randomUUID } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sha256Hex } from '@/lib/audit/canonical';
@@ -7,6 +9,9 @@ import { createPrismaClient } from '@/lib/db';
 import { getBoss } from '@/lib/jobs/boss';
 import { purgeContacts } from '@/lib/jobs/handlers/contact-purge';
 import { loadCaptureStatus } from '@/lib/cmr/capture-status';
+import { createCmr } from '@/lib/cmr/service';
+import { loadDriverContactForRecord } from '@/lib/office/driver-contact';
+import { captureInput } from './helpers';
 import { POST as POST_CAPTURE } from '@/app/api/internal/captures/route';
 import { POST as POST_CONTACT } from '@/app/api/internal/driver-contact/route';
 
@@ -32,25 +37,39 @@ async function capture(deviceId: string): Promise<{ publicId: string; statusToke
     deviceId,
     locale: 'en',
     qualityOverrides: '[]',
-    attestation: JSON.stringify({ qualityOk: true, signed: true, moment: 'delivery_pod', at: '2026-11-04T10:00:00.000Z' }),
+    attestation: JSON.stringify({
+      qualityOk: true,
+      signed: true,
+      moment: 'delivery_pod',
+      at: '2026-11-04T10:00:00.000Z',
+    }),
   };
   for (const [k, v] of Object.entries(fields)) fd.append(k, v);
   fd.append('pageSha256', sha256Hex(jpeg));
-  fd.append('pages', new File([jpeg as Uint8Array<ArrayBuffer>], 'page.jpg', { type: 'image/jpeg' }));
+  fd.append(
+    'pages',
+    new File([jpeg as Uint8Array<ArrayBuffer>], 'page.jpg', { type: 'image/jpeg' }),
+  );
   const r = new Response(fd);
   const buf = await r.arrayBuffer();
   const res = await POST_CAPTURE(
     new Request('http://localhost/api/internal/captures', {
       method: 'POST',
       body: buf,
-      headers: { 'content-type': r.headers.get('content-type') ?? '', 'content-length': String(buf.byteLength) },
+      headers: {
+        'content-type': r.headers.get('content-type') ?? '',
+        'content-length': String(buf.byteLength),
+      },
     }),
   );
   expect(res.status).toBe(201);
   return (await res.json()) as { publicId: string; statusToken: string };
 }
 
-function contactRequest(body: unknown, headers: Record<string, string> = { 'content-type': 'application/json' }): Request {
+function contactRequest(
+  body: unknown,
+  headers: Record<string, string> = { 'content-type': 'application/json' },
+): Request {
   return new Request('http://localhost/api/internal/driver-contact', {
     method: 'POST',
     headers,
@@ -79,7 +98,9 @@ describe('POST /api/internal/driver-contact', () => {
   it('saves a phone as E.164 and answers without the value', async () => {
     const deviceId = newDevice();
     const { statusToken } = await capture(deviceId);
-    const res = await POST_CONTACT(contactRequest({ statusToken, deviceId, channel: 'PHONE', value: '+49 170 1234567' }));
+    const res = await POST_CONTACT(
+      contactRequest({ statusToken, deviceId, channel: 'PHONE', value: '+49 170 1234567' }),
+    );
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
     const text = await res.text();
@@ -93,7 +114,9 @@ describe('POST /api/internal/driver-contact', () => {
   it('saves an email lowercased', async () => {
     const deviceId = newDevice();
     const { statusToken } = await capture(deviceId);
-    const res = await POST_CONTACT(contactRequest({ statusToken, deviceId, channel: 'EMAIL', value: ' Driver@Example.COM ' }));
+    const res = await POST_CONTACT(
+      contactRequest({ statusToken, deviceId, channel: 'EMAIL', value: ' Driver@Example.COM ' }),
+    );
     expect(res.status).toBe(200);
     expect((await db.driverContact.findUniqueOrThrow({ where: { deviceId } })).value).toBe(EMAIL);
   });
@@ -109,7 +132,9 @@ describe('POST /api/internal/driver-contact', () => {
     ] as const) {
       const res = await POST_CONTACT(contactRequest({ statusToken, deviceId, channel, value }));
       expect(res.status, value).toBe(400);
-      expect(((await res.json()) as { error: { code: string } }).error.code).toBe('VALIDATION_ERROR');
+      expect(((await res.json()) as { error: { code: string } }).error.code).toBe(
+        'VALIDATION_ERROR',
+      );
     }
     expect(await db.driverContact.findUnique({ where: { deviceId } })).toBeNull();
   });
@@ -121,7 +146,9 @@ describe('POST /api/internal/driver-contact', () => {
       contactRequest({ statusToken: 'no-such-token', deviceId, channel: 'EMAIL', value: EMAIL }),
     );
     const foreignId = newDevice();
-    const foreign = await POST_CONTACT(contactRequest({ statusToken, deviceId: foreignId, channel: 'EMAIL', value: EMAIL }));
+    const foreign = await POST_CONTACT(
+      contactRequest({ statusToken, deviceId: foreignId, channel: 'EMAIL', value: EMAIL }),
+    );
     expect(unknown.status).toBe(404);
     expect(foreign.status).toBe(404);
     expect(await unknown.json()).toEqual(await foreign.json());
@@ -166,7 +193,9 @@ describe('POST /api/internal/driver-contact', () => {
     const { statusToken } = await capture(deviceId);
     let last: Response | undefined;
     for (let i = 0; i < 11; i++) {
-      last = await POST_CONTACT(contactRequest({ statusToken, deviceId, channel: 'EMAIL', value: EMAIL }));
+      last = await POST_CONTACT(
+        contactRequest({ statusToken, deviceId, channel: 'EMAIL', value: EMAIL }),
+      );
     }
     expect(last?.status).toBe(429);
     expect(Number(last?.headers.get('retry-after'))).toBeGreaterThan(0);
@@ -183,7 +212,13 @@ describe('retention purge', () => {
     const tag = randomBytes(4).toString('hex');
     const mk = (suffix: string, updatedAt: Date, lastUsedAt: Date) =>
       db.driverContact.create({
-        data: { deviceId: `purge-${tag}-${suffix}`, channel: 'EMAIL', value: `${suffix}@example.test`, updatedAt, lastUsedAt },
+        data: {
+          deviceId: `purge-${tag}-${suffix}`,
+          channel: 'EMAIL',
+          value: `${suffix}@example.test`,
+          updatedAt,
+          lastUsedAt,
+        },
       });
     await mk('expired', old, old);
     await mk('used', old, recent);
@@ -191,9 +226,15 @@ describe('retention purge', () => {
 
     const count = await purgeContacts({ now, days: 90, db });
     expect(count).toBeGreaterThanOrEqual(1);
-    expect(await db.driverContact.findUnique({ where: { deviceId: `purge-${tag}-expired` } })).toBeNull();
-    expect(await db.driverContact.findUnique({ where: { deviceId: `purge-${tag}-used` } })).not.toBeNull();
-    expect(await db.driverContact.findUnique({ where: { deviceId: `purge-${tag}-fresh` } })).not.toBeNull();
+    expect(
+      await db.driverContact.findUnique({ where: { deviceId: `purge-${tag}-expired` } }),
+    ).toBeNull();
+    expect(
+      await db.driverContact.findUnique({ where: { deviceId: `purge-${tag}-used` } }),
+    ).not.toBeNull();
+    expect(
+      await db.driverContact.findUnique({ where: { deviceId: `purge-${tag}-fresh` } }),
+    ).not.toBeNull();
   });
 });
 
@@ -201,8 +242,20 @@ describe('privacy: the contact never reaches immutable or outward-facing data', 
   it('is absent from the audit log, versions, webhooks, the record and the status document', async () => {
     const deviceId = newDevice();
     const { statusToken, publicId } = await capture(deviceId);
-    expect((await POST_CONTACT(contactRequest({ statusToken, deviceId, channel: 'PHONE', value: PHONE }))).status).toBe(200);
-    expect((await POST_CONTACT(contactRequest({ statusToken, deviceId, channel: 'EMAIL', value: EMAIL }))).status).toBe(200);
+    expect(
+      (
+        await POST_CONTACT(
+          contactRequest({ statusToken, deviceId, channel: 'PHONE', value: PHONE }),
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (
+        await POST_CONTACT(
+          contactRequest({ statusToken, deviceId, channel: 'EMAIL', value: EMAIL }),
+        )
+      ).status,
+    ).toBe(200);
 
     const rec = await db.cmrRecord.findUniqueOrThrow({ where: { publicId } });
     const dump = JSON.stringify({
@@ -212,7 +265,8 @@ describe('privacy: the contact never reaches immutable or outward-facing data', 
       webhooks: await db.webhookDelivery.findMany({ where: { cmrId: rec.id } }),
       status: await loadCaptureStatus(statusToken, db),
     });
-    for (const needle of [PHONE, PHONE_DIGITS, EMAIL, 'example.com']) expect(dump).not.toContain(needle);
+    for (const needle of [PHONE, PHONE_DIGITS, EMAIL, 'example.com'])
+      expect(dump).not.toContain(needle);
   });
 
   it('a new capture from the same device refreshes lastUsedAt', async () => {
@@ -224,5 +278,82 @@ describe('privacy: the contact never reaches immutable or outward-facing data', 
     await capture(deviceId);
     const row = await db.driverContact.findUniqueOrThrow({ where: { deviceId } });
     expect(row.lastUsedAt.getTime()).toBeGreaterThan(long.getTime() + 79 * 86_400_000);
+  });
+});
+
+describe('office loader (loadDriverContactForRecord)', () => {
+  async function recordOf(publicId: string) {
+    return db.cmrRecord.findUniqueOrThrow({ where: { publicId }, select: { id: true } });
+  }
+
+  it('returns the contact of the device that captured the record', async () => {
+    const deviceId = newDevice();
+    const { statusToken, publicId } = await capture(deviceId);
+    await POST_CONTACT(contactRequest({ statusToken, deviceId, channel: 'PHONE', value: PHONE }));
+    const rec = await recordOf(publicId);
+    expect(await loadDriverContactForRecord(rec.id, db)).toEqual({
+      channel: 'PHONE',
+      value: PHONE,
+    });
+
+    // a change from the phone is what the office sees afterwards
+    await POST_CONTACT(contactRequest({ statusToken, deviceId, channel: 'EMAIL', value: EMAIL }));
+    expect(await loadDriverContactForRecord(rec.id, db)).toEqual({
+      channel: 'EMAIL',
+      value: EMAIL,
+    });
+  });
+
+  it('is null when the device gave no contact', async () => {
+    const { publicId } = await capture(newDevice());
+    expect(await loadDriverContactForRecord((await recordOf(publicId)).id, db)).toBeNull();
+  });
+
+  it('is null for a record created without a device id', async () => {
+    const { record } = await createCmr(
+      captureInput({ actor: { kind: 'field_user', label: 'No Device', locale: 'en' } }),
+      { db },
+    );
+    expect(await loadDriverContactForRecord(record.id, db)).toBeNull();
+  });
+});
+
+describe('the contact is readable only from office code', () => {
+  const ROOT = path.resolve('.');
+  const ALLOWED = [
+    'app/(office)/',
+    'lib/office/',
+    'components/office/',
+    'app/api/internal/driver-contact/',
+    'app/api/internal/captures/route.ts',
+    'lib/jobs/handlers/contact-purge.ts',
+    'scripts/demo-reset.ts',
+  ];
+  const SOURCE_FILE = /\.(ts|tsx)$/;
+  const COMMENT_LINE = /^\s*(\/\/|\*|\/\*)/;
+  const FORBIDDEN = /lib\/office\/driver-contact|driverContact\b/;
+
+  function walk(dir: string): string[] {
+    return fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => {
+      const rel = dir + '/' + e.name;
+      if (e.isDirectory()) return walk(rel);
+      return SOURCE_FILE.test(e.name) ? [rel] : [];
+    });
+  }
+
+  it('references the loader and the table accessor only from allowed paths', () => {
+    const offenders: string[] = [];
+    for (const dir of ['app', 'lib', 'components', 'scripts']) {
+      for (const file of walk(dir)) {
+        if (ALLOWED.some((a) => file.startsWith(a))) continue;
+        const code = fs
+          .readFileSync(path.join(ROOT, file), 'utf8')
+          .split(/\r?\n/)
+          .filter((line) => !COMMENT_LINE.test(line))
+          .join('\n');
+        if (FORBIDDEN.test(code)) offenders.push(file);
+      }
+    }
+    expect(offenders).toEqual([]);
   });
 });

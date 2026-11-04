@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { AuditTab } from '@/components/office/AuditTab';
 import { DriverAttestation } from '@/components/office/DriverAttestation';
+import { DriverContact } from '@/components/office/DriverContact';
 import { FieldGrid } from '@/components/office/FieldGrid';
 import { FlagsTab, type StoredFlag } from '@/components/office/FlagsTab';
 import { OrderPanel, type Candidate, type MatchStatusName } from '@/components/office/OrderPanel';
@@ -13,6 +14,7 @@ import { requireOfficePage } from '@/lib/auth/dal';
 import { readAttestation, signedClaimMismatch } from '@/lib/cmr/attestation';
 import { verifyRecord } from '@/lib/cmr/chain-loader';
 import { loadHistory } from '@/lib/cmr/history';
+import { loadDriverContactForRecord } from '@/lib/office/driver-contact';
 import { cmrFieldsSchema } from '@/lib/cmr/schema';
 import { loadVersions } from '@/lib/cmr/versions';
 import { prisma } from '@/lib/db';
@@ -120,10 +122,11 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
       )
     : [];
 
-  const [versions, history, verdict] = await Promise.all([
+  const [versions, history, verdict, driverContact] = await Promise.all([
     loadVersions(record.id),
     loadHistory(record.id),
     verifyRecord(record.id),
+    loadDriverContactForRecord(record.id),
   ]);
 
   const rows: [string, string | null][] = [
@@ -189,6 +192,7 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
         blocked={blocked}
       />
       <DriverAttestation attestation={attestation} mismatch={mismatch} origin={record.origin} />
+      <DriverContact contact={driverContact} />
       <div className="grid grid-cols-12 gap-8" style={{ minWidth: 960 }}>
         <div className="col-span-5 self-start lg:sticky lg:top-8">
           <PageImages pages={record.files.map((f) => ({ id: f.id, page: f.page ?? 0 }))} publicId={record.publicId} />
