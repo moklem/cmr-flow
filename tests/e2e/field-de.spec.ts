@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { addPhoto, captureToken, expectNoVerticalScroll, recordByPublicId, tickSignature } from './helpers';
+import {
+  addPhoto,
+  captureToken,
+  dismissContactSheet,
+  expectNoVerticalScroll,
+  recordByPublicId,
+  tickSignature,
+} from './helpers';
 
 // The post-send flow in German (EN and DE are complete in Phase 1): the done screen right after Send
 // and the status page. There is no processing or confirm screen any more (SPEC 24.4). The copy is
@@ -42,6 +49,8 @@ test.describe('field flow in German', () => {
     await expect(page.getByText('Das Büro prüft das Dokument.')).toBeVisible();
     await expect(page.getByRole('link', { name: /Scannen, um diesen Datensatz zu prüfen/ })).toBeVisible();
     const publicId = (await page.getByTestId('receipt-number').textContent())!.trim();
+    // The contact sheet (German: Später) is covered by driver-contact.spec.ts.
+    await dismissContactSheet(page);
     const row = await recordByPublicId(publicId);
 
     await page.getByRole('link', { name: 'Status prüfen' }).click();

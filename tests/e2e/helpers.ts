@@ -10,8 +10,11 @@ export const SAMPLE = readFileSync(path.resolve('fixtures/cmr-images/skeleton-sa
 
 export function captureToken(): string {
   // Read inside the test: the state file is written by globalSetup.
-  return (JSON.parse(readFileSync(path.resolve('tests/e2e/.state.json'), 'utf8')) as { captureToken: string })
-    .captureToken;
+  return (
+    JSON.parse(readFileSync(path.resolve('tests/e2e/.state.json'), 'utf8')) as {
+      captureToken: string;
+    }
+  ).captureToken;
 }
 
 /** First visit: type the name once, keep Delivery, land on the pages step. */
@@ -25,7 +28,9 @@ export async function reachPages(page: Page, query = ''): Promise<void> {
 /** Picks a photo; it passes the automatic gate and lands on Screen A (photo check), NOT yet confirmed. */
 export async function addPhoto(page: Page, name: string, buffer: Buffer = SAMPLE): Promise<void> {
   await page.locator('input[type=file]').setInputFiles({ name, mimeType: 'image/jpeg', buffer });
-  await expect(page.locator(`[data-testid="photo-check"][data-file-name="${name}"]`)).toBeVisible({ timeout: 15000 });
+  await expect(page.locator(`[data-testid="photo-check"][data-file-name="${name}"]`)).toBeVisible({
+    timeout: 15000,
+  });
 }
 
 /** Screen A: tick the photo check box and click Next; lands on Screen B (pages and signature). */
@@ -43,7 +48,9 @@ export async function addPage(page: Page, name: string, buffer: Buffer = SAMPLE)
 }
 
 export const pageOrder = (page: Page) =>
-  page.locator('li[data-file-name]').evaluateAll((els) => els.map((e) => e.getAttribute('data-file-name')));
+  page
+    .locator('li[data-file-name]')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('data-file-name')));
 
 export async function withDb<T>(fn: (client: pg.Client) => Promise<T>): Promise<T> {
   const client = new pg.Client({ connectionString: E2E_DATABASE_URL });
@@ -73,7 +80,10 @@ export async function tickSignature(page: Page): Promise<void> {
  * the done screen. The receipt appears as soon as the upload is acknowledged (or, offline, once it
  * was sent); this never waits for the extraction (SPEC 24.4).
  */
-export async function sendAndGetReceipt(page: Page): Promise<string> {
+export async function sendAndGetReceipt(
+  page: Page,
+  opts: { keepContactSheet?: boolean } = {},
+): Promise<string> {
   const screenA = page.getByTestId('photo-check');
   const screenB = page.getByTestId('pages-screen');
   await expect(screenA.or(screenB)).toBeVisible({ timeout: 15_000 });
@@ -93,7 +103,37 @@ export async function sendAndGetReceipt(page: Page): Promise<string> {
   await send.click();
   const receipt = page.getByTestId('receipt-number');
   await expect(receipt).toBeVisible({ timeout: 15_000 });
-  return (await receipt.textContent())!.trim();
+  const number = (await receipt.textContent())!.trim();
+  // A phone without a saved contact asks for one over the receipt (SPEC 24.8); other specs skip it.
+  if (!opts.keepContactSheet) await dismissContactSheet(page);
+  return number;
+}
+
+/** Clicks "Not now" (EN) or "Später" (DE) when the contact sheet is showing; silent when it is not. */
+export async function dismissContactSheet(page: Page): Promise<void> {
+  const sheet = page.getByTestId('contact-sheet');
+  try {
+    await sheet.waitFor({ state: 'visible', timeout: 1_000 });
+  } catch {
+    return;
+  }
+  await sheet.getByRole('button', { name: /^(Not now|Später)$/ }).click();
+  await expect(sheet).toHaveCount(0);
+}
+
+/** Fills the open contact sheet: picks the option, types the value and the repeat (default: the same). */
+export async function fillContact(
+  page: Page,
+  input: { channel: 'phone' | 'email'; value: string; repeat?: string },
+): Promise<void> {
+  const sheet = page.getByTestId('contact-sheet');
+  await sheet
+    .getByRole('radio', {
+      name: input.channel === 'phone' ? /^(Mobile number|Handynummer)$/ : /^(Email|E-Mail)$/,
+    })
+    .click();
+  await sheet.locator('input[name=contact]').fill(input.value);
+  await sheet.locator('input[name=contact-repeat]').fill(input.repeat ?? input.value);
 }
 
 /** Fails when the page or the screen body scrolls vertically (SPEC 24.6: drivers never scroll). */
@@ -108,10 +148,14 @@ export async function expectNoVerticalScroll(page: Page, label: string): Promise
       bodyClient: body?.clientHeight ?? 0,
     };
   });
-  expect(m.docScroll, `${label}: document scrollHeight ${m.docScroll} vs innerHeight ${m.inner}`).toBeLessThanOrEqual(m.inner);
-  expect(m.bodyScroll, `${label}: screen body scrollHeight ${m.bodyScroll} vs clientHeight ${m.bodyClient}`).toBeLessThanOrEqual(
-    m.bodyClient + 1,
-  );
+  expect(
+    m.docScroll,
+    `${label}: document scrollHeight ${m.docScroll} vs innerHeight ${m.inner}`,
+  ).toBeLessThanOrEqual(m.inner);
+  expect(
+    m.bodyScroll,
+    `${label}: screen body scrollHeight ${m.bodyScroll} vs clientHeight ${m.bodyClient}`,
+  ).toBeLessThanOrEqual(m.bodyClient + 1);
 }
 
 /** Bottom edge (CSS px) of the visible button or link with this accessible name. */
@@ -130,7 +174,8 @@ export async function smallTargets(page: Page): Promise<string[]> {
     for (const el of document.querySelectorAll<HTMLElement>(targets)) {
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
-      if (r.height < 47.5 || r.width < 47.5) out.push(`${el.tagName} ${el.textContent?.trim()} ${r.width}x${r.height}`);
+      if (r.height < 47.5 || r.width < 47.5)
+        out.push(`${el.tagName} ${el.textContent?.trim()} ${r.width}x${r.height}`);
     }
     return out;
   });
@@ -156,7 +201,10 @@ export async function waitForRecord(
         row = found;
         return found ? `${found.pipelineState}/${found.reviewStatus}` : 'missing';
       },
-      { timeout: 30_000, message: `record ${publicId} should be DONE and ${expected.reviewStatus}` },
+      {
+        timeout: 30_000,
+        message: `record ${publicId} should be DONE and ${expected.reviewStatus}`,
+      },
     )
     .toBe(`DONE/${expected.reviewStatus}`);
   return row!;

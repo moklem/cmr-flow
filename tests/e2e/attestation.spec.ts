@@ -4,6 +4,7 @@ import {
   addPhoto,
   captureToken,
   confirmPhoto,
+  dismissContactSheet,
   expectNoVerticalScroll,
   pageOrder,
   primaryBottom,
@@ -269,6 +270,8 @@ test.describe('no scrolling and the primary button stays at the same place', () 
       await sendButton(page).click();
 
       await expect(page.getByTestId('receipt-number')).toBeVisible({ timeout: 15_000 });
+      // The receipt itself is measured here; the contact sheet over it has its own spec (driver-contact).
+      await dismissContactSheet(page);
       await expect(page.getByTestId('verify-qr')).toBeVisible();
       await expectNoVerticalScroll(page, 'receipt');
       bottoms.ScanNext = await primaryBottom(page, 'Scan next CMR');
