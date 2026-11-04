@@ -32,7 +32,7 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [x] **FR-B-03**: Capture-moment buttons (delivery default)
 - [x] **FR-B-04**: Baseline `<input capture="environment">` capture
 - [x] **FR-B-05**: 1-4 pages, reorder, delete
-- [x] **FR-B-06**: Client quality check (blur, light, size) with Retake / Send anyway (two steps, logged); then the whole photo with a 3x loupe and one driver confirmation (readable and complete, signed) before Send
+- [x] **FR-B-06**: Client quality check (blur, light, size) with Retake / Send anyway (two steps, logged); then a photo check per photo (the whole photo, a fixed 3x magnifier, one tick) and a pages and signature confirmation before Send
 - [x] **FR-B-07**: Client preprocessing: EXIF orientation, resize ≤ 2400 px, JPEG 0.85
 - [x] **FR-B-08**: Offline queue in IndexedDB with retry on open / `online` / backoff, idempotent via `captureKey`
 - [x] **FR-B-09**: `POST /api/internal/captures` stores files, creates record, audit event `captured`, enqueues `extract`, returns receipt
@@ -41,7 +41,7 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [x] **FR-B-13**: Field validation rules lower confidence
 - [x] **FR-B-14**: Order matching (exact ref, then scored candidates MATCHED / SUGGESTED / UNMATCHED)
 - [x] **FR-B-15**: Compare extracted data with matched order, mismatches become issues
-- [x] **FR-B-16**: Receipt right after Send (Send is enabled only after the driver's one confirmation); status page polls
+- [x] **FR-B-16**: Receipt right after Send (Send is enabled only after every page was confirmed and the signature box is ticked); status page polls
 - [x] **FR-B-17**: Retired 2026-11-03: key fields checked in the back office (no phone confirm)
 - [x] **FR-B-18**: Done screen with receipt number and verify QR; the driver's confirmation is recorded with the capture
 - [x] **FR-B-19**: POD_INCOMPLETE from document evidence; the driver's signed confirmation is recorded but never counts as evidence
