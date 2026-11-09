@@ -13,7 +13,7 @@
 - [x] 01-09 Office session auth, review inbox with filters, record page with approve and reject
 - [x] 01-10 Record tabs (fields, flags, versions, audit trail), office field edits as versions, order link and search
 - [x] 01-11 Phone confirmation as version user_confirmed with box-24 assertions, processing/confirm/POD hint/done screens, driver status page
-- [ ] 01-12 Deployment artifacts done (render.yaml, Mailer, demo reset, smoke script, keep-alive, docs/DEPLOY.md); Render deploy and real-phone check pending (human steps)
+- [x] 01-12 Deployment artifacts (render.yaml, Mailer, demo reset, smoke script, keep-alive, docs/DEPLOY.md); deployed to Render, hosted smoke passes, real-phone walkthroughs done by the user
 
 ### Deployment status
 
@@ -21,7 +21,7 @@
 - Postgres created / expires: created 2026-11-03, free plan expires 2026-12-03 (Postgres 17, `cmr-flow-db`, Frankfurt)
 - Hosted smoke check: PASSED 2026-11-03 against the live URL after the immediate-receipt redeploy (commit 77f8b94): health, upload, extraction DONE, NEEDS_REVIEW, verify page, using `scripts/smoke-deploy.ts`
 - First hosted build failed: the service-wide `NODE_OPTIONS=--max-old-space-size=384` also capped `next build` and the type check ran out of memory. Fixed in `scripts/build.mjs` (build heap 1536 MB, runtime cap kept), commit feb5523.
-- Real-phone walkthrough: (pending, human step)
+- Real-phone walkthrough: done by the user on the hosted app several times (2026-11-03 to 2026-11-04); each pass drove the changes in SPEC 24.4 to 24.8. A final check of the review-fix build is pending its redeploy.
 
 ### Spike results (2026-11-02)
 
