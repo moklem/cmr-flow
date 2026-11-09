@@ -86,7 +86,8 @@ describe('createCmr kernel entry', () => {
       moment: 'DELIVERY_POD',
       pages: files.map((f) => ({ page: f.page, sha256: f.sha256, bytes: f.bytes, mime: 'image/jpeg' })),
       qualityOverrides: [],
-      attestation: { ...testAttestation(), actorName: 'Test Driver' },
+      // No typed name in the hashed payload (WR-04); it lives in the mutable meta only.
+      attestation: testAttestation(),
     });
     // only {ref, kind} in the chain (D-11)
     expect(Object.keys(ev.actor as object).sort()).toEqual(['kind', 'ref']);

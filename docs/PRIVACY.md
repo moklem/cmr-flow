@@ -12,7 +12,9 @@ protection assessment. Re-check every point below before any real personal data 
 - **Audit chain.** The append-only, hash-chained audit log stores only a pseudonymous actor
   reference and a role (`{ref, kind}`), never a name, device ID or IP address (D-11). Names,
   device IDs and IP addresses live in a separate actor profile that can be redacted ("Name
-  removed") without breaking the chain.
+  removed") without breaking the chain. Since 2026-11-09 the name the driver typed is also kept
+  out of the hashed `captured` event (it is stored only in the mutable record metadata); events
+  captured before that date still contain it.
 - **Field users.** Drivers and dock staff do not log in. We record the name they typed, a device
   ID and the time. This is "who said they were whom", not verified identity.
 - **Driver contact (2026-11-04, SPEC 24.8).** After sending, the driver may give one mobile

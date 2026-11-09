@@ -156,7 +156,7 @@ describe('POST /api/internal/captures', () => {
       await expectNothingCreated(captureKey);
     });
 
-    it('stores the attestation in meta and in the captured event, and the chain verifies', async () => {
+    it('stores the attestation with the name in meta and without the name in the captured event, and the chain verifies', async () => {
       const res = await POST(await formRequest([{ bytes: jpeg }]));
       expect(res.status).toBe(201);
       const { publicId } = (await res.json()) as { publicId: string };
@@ -166,11 +166,13 @@ describe('POST /api/internal/captures', () => {
         signed: true,
         moment: 'DELIVERY_POD',
         at: '2026-11-04T10:00:00.000Z',
-        actorName: 'Test Driver',
       };
-      expect((rec.meta as { attestation?: unknown }).attestation).toEqual(expected);
+      expect((rec.meta as { attestation?: unknown }).attestation).toEqual({ ...expected, actorName: 'Test Driver' });
       const captured = await db.auditEvent.findFirstOrThrow({ where: { cmrId: rec.id, type: 'captured' } });
       expect((captured.payload as { attestation?: unknown }).attestation).toEqual(expected);
+      // Neither the typed name nor a client file name is in the hashed event (WR-04).
+      expect(JSON.stringify(captured.payload)).not.toContain('Test Driver');
+      expect(JSON.stringify(captured.payload)).not.toContain('page.jpg');
       expect((await verifyRecord(rec.id, db)).valid).toBe(true);
     });
   });

@@ -144,8 +144,9 @@ test.describe('driver pages and signature (Screen B)', () => {
       signed: true,
       moment: 'DELIVERY_POD',
       at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/),
-      actorName: 'Flow Driver',
     });
+    // The typed name is not in the hash-chained event (WR-04); the office block below reads it from meta.
+    expect(JSON.stringify(payload)).not.toContain('Flow Driver');
 
     const row = await waitForRecord(publicId, { reviewStatus: 'NEEDS_REVIEW' });
     expect((await recordByPublicId(publicId)).id).toBe(row.id);

@@ -153,7 +153,9 @@ export async function createCmr(
         const statusToken = newToken();
         const viewToken = newToken();
         const capturedAt = new Date(nowIso());
-        const attestation = { ...input.meta.attestation, actorName: input.actor.label };
+        // The typed name goes into the mutable meta only. The hashed `captured` payload carries the
+        // attestation without it, so a redaction request can erase the name (WR-04, SPEC 24.5).
+        const metaAttestation = { ...input.meta.attestation, actorName: input.actor.label };
 
         // The unique captureKey insert comes first: a concurrent duplicate fails here, before any
         // blob is written.
@@ -174,7 +176,7 @@ export async function createCmr(
             meta: toPlainJson({
               fileNames: input.pages.map((p) => p.fileName ?? null),
               qualityOverrides: input.meta.qualityOverrides,
-              attestation,
+              attestation: metaAttestation,
               mockScenario: input.meta.mockScenario,
               orderHint: input.meta.orderHint,
             }) as object,
@@ -209,7 +211,7 @@ export async function createCmr(
               moment: input.moment,
               pages: pagePayload,
               qualityOverrides: input.meta.qualityOverrides,
-              attestation,
+              attestation: input.meta.attestation,
             },
           },
         ]);

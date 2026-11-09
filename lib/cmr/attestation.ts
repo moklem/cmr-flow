@@ -17,7 +17,11 @@ export const attestationWireSchema = z
 
 export type AttestationWire = z.infer<typeof attestationWireSchema>;
 
-/** What is stored in CmrRecord.meta and in the hash-chained `captured` event payload. */
+/**
+ * What is stored in the mutable CmrRecord.meta. The hash-chained `captured` event payload holds the
+ * same object WITHOUT `actorName` (records captured before 2026-11-09 still have it there; nothing
+ * reads it from the payload, the name always comes from meta).
+ */
 export const storedAttestationSchema = z.object({
   qualityOk: z.literal(true),
   signed: z.literal(true),
