@@ -58,6 +58,8 @@ async function formRequest(
     headers: {
       'content-type': r.headers.get('content-type') ?? '',
       'content-length': String(buf.byteLength),
+      // The credential is checked from the header before the body is read (WR-01).
+      ...(base.captureToken === undefined ? {} : { 'x-capture-token': base.captureToken }),
     },
   });
 }
@@ -253,10 +255,89 @@ describe('POST /api/internal/captures', () => {
       body: stream,
       // @ts-expect-error duplex is required for streaming bodies in Node
       duplex: 'half',
-      headers: { 'content-type': 'multipart/form-data; boundary=x', 'content-length': '100' },
+      headers: { 'content-type': 'multipart/form-data; boundary=x', 'content-length': '100', 'x-capture-token': TOKEN },
     });
     await expectError(await POST(req), 413, 'PAYLOAD_TOO_LARGE');
     expect(sent * chunk.byteLength).toBeLessThan(MAX_REQUEST_BYTES + 8 * chunk.byteLength);
+  });
+
+  describe('cheap checks run before the body is read (WR-01)', () => {
+    /** A request whose body stream records whether anyone pulled from it. */
+    function streamed(headers: Record<string, string>) {
+      const state = { pulled: 0 };
+      const stream = new ReadableStream<Uint8Array>({
+        pull(controller) {
+          state.pulled += 1;
+          controller.enqueue(new Uint8Array(1024));
+          if (state.pulled >= 3) controller.close();
+        },
+      });
+      const req = new Request('http://localhost/api/internal/captures', {
+        method: 'POST',
+        body: stream,
+        // @ts-expect-error duplex is required for streaming bodies in Node
+        duplex: 'half',
+        headers: { 'content-type': 'multipart/form-data; boundary=x', 'content-length': '1000', ...headers },
+      });
+      return { req, state };
+    }
+
+    it('answers an unknown capture token with 404 without reading the body', async () => {
+      const { req, state } = streamed({ 'x-capture-token': 'does-not-exist' });
+      await expectError(await POST(req), 404, 'CAPTURE_LINK_INVALID');
+      // The stream primes one chunk on construction (as in the 411 test); nothing reads past it.
+      expect(state.pulled).toBeLessThanOrEqual(1);
+    });
+
+    it('answers an expired capture token with 404 without reading the body', async () => {
+      const { req, state } = streamed({ 'x-capture-token': EXPIRED });
+      await expectError(await POST(req), 404, 'CAPTURE_LINK_INVALID');
+      // The stream primes one chunk on construction (as in the 411 test); nothing reads past it.
+      expect(state.pulled).toBeLessThanOrEqual(1);
+    });
+
+    it('answers a missing token header with 400 without reading the body', async () => {
+      const { req, state } = streamed({});
+      await expectError(await POST(req), 400, 'VALIDATION_ERROR');
+      // The stream primes one chunk on construction (as in the 411 test); nothing reads past it.
+      expect(state.pulled).toBeLessThanOrEqual(1);
+    });
+
+    it('rejects a form captureToken that differs from the header and creates nothing', async () => {
+      const captureKey = randomUUID();
+      const base = await formRequest([{ bytes: jpeg }], { captureKey });
+      const fd = await base.clone().arrayBuffer();
+      const other = 'route-test-other-token-' + randomBytes(4).toString('hex');
+      await db.captureLink.create({ data: { token: other, label: 'Other dock' } });
+      const req2 = new Request(base.url, {
+        method: 'POST',
+        body: fd,
+        headers: { ...Object.fromEntries(base.headers), 'x-capture-token': other },
+      });
+      await expectError(await POST(req2), 400, 'VALIDATION_ERROR');
+      expect(await db.cmrRecord.findUnique({ where: { captureKey } })).toBeNull();
+    });
+
+    it('limits one client address with 429 and Retry-After, and a spoofed leading x-forwarded-for does not help', async () => {
+      const real = '192.0.2.' + (Math.floor(Math.random() * 200) + 1);
+      const attempt = (i: number) =>
+        POST(
+          new Request('http://localhost/api/internal/captures', {
+            method: 'POST',
+            body: new Uint8Array(16),
+            headers: {
+              'content-type': 'multipart/form-data; boundary=x',
+              'content-length': '16',
+              'x-capture-token': 'does-not-exist',
+              'x-forwarded-for': '10.1.1.' + i + ', ' + real,
+            },
+          }),
+        );
+      for (let i = 0; i < 30; i++) await expectError(await attempt(i), 404, 'CAPTURE_LINK_INVALID');
+      const blocked = await attempt(99);
+      await expectError(blocked, 429, 'RATE_LIMITED');
+      expect(Number(blocked.headers.get('retry-after'))).toBeGreaterThan(0);
+    });
   });
 
   it('rejects a Content-Length over the cap before reading the body', async () => {

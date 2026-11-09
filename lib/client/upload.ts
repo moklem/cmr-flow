@@ -87,6 +87,8 @@ export function uploadCapture(item: CaptureItem, onProgress?: (fraction: number)
     };
 
     xhr.open('POST', '/api/internal/captures');
+    // The token also travels as a header so the server can reject a bad link before it reads the body.
+    xhr.setRequestHeader('x-capture-token', m.captureToken);
     xhr.responseType = 'text';
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable && e.total > 0) onProgress?.(e.loaded / e.total);

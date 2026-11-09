@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { sha256Hex } from '@/lib/audit/canonical';
 import { ApiError } from '@/lib/api/errors';
 import { clientIp } from '@/lib/api/client-ip';
+import { createRateLimiter } from '@/lib/api/rate-limit';
 import { defineRoute } from '@/lib/api/define-route';
 import { attestationWireSchema } from '@/lib/cmr/attestation';
 import { createCmr } from '@/lib/cmr/service';
@@ -19,11 +20,21 @@ const MOMENTS: Record<'delivery_pod' | 'pickup' | 'terminal_arrival', CaptureMom
   terminal_arrival: 'TERMINAL_ARRIVAL',
 };
 
+/** Header that carries the capture link token, so it can be checked before the body is read. */
+const CAPTURE_TOKEN_HEADER = 'x-capture-token';
+
+// 30 uploads per minute per client IP. A phone retries with 5 s, 15 s, 45 s ... backoff, so a real
+// device stays far below this; a flood is answered before anything is read. Without a trusted
+// client address (local dev, tests) there is no IP bucket (lib/api/client-ip.ts).
+const limiter = createRateLimiter({ limit: 30, windowMs: 60_000 });
+
 const optionalText = (max: number) => z.string().trim().min(1).max(max).optional();
 
 const fields = z.object({
   captureKey: z.uuid(),
-  captureToken: z.string().min(1).max(200),
+  // Optional here: the x-capture-token header is the credential (checked before the body is read).
+  // A form value, when sent, must equal it.
+  captureToken: z.string().min(1).max(200).optional(),
   moment: z.enum(['delivery_pod', 'pickup', 'terminal_arrival']),
   actorName: z.string().trim().min(1).max(80),
   deviceId: z.string().trim().min(1).max(80),
@@ -55,6 +66,17 @@ function parseJsonField(name: string, raw: FormDataEntryValue | null, missing: u
 }
 
 export const POST = defineRoute({ auth: 'none' }, async ({ request }) => {
+  // Cheap checks first (WR-01): rate limit, Content-Length, capture token. Only then is the body read.
+  const ip = clientIp(request);
+  if (ip) {
+    const limited = limiter.hit('ip:' + ip);
+    if (!limited.allowed) {
+      throw new ApiError(429, 'RATE_LIMITED', 'Too many requests', undefined, {
+        'Retry-After': String(limited.retryAfterSeconds),
+      });
+    }
+  }
+
   // Content-Length is mandatory (browsers always send it for FormData fetches) and capped before
   // anything is read; the streamed cap below covers lying headers.
   const lengthHeader = request.headers.get('content-length');
@@ -63,6 +85,18 @@ export const POST = defineRoute({ auth: 'none' }, async ({ request }) => {
   }
   if (Number(lengthHeader) > MAX_REQUEST_BYTES) {
     throw new ApiError(413, 'PAYLOAD_TOO_LARGE', 'The upload is too large');
+  }
+
+  const headerToken = request.headers.get(CAPTURE_TOKEN_HEADER)?.trim();
+  if (!headerToken || headerToken.length > 200) {
+    throw new ApiError(400, 'VALIDATION_ERROR', `The ${CAPTURE_TOKEN_HEADER} header is required`);
+  }
+  const link = await prisma.captureLink.findUnique({
+    where: { token: headerToken },
+    select: { expiresAt: true, orderHint: true },
+  });
+  if (!link || (link.expiresAt && link.expiresAt.getTime() <= Date.now())) {
+    throw new ApiError(404, 'CAPTURE_LINK_INVALID', 'This capture link is not valid');
   }
 
   const capped = await readCappedBody(request, MAX_REQUEST_BYTES);
@@ -92,6 +126,9 @@ export const POST = defineRoute({ auth: 'none' }, async ({ request }) => {
     mockScenario: text('mockScenario') ?? request.headers.get('x-mock-scenario') ?? undefined,
   });
 
+  if (parsed.captureToken !== undefined && parsed.captureToken !== headerToken) {
+    throw new ApiError(400, 'VALIDATION_ERROR', `captureToken must match the ${CAPTURE_TOKEN_HEADER} header`);
+  }
   if (parsed.attestation.moment !== parsed.moment) {
     throw new ApiError(400, 'VALIDATION_ERROR', 'attestation.moment must match moment');
   }
@@ -106,11 +143,6 @@ export const POST = defineRoute({ auth: 'none' }, async ({ request }) => {
   }
   if (parsed.pageSha256.length !== pages.length) {
     throw new ApiError(400, 'VALIDATION_ERROR', 'pageSha256 must be given once per page');
-  }
-
-  const link = await prisma.captureLink.findUnique({ where: { token: parsed.captureToken } });
-  if (!link || (link.expiresAt && link.expiresAt.getTime() <= Date.now())) {
-    throw new ApiError(404, 'CAPTURE_LINK_INVALID', 'This capture link is not valid');
   }
 
   const validated: { bytes: Uint8Array; mime: string; sha256: string; fileName?: string }[] = [];
@@ -129,7 +161,7 @@ export const POST = defineRoute({ auth: 'none' }, async ({ request }) => {
 
   const { created, record } = await createCmr({
     captureKey: parsed.captureKey,
-    captureLinkToken: parsed.captureToken,
+    captureLinkToken: headerToken,
     moment: MOMENTS[parsed.moment],
     actor: {
       kind: 'field_user',

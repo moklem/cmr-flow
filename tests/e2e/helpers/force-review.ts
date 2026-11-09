@@ -29,6 +29,7 @@ export async function createRecordInReview(
   const bytes = Buffer.concat([base, Buffer.from(randomUUID())]);
 
   const res = await request.post('/api/internal/captures', {
+    headers: { 'x-capture-token': captureToken },
     multipart: {
       captureKey: randomUUID(),
       captureToken,

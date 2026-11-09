@@ -17,6 +17,7 @@ test('tampering with a stored event turns the verify page red', async ({ page, r
   const bytes = readFileSync(path.resolve('fixtures/cmr-images/skeleton-sample.jpg'));
 
   const res = await request.post('/api/internal/captures', {
+    headers: { 'x-capture-token': captureToken },
     multipart: {
       captureKey: randomUUID(),
       captureToken,

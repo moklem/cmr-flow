@@ -91,7 +91,7 @@ async function main(): Promise<void> {
     form.append('pages', new Blob([new Uint8Array(bytes)], { type: 'image/jpeg' }), 'pod-clean-100002.jpg');
     const res = await fetch(`${base}/api/internal/captures`, {
       method: 'POST',
-      headers: { 'x-mock-scenario': 'generic' },
+      headers: { 'x-mock-scenario': 'generic', 'x-capture-token': token },
       body: form,
       signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
     });

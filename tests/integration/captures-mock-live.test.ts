@@ -47,7 +47,12 @@ async function upload(fields: Record<string, string>, headers: Record<string, st
     new Request('http://localhost/api/internal/captures', {
       method: 'POST',
       body: buf,
-      headers: { 'content-type': r.headers.get('content-type') ?? '', 'content-length': String(buf.byteLength), ...headers },
+      headers: {
+        'content-type': r.headers.get('content-type') ?? '',
+        'content-length': String(buf.byteLength),
+        'x-capture-token': TOKEN,
+        ...headers,
+      },
     }),
   );
 }

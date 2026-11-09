@@ -7,6 +7,8 @@ export class ApiError extends Error {
     public readonly code: string,
     message: string,
     public readonly details?: unknown,
+    /** Extra response headers, for example Retry-After on a 429. */
+    public readonly headers?: Record<string, string>,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -24,7 +26,7 @@ export function errorResponse(err: unknown): Response {
   if (err instanceof ApiError) {
     return Response.json(body(err.code, err.message, err.details), {
       status: err.status,
-      headers: { 'Cache-Control': 'no-store' },
+      headers: { 'Cache-Control': 'no-store', ...err.headers },
     });
   }
   if (err instanceof ZodError) {

@@ -59,6 +59,7 @@ async function capture(deviceId: string): Promise<{ publicId: string; statusToke
       headers: {
         'content-type': r.headers.get('content-type') ?? '',
         'content-length': String(buf.byteLength),
+        'x-capture-token': TOKEN,
       },
     }),
   );
