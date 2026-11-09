@@ -140,7 +140,6 @@ export async function createCmr(
   opts: { db?: PrismaClient } = {},
 ): Promise<CreateCmrResult> {
   const db = opts.db ?? prisma;
-  const boss = await getBoss(); // resolved before the tx so no connection is held while booting
 
   let lastErr: unknown;
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
@@ -225,6 +224,10 @@ export async function createCmr(
           },
         });
 
+        // Only a new record enqueues (a replay returned above). pg-boss is a process singleton that
+        // instrumentation.ts starts at boot, so this normally resolves at once; if it cannot start,
+        // the error rolls this transaction back and nothing is stored (WR-06).
+        const boss = await getBoss();
         await boss.send(QUEUES.extract, { cmrId: rec.id }, { db: fromPrisma(tx), singletonKey: rec.id });
 
         return { created: true, record: { id: rec.id, publicId, statusToken, viewToken } };
@@ -286,7 +289,6 @@ export async function mutate(
   opts: { eventKey?: string; db?: PrismaClient } = {},
 ): Promise<MutateResult> {
   const db = opts.db ?? prisma;
-  const boss = await getBoss(); // resolved before the tx so no connection is held while booting
 
   let lastErr: unknown;
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
@@ -430,9 +432,14 @@ export async function mutate(
           }
         }
 
-        // Jobs commit or roll back together with everything above.
-        for (const j of plan.jobs ?? []) {
-          await boss.send(j.queue, j.data, { ...j.options, db: fromPrisma(tx) });
+        // Jobs commit or roll back together with everything above. pg-boss is resolved only when the
+        // plan really enqueues something: approve, reject and edit enqueue nothing, so they keep
+        // working while pg-boss cannot start (WR-06). Webhooks use the outbox table, not pg-boss.
+        if (plan.jobs && plan.jobs.length > 0) {
+          const boss = await getBoss();
+          for (const j of plan.jobs) {
+            await boss.send(j.queue, j.data, { ...j.options, db: fromPrisma(tx) });
+          }
         }
 
         return {
