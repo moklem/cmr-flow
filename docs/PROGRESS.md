@@ -209,3 +209,11 @@ Decided by the user: the office cannot reach a driver who has closed the app. Af
 - Legacy and young records: no head passed means no head check; no versions means nothing to compare; no event with a `pages` list means the page cross-check is skipped.
 - Tests: unit tests for each failure mode and each legitimate shape in `tests/unit/audit/chain.test.ts`; `tests/integration/chain-anchors.test.ts` tampers in Postgres with the tamper-demo technique (triggers off for one statement, always back on) for last event, all events, version dataHash, rewritten version, deleted version, file sha256, replaced blob plus sha256 and deleted FileRef, and checks that fresh, extracted, edited, approved and legacy-shaped records still pass.
 - Open: `CmrRecord` is itself mutable, so an attacker who rewrites head, events and hashes consistently is still not detected; anchoring the head outside the database (export, webhook payloads) is the remaining step.
+
+## 2026-11-09: an approval is reopened when its data changes (SPEC 24.9, code review CR-02)
+
+An approved record used to stay APPROVED when a clerk edited a field, linked or changed the order, or a re-evaluation raised a blocking flag: no event, no new webhook, and the earlier `cmr.approved` described stale data.
+
+- `decideInTx` now reopens an office-approved record to NEEDS_REVIEW (clears `decidedBy` and `decidedAt`) when a stored field value changes, the order link or match status changes, or a blocking flag is present after re-evaluation. It appends the new event type `reopened` (reasons, blocking codes, previous decision) and emits `cmr.needs_review`, in the same `mutate()` transaction. Rejections, flag-only refreshes, confidence-only changes, same-value edits and links to the same order leave the decision alone. The kernel approval guard is untouched.
+- `reopened` is labelled in EN and DE (`verify.json`, used by the audit tab and the public history); the chain verifier needs no change (event types are opaque to it).
+- Tests: `decide-scenarios.test.ts` (flag-only refresh, confidence-only, value change with re-approval and webhook counts, blocking flag only, reject sticky also against edits) and `office-edit.test.ts` (edit reopens, edit adds a blocking flag, same-value edit no-op, rejected stays, order change and first link reopen); every scenario ends with a valid chain.

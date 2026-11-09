@@ -32,7 +32,8 @@
     "matched": "Auftrag zugeordnet",
     "approved": "Freigegeben",
     "rejected": "Abgelehnt",
-    "flag_added": "Hinweis hinzugefügt"
+    "flag_added": "Hinweis hinzugefügt",
+    "reopened": "Freigabe zurückgenommen, wieder in Prüfung"
   },
   "copy": "Kopieren",
   "copied": "Kopiert",

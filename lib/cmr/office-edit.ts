@@ -18,7 +18,10 @@ import type { PrismaClient } from '@/generated/prisma/client';
  *
  * A clerk's edit never approves a record on its own (T-01-55): decideInTx cannot approve at all
  * any more (SPEC 24.4), approval stays an explicit clerk action. A decision the clerk already made
- * (approved, rejected) stays (sticky); a legacy system approval from before 2026-11-03 is reverted
+ * (rejected) stays (sticky). An APPROVED record that gets a changed field value, a changed order
+ * link or match, or a new blocking flag is reopened to NEEDS_REVIEW by decideInTx (event `reopened`,
+ * webhook `cmr.needs_review`, SPEC 24.9): the approval covered the old data. An edit that writes
+ * back the same values does nothing. A legacy system approval from before 2026-11-03 is reverted
  * by decideInTx on the next re-evaluation.
  */
 

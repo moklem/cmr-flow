@@ -32,7 +32,8 @@
     "matched": "Matched to order",
     "approved": "Approved",
     "rejected": "Rejected",
-    "flag_added": "Flag added"
+    "flag_added": "Flag added",
+    "reopened": "Approval withdrawn, back in review"
   },
   "copy": "Copy",
   "copied": "Copied",

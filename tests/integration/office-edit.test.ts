@@ -9,7 +9,7 @@ import { SESSION_COOKIE, signSession } from '@/lib/auth/session';
 import { verifyRecord } from '@/lib/cmr/chain-loader';
 import { getField } from '@/lib/cmr/fields';
 import { editFields, linkOrder } from '@/lib/cmr/office-edit';
-import { approveRecord } from '@/lib/cmr/review';
+import { approveRecord, rejectRecord } from '@/lib/cmr/review';
 import { cmrFieldsSchema } from '@/lib/cmr/schema';
 import { createCmr } from '@/lib/cmr/service';
 import { createPrismaClient } from '@/lib/db';
@@ -32,6 +32,7 @@ const suffix = randomBytes(4).toString('hex');
 const CLERK = `editclerk_${suffix}`;
 const clerk = { username: CLERK };
 let cookie = '';
+let sub: { id: string };
 
 async function run(scenario: string, seed: number) {
   // Every test uses its own record of the same orders; earlier ones must not count as duplicates.
@@ -80,6 +81,10 @@ beforeAll(async () => {
   // Earlier records of other suites share these orders and moments: keep them from looking like
   // duplicates of the records below.
   await db.$executeRawUnsafe(`UPDATE "CmrRecord" SET "reviewStatus" = 'REJECTED'`);
+  sub = await db.webhookSubscription.create({
+    data: { url: 'https://hooks.example.test/edit', events: ['cmr.approved', 'cmr.needs_review'], secret: 'test-secret-1234567890' },
+    select: { id: true },
+  });
   const user = await db.officeUser.create({
     data: { username: CLERK, passwordHash: await hashPassword('correct horse battery staple'), role: 'clerk' },
   });
@@ -87,11 +92,14 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  await db.webhookSubscription.update({ where: { id: sub.id }, data: { active: false } });
   // seed.test counts office users, so leave none behind
   await db.officeUser.deleteMany({ where: { username: CLERK } });
   await (await getBoss()).stop({ graceful: false });
   await db.$disconnect();
 });
+
+const hooks = (id: string, event: string) => db.webhookDelivery.count({ where: { cmrId: id, event } });
 
 describe('editFields: a new version through the kernel and the decision step (FR-O-03)', () => {
   it('creates version 2 with reason office_edit, source office, confidence 1 and an office_edit event', async () => {
@@ -166,18 +174,81 @@ describe('editFields: a new version through the kernel and the decision step (FR
     await expectValidChain(rec.id);
   });
 
-  it('an edit on an office-approved record keeps it APPROVED (sticky) and still refreshes the flags', async () => {
+  it('an edit on an office-approved record reopens it (SPEC 24.9): NEEDS_REVIEW, reopened event, cmr.needs_review, flags refreshed', async () => {
     const rec = await run('pod-reservations-100008', 204);
     await approveRecord(rec.id, clerk, undefined, db);
-    const approved = await load(rec.id);
+    expect(await hooks(rec.id, 'cmr.approved')).toBe(1);
+    expect(await hooks(rec.id, 'cmr.needs_review')).toBe(1);
 
     await editFields(rec.id, clerk, [{ path: 'goods.packagesTotal', value: 10 }], db);
     const after = await load(rec.id);
-    expect(after.reviewStatus).toBe('APPROVED');
-    expect(after.decidedBy).toBe('office');
-    expect(after.decidedAt?.getTime()).toBe(approved.decidedAt?.getTime());
+    expect(after.reviewStatus).toBe('NEEDS_REVIEW');
+    expect(after.decidedBy).toBeNull();
+    expect(after.decidedAt).toBeNull();
     expect(after.flagCodes).toEqual(['RESERVATIONS_DELIVERY']);
-    expect((await eventsOf(rec.id)).filter((e) => e.type === 'approved')).toHaveLength(1);
+
+    const evs = await eventsOf(rec.id);
+    expect(evs.slice(-2).map((e) => e.type)).toEqual(['office_edit', 'reopened']);
+    const reopened = evs.at(-1)!;
+    expect(reopened.actor).toMatchObject({ kind: 'office_user' });
+    expect(reopened.payload).toMatchObject({ reasons: ['data_changed'], previousDecision: 'APPROVED', trigger: 'office_edit' });
+    expect(evs.filter((e) => e.type === 'approved')).toHaveLength(1);
+    expect(await hooks(rec.id, 'cmr.needs_review')).toBe(2);
+    expect(await hooks(rec.id, 'cmr.approved')).toBe(1); // the first one is now stale, no new one
+    await expectValidChain(rec.id);
+
+    // The clerk approves the corrected data: exactly one new cmr.approved.
+    await approveRecord(rec.id, clerk, undefined, db);
+    expect(await load(rec.id)).toMatchObject({ reviewStatus: 'APPROVED', decidedBy: 'office' });
+    expect(await hooks(rec.id, 'cmr.approved')).toBe(2);
+    expect(await hooks(rec.id, 'cmr.needs_review')).toBe(2);
+    await expectValidChain(rec.id);
+  });
+
+  it('an edit that adds a blocking flag to an approved record reopens it and the record cannot be approved until fixed', async () => {
+    const rec = await run('pod-clean-100002', 206);
+    await approveRecord(rec.id, clerk, undefined, db);
+    await editFields(
+      rec.id,
+      clerk,
+      [
+        { path: 'consigneeReceipt.present', value: false },
+        { path: 'consigneeReceipt.stampPresent', value: false },
+      ],
+      db,
+    );
+    const row = await load(rec.id);
+    expect(row.flagCodes).toContain('POD_INCOMPLETE');
+    expect(row).toMatchObject({ reviewStatus: 'NEEDS_REVIEW', decidedBy: null });
+    const ev = (await eventsOf(rec.id)).find((e) => e.type === 'reopened')!;
+    expect(ev.payload).toMatchObject({ reasons: ['data_changed', 'blocking_flag'], blockingCodes: ['POD_INCOMPLETE'] });
+    await expect(approveRecord(rec.id, clerk, undefined, db)).rejects.toMatchObject({ code: 'BLOCKING_FLAGS' });
+    await expectValidChain(rec.id);
+  });
+
+  it('an edit that writes back the same value leaves an APPROVED record approved: no version, no event, no webhook', async () => {
+    const rec = await run('pod-reservations-100008', 207);
+    await editFields(rec.id, clerk, [{ path: 'consignee.name', value: 'Approved Same Name Test' }], db);
+    await approveRecord(rec.id, clerk, undefined, db);
+    const head = (await load(rec.id)).headSeq;
+    const needsReview = await hooks(rec.id, 'cmr.needs_review');
+
+    const res = await editFields(rec.id, clerk, [{ path: 'consignee.name', value: 'Approved Same Name Test' }], db);
+    expect(res).toMatchObject({ changed: false, reviewStatus: 'APPROVED' });
+    const row = await load(rec.id);
+    expect(row).toMatchObject({ reviewStatus: 'APPROVED', decidedBy: 'office', headSeq: head });
+    expect(await hooks(rec.id, 'cmr.needs_review')).toBe(needsReview);
+    expect((await eventsOf(rec.id)).map((e) => e.type)).not.toContain('reopened');
+    await expectValidChain(rec.id);
+  });
+
+  it('a corrected REJECTED record stays rejected (only an explicit approve changes it), without a reopened event', async () => {
+    const rec = await run('pod-reservations-100008', 208);
+    await rejectRecord(rec.id, clerk, 'Wrong consignee, check again', db);
+    await editFields(rec.id, clerk, [{ path: 'consignee.name', value: 'Corrected After Reject Test' }], db);
+    expect(await load(rec.id)).toMatchObject({ reviewStatus: 'REJECTED', decidedBy: 'office', rejectReason: 'Wrong consignee, check again' });
+    expect((await eventsOf(rec.id)).map((e) => e.type)).not.toContain('reopened');
+    expect(await hooks(rec.id, 'cmr.needs_review')).toBe(1);
     await expectValidChain(rec.id);
   });
 
@@ -224,6 +295,47 @@ describe('linkOrder: accept a suggestion or link by hand (matched event by the o
     expect(after.orderId).toBe(order.id);
     expect(after.flagCodes).not.toContain('ORDER_SUGGESTED');
     expect(after.flagCodes).not.toContain('ORDER_UNMATCHED');
+    await expectValidChain(rec.id);
+  });
+
+  it('linking or changing the order of an APPROVED record reopens it (order_changed) and a repeated link is a no-op', async () => {
+    const rec = await run('pod-noref-unmatched', 213);
+    const first = await db.order.findUniqueOrThrow({ where: { dsvOrderId: 'DSV-RD-2026-100010' } });
+    const second = await db.order.findUniqueOrThrow({ where: { dsvOrderId: 'DSV-RD-2026-100002' } });
+    // Link, approve, then link a different order.
+    await linkOrder(rec.id, clerk, first.id, db);
+    await approveRecord(rec.id, clerk, undefined, db);
+    expect((await load(rec.id)).reviewStatus).toBe('APPROVED');
+    const needsReview = await hooks(rec.id, 'cmr.needs_review');
+
+    // The same order again: nothing happens, the approval stands.
+    expect((await linkOrder(rec.id, clerk, first.id, db)).changed).toBe(false);
+    expect((await load(rec.id)).reviewStatus).toBe('APPROVED');
+
+    const res = await linkOrder(rec.id, clerk, second.id, db);
+    expect(res).toMatchObject({ changed: true, orderId: second.id });
+    const row = await load(rec.id);
+    expect(row).toMatchObject({ reviewStatus: 'NEEDS_REVIEW', decidedBy: null, decidedAt: null, orderId: second.id });
+    const evs = await eventsOf(rec.id);
+    expect(evs.slice(-2).map((e) => e.type)).toEqual(['matched', 'reopened']);
+    expect(evs.at(-1)!.payload).toMatchObject({ trigger: 'office_edit' });
+    expect((evs.at(-1)!.payload as { reasons: string[] }).reasons).toContain('order_changed');
+    expect(await hooks(rec.id, 'cmr.needs_review')).toBe(needsReview + 1);
+    await expectValidChain(rec.id);
+  });
+
+  it('linking an order to an approved record that had none reopens it', async () => {
+    const rec = await run('pod-noref-suggested', 214);
+    expect((await load(rec.id)).matchStatus).toBe('SUGGESTED');
+    // An approval that was given while the order was only a suggestion (a warn flag, not blocking).
+    await approveRecord(rec.id, clerk, undefined, db);
+    expect(await load(rec.id)).toMatchObject({ reviewStatus: 'APPROVED' });
+    const order = await db.order.findUniqueOrThrow({ where: { dsvOrderId: 'DSV-RD-2026-100002' } });
+
+    await linkOrder(rec.id, clerk, order.id, db);
+    expect(await load(rec.id)).toMatchObject({ reviewStatus: 'NEEDS_REVIEW', decidedBy: null, matchStatus: 'MATCHED', orderId: order.id });
+    const ev = (await eventsOf(rec.id)).find((e) => e.type === 'reopened')!;
+    expect((ev.payload as { reasons: string[] }).reasons).toContain('order_changed');
     await expectValidChain(rec.id);
   });
 

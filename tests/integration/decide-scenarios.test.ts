@@ -271,33 +271,113 @@ describe('re-evaluation inside the kernel (office edits reuse decideInTx)', () =
     await expectValidChain(base.id);
   });
 
-  it('a clerk decision is sticky: re-evaluation refreshes flags but never changes the decision', async () => {
-    const r = await run('pod-reservations-100008', 130);
-    expect(r.row.reviewStatus).toBe('NEEDS_REVIEW');
-    await approveRecord(r.id, { username: 'decideclerk' }, undefined, db);
-    const before = await load(r.id);
-    expect(before).toMatchObject({ reviewStatus: 'APPROVED', decidedBy: 'office' });
+  describe('a clerk decision after re-evaluation (SPEC 24.9)', () => {
+    const typesOf = async (id: string) => (await eventsOf(id)).map((e) => e.type);
+    const countOf = (id: string, event: string) => db.webhookDelivery.count({ where: { cmrId: id, event } });
 
-    await reevaluate(r.id, { kind: 'office_user', label: 'decideclerk' }, (d) => {
-      d.goods[0]!.packages = { value: 7, confidence: 1, source: 'office' };
-    }, 'office_edit');
-    const after = await load(r.id);
-    expect(after.reviewStatus).toBe('APPROVED');
-    expect(after.decidedBy).toBe('office');
-    expect(after.decidedAt?.getTime()).toBe(before.decidedAt?.getTime());
-    expect(after.flagCodes).toContain('DATA_MISMATCH'); // flags are still refreshed
-    const evs = await eventsOf(r.id);
-    expect(evs.filter((e) => e.type === 'approved')).toHaveLength(1);
-    expect(evs.filter((e) => e.type === 'flag_added')).toHaveLength(0);
-    await expectValidChain(r.id);
+    it('approved, then a flag-only refresh (no value, order or blocking change): stays APPROVED, no event, no webhook', async () => {
+      const r = await run('pod-reservations-100008', 130);
+      await approveRecord(r.id, { username: 'decideclerk' }, undefined, db);
+      const before = await load(r.id);
+      expect(before).toMatchObject({ reviewStatus: 'APPROVED', decidedBy: 'office' });
+      const eventsBefore = (await eventsOf(r.id)).length;
+      // Simulate stale flags: the re-evaluation must put them back without touching the decision.
+      await db.$executeRawUnsafe(`UPDATE "CmrRecord" SET "flags" = '[]'::jsonb, "flagCodes" = '{}' WHERE id = '${r.id}'`);
+
+      await reevaluate(r.id, clerk, () => undefined, 'office_edit');
+      const after = await load(r.id);
+      expect(after.reviewStatus).toBe('APPROVED');
+      expect(after.decidedBy).toBe('office');
+      expect(after.decidedAt?.getTime()).toBe(before.decidedAt?.getTime());
+      expect(after.flagCodes).toEqual(expect.arrayContaining(['DATA_MISMATCH', 'RESERVATIONS_DELIVERY'])); // flags are still refreshed
+      const types = await typesOf(r.id);
+      expect(types).not.toContain('reopened');
+      expect(types.filter((t) => t === 'approved')).toHaveLength(1);
+      expect((await eventsOf(r.id)).length).toBe(eventsBefore + 1); // only the test's office_edit event
+      expect(await countOf(r.id, 'cmr.needs_review')).toBe(1); // the one from the extraction
+      expect(await countOf(r.id, 'cmr.approved')).toBe(1);
+      await expectValidChain(r.id);
+    });
+
+    it('approved, then a confidence-only change (same value retyped): stays APPROVED', async () => {
+      const r = await run('pod-reservations-100008', 133);
+      await approveRecord(r.id, { username: 'decideclerk' }, undefined, db);
+      await reevaluate(r.id, clerk, (d) => {
+        d.consignee.name = { ...d.consignee.name, confidence: 1, source: 'office' };
+      }, 'office_edit');
+      expect(await load(r.id)).toMatchObject({ reviewStatus: 'APPROVED', decidedBy: 'office' });
+      expect(await typesOf(r.id)).not.toContain('reopened');
+      expect(await countOf(r.id, 'cmr.needs_review')).toBe(1);
+      await expectValidChain(r.id);
+    });
+
+    it('approved, then a changed field value: back to NEEDS_REVIEW with a reopened event and cmr.needs_review; approving again emits one new cmr.approved', async () => {
+      const r = await run('pod-reservations-100008', 134);
+      await approveRecord(r.id, { username: 'decideclerk' }, undefined, db);
+      expect(await countOf(r.id, 'cmr.approved')).toBe(1);
+      expect(await countOf(r.id, 'cmr.needs_review')).toBe(1);
+
+      await reevaluate(r.id, clerk, (d) => {
+        d.goods[0]!.packages = { value: 7, confidence: 1, source: 'office' };
+      }, 'office_edit');
+      const reopened = await load(r.id);
+      expect(reopened.reviewStatus).toBe('NEEDS_REVIEW');
+      expect(reopened.decidedBy).toBeNull();
+      expect(reopened.decidedAt).toBeNull();
+      expect(reopened.flagCodes).toContain('DATA_MISMATCH'); // flags are refreshed too
+      const evs = await eventsOf(r.id);
+      const ev = evs.filter((e) => e.type === 'reopened');
+      expect(ev).toHaveLength(1);
+      expect(ev[0]!.actor).toMatchObject({ kind: 'office_user' });
+      expect(ev[0]!.payload).toMatchObject({ reasons: ['data_changed'], blockingCodes: [], previousDecision: 'APPROVED', trigger: 'office_edit' });
+      expect(evs.filter((e) => e.type === 'approved')).toHaveLength(1);
+      expect(await countOf(r.id, 'cmr.needs_review')).toBe(2);
+      const hook = (await deliveriesOf(r.id, 'cmr.needs_review')).at(-1)!;
+      expect(hook.payload).toMatchObject({ cmrId: r.id, reviewStatus: 'NEEDS_REVIEW' });
+      expect(await countOf(r.id, 'cmr.approved')).toBe(1); // no new approval webhook from the edit
+      await expectValidChain(r.id);
+
+      // A clerk approves the new data: one more approved event and exactly one more cmr.approved.
+      await approveRecord(r.id, { username: 'decideclerk' }, undefined, db);
+      expect(await load(r.id)).toMatchObject({ reviewStatus: 'APPROVED', decidedBy: 'office' });
+      expect((await eventsOf(r.id)).filter((e) => e.type === 'approved')).toHaveLength(2);
+      expect(await countOf(r.id, 'cmr.approved')).toBe(2);
+      expect(await countOf(r.id, 'cmr.needs_review')).toBe(2);
+      await expectValidChain(r.id);
+    });
+
+    it('approved with a blocking flag (no value or order change): reopened for blocking_flag, never kept APPROVED', async () => {
+      const r = await run('pod-unsigned-100004', 135);
+      expect(r.row.flagCodes).toContain('POD_INCOMPLETE');
+      // A record that got into this state before the rule existed: approved while blocked.
+      await db.$executeRawUnsafe(
+        `UPDATE "CmrRecord" SET "reviewStatus" = 'APPROVED', "decidedBy" = 'office', "decidedAt" = now() WHERE id = '${r.id}'`,
+      );
+      await reevaluate(r.id, clerk, () => undefined, 'office_edit');
+      const row = await load(r.id);
+      expect(row.reviewStatus).toBe('NEEDS_REVIEW');
+      expect(row.decidedBy).toBeNull();
+      const ev = (await eventsOf(r.id)).find((e) => e.type === 'reopened')!;
+      expect(ev.payload).toMatchObject({ reasons: ['blocking_flag'], blockingCodes: ['POD_INCOMPLETE'] });
+      expect(await countOf(r.id, 'cmr.needs_review')).toBe(2);
+      await expectValidChain(r.id);
+    });
+
+    it('a clerk rejection is sticky, also against a changed value: no reopened event, no webhook', async () => {
+      const r = await run('pod-unsigned-100004', 131);
+      await rejectRecord(r.id, { username: 'decideclerk' }, 'Not signed, rescan needed', db);
+      await reevaluate(r.id, clerk, () => undefined, 'office_edit');
+      expect(await load(r.id)).toMatchObject({ reviewStatus: 'REJECTED', decidedBy: 'office' });
+      await reevaluate(r.id, clerk, (d) => {
+        d.goods[0]!.packages = { value: 3, confidence: 1, source: 'office' };
+      }, 'office_edit');
+      expect(await load(r.id)).toMatchObject({ reviewStatus: 'REJECTED', decidedBy: 'office', rejectReason: 'Not signed, rescan needed' });
+      expect(await typesOf(r.id)).not.toContain('reopened');
+      expect(await countOf(r.id, 'cmr.needs_review')).toBe(1); // only the extraction one
+      await expectValidChain(r.id);
+    });
   });
 
-  it('a clerk rejection is sticky too', async () => {
-    const r = await run('pod-unsigned-100004', 131);
-    await rejectRecord(r.id, { username: 'decideclerk' }, 'Not signed, rescan needed', db);
-    await reevaluate(r.id, { kind: 'office_user', label: 'decideclerk' }, () => undefined, 'office_edit');
-    expect(await load(r.id)).toMatchObject({ reviewStatus: 'REJECTED', decidedBy: 'office' });
-  });
 
   it('a manually chosen order counts as MATCHED but never as an exact reference (never approved)', async () => {
     const r = await run('pod-noref-suggested', 132);

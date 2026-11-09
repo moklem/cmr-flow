@@ -1,6 +1,7 @@
 import type { MutateCtx, MutationPlan, ProjectionPatch, VersionReason } from '@/lib/cmr/kernel-types';
+import { versionDiff } from '@/lib/cmr/diff';
 import { keyValues } from '@/lib/cmr/fields';
-import type { CmrFields } from '@/lib/cmr/schema';
+import { cmrFieldsSchema, type CmrFields } from '@/lib/cmr/schema';
 import { loadIsoCountries } from '@/lib/data/loaders';
 import { env } from '@/lib/env';
 import { calibrateConfidence } from '@/lib/validation/calibrate';
@@ -16,7 +17,7 @@ import {
   type OrderLike,
 } from '@/lib/validation/match';
 import { validateFields } from '@/lib/validation/rules';
-import type { Flag } from '@/lib/validation/types';
+import { FLAG_SEVERITY, type Flag, type FlagCode } from '@/lib/validation/types';
 
 /**
  * The decision step, run INSIDE a mutate() callback (extraction and office edits). It only READS through ctx.tx; every write goes through the returned
@@ -25,8 +26,10 @@ import type { Flag } from '@/lib/validation/types';
  *   validate -> match (or clerk-chosen order) -> compare -> calibrate -> duplicate check -> evaluate
  *
  * Approval is ALWAYS a clerk action (SPEC 24.4): this step never approves. It refreshes flags and
- * match data and leaves the record in NEEDS_REVIEW. A clerk decision is sticky: once an office
- * user approved or rejected, re-evaluation never touches reviewStatus/decidedBy/decidedAt (T-01-43).
+ * match data and leaves the record in NEEDS_REVIEW. A clerk decision is sticky (T-01-43): a REJECT
+ * is never touched, and an approval is only kept while the data it covered is unchanged. When a
+ * stored field value changes, the order link or match changes, or a blocking flag appears, an
+ * APPROVED record is reopened to NEEDS_REVIEW with a `reopened` event and `cmr.needs_review` (SPEC 24.9).
  */
 
 export type DecideInput = {
@@ -55,6 +58,17 @@ export type DecideOutput = {
 };
 
 const DAY_MS = 86_400_000;
+
+/**
+ * Did a stored field VALUE change between the current version and the data being evaluated?
+ * Confidence or source changes alone (calibration, a clerk retyping the same value) do not count.
+ * An unreadable or missing current version counts as changed: when in doubt, a clerk looks again.
+ */
+function valuesChanged(current: unknown, next: CmrFields): boolean {
+  const parsed = cmrFieldsSchema.safeParse(current);
+  if (!parsed.success) return true;
+  return versionDiff(parsed.data, next).some((d) => d.kind === 'value');
+}
 
 function refPattern(): RegExp | undefined {
   try {
@@ -218,13 +232,37 @@ export async function decideInTx(ctx: MutateCtx, input: DecideInput): Promise<De
       },
     });
 
-  if (record.decidedBy === 'office') {
+  // A clerk's APPROVAL describes the data and the order link it was given on. When one of those
+  // changes, or a blocking flag shows up, the approval no longer holds (SPEC 24.9): the record goes
+  // back to NEEDS_REVIEW and a clerk approves again. A REJECT stays, and so does an approval that
+  // only gets its flags refreshed (no value changed, same order, no blocking flag).
+  const blockingCodes = (projection.flagCodes ?? []).filter((c) => FLAG_SEVERITY[c as FlagCode] === 'block');
+  const reopenReasons: string[] = [];
+  if (record.decidedBy === 'office' && record.reviewStatus === 'APPROVED') {
+    if (valuesChanged(ctx.current?.data, input.data)) reopenReasons.push('data_changed');
+    if (record.orderId !== match.orderId || record.matchStatus !== match.status) reopenReasons.push('order_changed');
+    if (blockingCodes.length > 0) reopenReasons.push('blocking_flag');
+  }
+  const reopen = reopenReasons.length > 0;
+
+  if (record.decidedBy === 'office' && !reopen) {
     // Sticky clerk decision: flags and match data refresh, the decision stays.
   } else {
     projection.reviewStatus = 'NEEDS_REVIEW';
     projection.decidedBy = null;
     projection.decidedAt = null;
-    if (record.reviewStatus === 'APPROVED') {
+    if (reopen) {
+      events.push({
+        type: 'reopened',
+        payload: {
+          reasons: reopenReasons,
+          blockingCodes,
+          previousDecision: 'APPROVED',
+          previousDecidedAt: record.decidedAt ? record.decidedAt.toISOString() : null,
+          trigger: input.reason,
+        },
+      });
+    } else if (record.reviewStatus === 'APPROVED') {
       // Only legacy records approved by the system before 2026-11-03 get here: revert them.
       events.push({
         type: 'flag_added',
