@@ -217,3 +217,17 @@ An approved record used to stay APPROVED when a clerk edited a field, linked or 
 - `decideInTx` now reopens an office-approved record to NEEDS_REVIEW (clears `decidedBy` and `decidedAt`) when a stored field value changes, the order link or match status changes, or a blocking flag is present after re-evaluation. It appends the new event type `reopened` (reasons, blocking codes, previous decision) and emits `cmr.needs_review`, in the same `mutate()` transaction. Rejections, flag-only refreshes, confidence-only changes, same-value edits and links to the same order leave the decision alone. The kernel approval guard is untouched.
 - `reopened` is labelled in EN and DE (`verify.json`, used by the audit tab and the public history); the chain verifier needs no change (event types are opaque to it).
 - Tests: `decide-scenarios.test.ts` (flag-only refresh, confidence-only, value change with re-approval and webhook counts, blocking flag only, reject sticky also against edits) and `office-edit.test.ts` (edit reopens, edit adds a blocking flag, same-value edit no-op, rejected stays, order change and first link reopen); every scenario ends with a valid chain.
+
+## 2026-11-09: review warnings WR-01 to WR-08 fixed (SPEC 24.10)
+
+One commit per finding, each with its tests. Details and decisions are in SPEC 24.10.
+
+- WR-01: the capture upload rate-limits by client IP (30 per minute), checks Content-Length and looks up the capture link from the new `x-capture-token` header before it reads the body. The phone client, the smoke script and the test helpers send the header.
+- WR-02: one `clientIp` (`lib/api/client-ip.ts`, env `TRUSTED_PROXY_HOPS`, default 1) takes the Nth entry from the right of `x-forwarded-for`. No shared `unknown` bucket: login is limited per address (5) and per username (10) and counts attempts before scrypt; the contact limiter uses the IP only (status token when there is no address).
+- WR-03: the sweeper counts re-enqueues in `CmrRecord.meta` and fails a record through the kernel after `EXTRACT_MAX_SWEEPS` (default 3).
+- WR-04: the driver's typed name is no longer in the hashed `captured` payload (meta only).
+- WR-05: unknown route errors log `summarizeError()` instead of the raw error; a forced Prisma failure test proves a contact value stays out of the log output.
+- WR-06: pg-boss is resolved only when a plan enqueues a job; approve, reject and edit work with pg-boss down.
+- WR-07: the exact order reference lookup uses the `compact()` normalisation of the matcher.
+- WR-08: the public dev session secret works only for NODE_ENV `development` or `test`.
+- Open: info items IN-01 to IN-09 are untouched; the capture-link and status GETs still have no limiter; the in-memory limiters and the login throttle hold for one instance only; the Order reference lookup has no index (tiny table).
