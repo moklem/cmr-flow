@@ -1,9 +1,10 @@
 import { SignJWT } from 'jose';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { assertSameOrigin } from '@/lib/auth/csrf';
 import { clearLoginAttempts, createLoginThrottle, reserveLoginAttempt } from '@/lib/auth/login-throttle';
 import {
   readCookie,
+  resolveSessionSecret,
   roleAllows,
   sessionClearCookie,
   sessionSetCookie,
@@ -66,6 +67,50 @@ describe('office session token (FR-O-01)', () => {
     expect(roleAllows('admin', 'clerk')).toBe(true);
     expect(roleAllows('clerk', 'clerk')).toBe(true);
     expect(roleAllows('clerk', 'admin')).toBe(false);
+  });
+});
+
+describe('session secret fallback (WR-08)', () => {
+  const PUBLIC_DEV_SECRET = 'dev-only-session-secret-do-not-use-in-production';
+  const configured = 'a-configured-secret-of-at-least-32-characters';
+
+  it('a configured secret always wins, in every environment', () => {
+    for (const env of ['production', 'development', 'test', 'staging', undefined]) {
+      expect(resolveSessionSecret(configured, env)).toBe(configured);
+    }
+    expect(resolveSessionSecret(configured, 'production', 'override-secret-for-this-call')).toBe('override-secret-for-this-call');
+  });
+
+  it("the public development secret is allowed only for NODE_ENV exactly 'development' or 'test'", () => {
+    expect(resolveSessionSecret(undefined, 'development')).toBe(PUBLIC_DEV_SECRET);
+    expect(resolveSessionSecret(undefined, 'test')).toBe(PUBLIC_DEV_SECRET);
+  });
+
+  it.each(['production', 'staging', 'Development', 'dev', '', undefined])(
+    'throws without SESSION_SECRET when NODE_ENV is %j',
+    (nodeEnv) => {
+      expect(() => resolveSessionSecret(undefined, nodeEnv)).toThrow(/SESSION_SECRET is not set/);
+    },
+  );
+
+  describe('signing and verifying', () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it('works without SESSION_SECRET in test mode (the unit and integration suites rely on it)', async () => {
+      const token = await signSession(USER);
+      expect(await verifySession(token)).toEqual(USER);
+    });
+
+    it('outside development and test a token forged with the public dev secret is rejected and signing throws', async () => {
+      const forged = await signSession({ ...USER, role: 'admin' }); // signed with the public secret (NODE_ENV=test)
+      vi.stubEnv('NODE_ENV', 'staging');
+      expect(await verifySession(forged)).toBeNull();
+      await expect(signSession(USER)).rejects.toThrow(/SESSION_SECRET is not set/);
+      vi.stubEnv('NODE_ENV', 'production');
+      expect(await verifySession(forged)).toBeNull();
+    });
   });
 });
 

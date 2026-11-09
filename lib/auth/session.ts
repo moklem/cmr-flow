@@ -12,14 +12,29 @@ export const SESSION_MAX_AGE_SECONDS = 8 * 60 * 60;
 export type OfficeRoleName = 'clerk' | 'admin';
 export type SessionUser = { sub: string; username: string; role: OfficeRoleName };
 
-// Local development and unit tests may run without SESSION_SECRET. Production cannot: lib/env.ts
-// refuses to start there without a secret of at least 32 characters.
+// The fixed development secret is public (it is in the repo), so it may only sign and verify when
+// NODE_ENV is EXACTLY 'development' (next dev) or 'test' (vitest). Any other value, including an
+// unset NODE_ENV, a typo or 'staging', has no fallback: SESSION_SECRET must be set, otherwise signing
+// and verifying throw / fail (WR-08). Production additionally needs 32+ characters (lib/env.ts).
 const DEV_SECRET = 'dev-only-session-secret-do-not-use-in-production';
 
+/** The secret to sign and verify with. Pure; throws when there is none and the environment is not a dev one. */
+export function resolveSessionSecret(
+  sessionSecret: string | undefined,
+  nodeEnv: string | undefined,
+  override?: string,
+): string {
+  const secret = override ?? sessionSecret ?? (nodeEnv === 'development' || nodeEnv === 'test' ? DEV_SECRET : undefined);
+  if (!secret) {
+    throw new Error("SESSION_SECRET is not set (the development fallback only applies when NODE_ENV is 'development' or 'test')");
+  }
+  return secret;
+}
+
+// The raw process.env.NODE_ENV is read on purpose: lib/env.ts defaults an unset NODE_ENV to 'development',
+// which must not unlock the public secret.
 function secretBytes(override?: string): Uint8Array {
-  const secret = override ?? env.SESSION_SECRET ?? (env.NODE_ENV === 'production' ? undefined : DEV_SECRET);
-  if (!secret) throw new Error('SESSION_SECRET is not set');
-  return new TextEncoder().encode(secret);
+  return new TextEncoder().encode(resolveSessionSecret(env.SESSION_SECRET, process.env.NODE_ENV, override));
 }
 
 export async function signSession(
