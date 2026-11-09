@@ -3,9 +3,11 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import pino from 'pino';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { sha256Hex } from '@/lib/audit/canonical';
-import { createPrismaClient } from '@/lib/db';
+import { createPrismaClient, prisma } from '@/lib/db';
+import { log } from '@/lib/log';
 import { getBoss } from '@/lib/jobs/boss';
 import { purgeContacts } from '@/lib/jobs/handlers/contact-purge';
 import { loadCaptureStatus } from '@/lib/cmr/capture-status';
@@ -176,6 +178,46 @@ describe('POST /api/internal/driver-contact', () => {
     expect(second.value).toBe(EMAIL);
     expect(second.updatedAt.getTime()).toBeGreaterThan(first.updatedAt.getTime());
   });
+
+  it.each([
+    ['EMAIL', 'secret.driver@example.com', 'secret.driver@example.com'],
+    ['PHONE', '+49 170 5550199', '4917055501'],
+  ] as const)(
+    'a forced %s write failure answers 500 and never puts the contact value in the log output (WR-05)',
+    async (channel, value, needle) => {
+      const deviceId = newDevice();
+      const { statusToken } = await capture(deviceId);
+
+      // Capture what the real logger actually serialises (pino writes through its stream symbol).
+      const lines: string[] = [];
+      const logAny = log as unknown as Record<symbol, unknown>;
+      const original = logAny[pino.symbols.streamSym];
+      logAny[pino.symbols.streamSym] = { write: (line: string) => void lines.push(line) };
+
+      // A genuine Prisma validation error: the real client embeds the call arguments in its message.
+      const realUpsert = prisma.driverContact.upsert.bind(prisma.driverContact);
+      const spy = vi.spyOn(prisma.driverContact, 'upsert').mockImplementation(((args: {
+        create: { value: string };
+      }) =>
+        realUpsert({
+          ...args,
+          create: { ...args.create, notAColumn: args.create.value },
+        } as never)) as never);
+      try {
+        const res = await POST_CONTACT(contactRequest({ statusToken, deviceId, channel, value }));
+        expect(res.status).toBe(500);
+        expect(((await res.json()) as { error: { code: string } }).error.code).toBe('INTERNAL');
+      } finally {
+        spy.mockRestore();
+        logAny[pino.symbols.streamSym] = original;
+      }
+
+      const output = lines.join('\n');
+      expect(output).toContain('unhandled route error'); // the failure itself is still logged
+      expect(output).not.toContain(needle);
+      expect(output).not.toContain(deviceId);
+    },
+  );
 
   it('rejects a non-JSON content type', async () => {
     const deviceId = newDevice();

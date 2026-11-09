@@ -1,5 +1,5 @@
 import { ZodError } from 'zod';
-import { log } from '@/lib/log';
+import { log, summarizeError } from '@/lib/log';
 
 export class ApiError extends Error {
   constructor(
@@ -35,8 +35,9 @@ export function errorResponse(err: unknown): Response {
       headers: { 'Cache-Control': 'no-store' },
     });
   }
-  // Unknown errors never leak a stack or internals.
-  log.error({ err }, 'unhandled route error');
+  // Unknown errors never leak a stack or internals to the client, and only a redacted summary reaches
+  // the log: the raw error can carry query arguments such as a driver contact (WR-05).
+  log.error({ err: summarizeError(err) }, 'unhandled route error');
   return Response.json(body('INTERNAL', 'Internal error'), {
     status: 500,
     headers: { 'Cache-Control': 'no-store' },

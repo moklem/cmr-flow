@@ -8,7 +8,7 @@ import { attestationWireSchema } from '@/lib/cmr/attestation';
 import { createCmr } from '@/lib/cmr/service';
 import { acceptMockScenario } from '@/lib/extraction';
 import { prisma } from '@/lib/db';
-import { log } from '@/lib/log';
+import { log, summarizeError } from '@/lib/log';
 import { MAX_PAGES, MAX_PAGE_BYTES, MAX_REQUEST_BYTES, readCappedBody, validatePage } from '@/lib/uploads/validate';
 import type { CaptureMoment } from '@/generated/prisma/enums';
 
@@ -190,7 +190,7 @@ export const POST = defineRoute({ auth: 'none' }, async ({ request }) => {
     try {
       await prisma.driverContact.updateMany({ where: { deviceId: parsed.deviceId }, data: { lastUsedAt: new Date() } });
     } catch (err) {
-      log.warn({ err }, 'could not refresh driver contact lastUsedAt');
+      log.warn({ err: summarizeError(err) }, 'could not refresh driver contact lastUsedAt');
     }
   }
 
