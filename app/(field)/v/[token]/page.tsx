@@ -7,7 +7,7 @@ import { loadHistory } from '@/lib/cmr/history';
 import { History } from './History';
 import { resolveViewLink } from '@/lib/cmr/share-links';
 import { prisma } from '@/lib/db';
-import { integrityKey, legalLabelKey, legalSublineKey, TAMPER_NOTE_KEY } from '@/lib/legal/labels';
+import { failureKey, integrityKey, legalLabelKey, legalSublineKey, TAMPER_NOTE_KEY } from '@/lib/legal/labels';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -103,6 +103,13 @@ export default async function VerifyPage({ params }: { params: Promise<{ token: 
         )}
         <p className="text-[32px] leading-tight font-semibold">{t(integrityKey(verdict.valid))}</p>
       </section>
+      {!verdict.valid && verdict.failures.length > 0 ? (
+        <ul data-testid="integrity-failures" className="mt-3 list-disc pl-6 text-lg text-bad">
+          {verdict.failures.map((f) => (
+            <li key={f}>{t(`verify.${failureKey(f)}`)}</li>
+          ))}
+        </ul>
+      ) : null}
 
       <section className="mt-12">
         <h2 className="text-2xl font-semibold">{t('verify.keyDetails')}</h2>

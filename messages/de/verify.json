@@ -48,5 +48,13 @@
     "NEEDS_REVIEW": "Prüfung nötig",
     "APPROVED": "Freigegeben",
     "REJECTED": "Abgelehnt"
+  },
+  "failures": {
+    "chain": "Ein Verlaufseintrag wurde verändert: Die Kette der Einträge stimmt nicht mehr.",
+    "head": "Verlaufseinträge fehlen oder wurden hinzugefügt: Die Kette endet nicht dort, wo der Datensatz es angibt.",
+    "versions": "Eine gespeicherte Datenversion passt nicht zu ihrem eigenen Fingerabdruck, oder Versionsnummern fehlen.",
+    "versionAnchors": "Eine gespeicherte Datenversion passt nicht zum im Verlauf festgehaltenen Fingerabdruck, oder sie fehlt.",
+    "files": "Ein gespeichertes Seitenbild passt nicht zu seinem Fingerabdruck.",
+    "fileAnchors": "Die gespeicherten Seitenbilder passen nicht zu den Seiten, die beim Empfang des Dokuments festgehalten wurden."
   }
 }

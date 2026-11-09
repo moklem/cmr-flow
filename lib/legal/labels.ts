@@ -4,6 +4,8 @@
  * digital copy"; digital output is "digital CMR (eCMR-ready)". The unit test fails the build if
  * any source or message file contains one of the forbidden claims below.
  */
+import type { ChainFailure } from '@/lib/audit/types';
+
 export type LegalOrigin = 'PAPER' | 'DIGITAL';
 
 export function legalLabelKey(origin: LegalOrigin): 'legal.paperLabel' | 'legal.digitalLabel' {
@@ -16,6 +18,11 @@ export function legalSublineKey(origin: LegalOrigin): 'legal.paperSubline' | 'le
 
 export function integrityKey(valid: boolean): 'legal.integrityPassed' | 'legal.integrityFailed' {
   return valid ? 'legal.integrityPassed' : 'legal.integrityFailed';
+}
+
+/** Message key (verify namespace) that says which integrity check failed (CR-01). */
+export function failureKey(failure: ChainFailure): `failures.${ChainFailure}` {
+  return `failures.${failure}`;
 }
 
 export const TAMPER_NOTE_KEY = 'legal.tamperNote' as const;

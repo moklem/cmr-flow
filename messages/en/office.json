@@ -263,7 +263,6 @@
     "chainVerified": "Chain verified ({n, plural, one {# entry} other {# entries}})",
     "chainBroken": "Chain broken at entry {n}",
     "chainFailed": "Integrity check failed",
-    "chainFailedDetail": "The history is intact but a stored version or a page image does not match its fingerprint.",
     "tableLabel": "Audit events",
     "col": {
       "seq": "No.",

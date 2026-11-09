@@ -263,7 +263,6 @@
     "chainVerified": "Kette geprüft ({n, plural, one {# Eintrag} other {# Einträge}})",
     "chainBroken": "Kette unterbrochen bei Eintrag {n}",
     "chainFailed": "Integritätsprüfung fehlgeschlagen",
-    "chainFailedDetail": "Der Verlauf ist unverändert, aber eine gespeicherte Version oder ein Seitenbild passt nicht zu seinem Fingerabdruck.",
     "tableLabel": "Ereignisse im Prüfpfad",
     "col": {
       "seq": "Nr.",

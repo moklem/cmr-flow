@@ -2,6 +2,7 @@ import { OctagonAlert, ShieldCheck } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import type { ChainVerdict } from '@/lib/audit/types';
 import type { HistoryEntry } from '@/lib/cmr/history';
+import { failureKey } from '@/lib/legal/labels';
 
 /**
  * Audit tab: the chain state computed by verifyRecord (not stored anywhere) and the real events
@@ -13,7 +14,6 @@ export async function AuditTab({ verdict, events }: { verdict: ChainVerdict; eve
   const format = await getFormatter();
 
   const broken = !verdict.valid && verdict.brokenAtSeq !== null;
-  const failed = !verdict.valid && verdict.brokenAtSeq === null;
   const ok = verdict.valid;
 
   return (
@@ -33,7 +33,13 @@ export async function AuditTab({ verdict, events }: { verdict: ChainVerdict; eve
             ? t('audit.chainBroken', { n: verdict.brokenAtSeq ?? 0 })
             : t('audit.chainFailed')}
       </p>
-      {failed && <p className="mb-2 text-base text-bad">{t('audit.chainFailedDetail')}</p>}
+      {!ok && verdict.failures.length > 0 && (
+        <ul data-testid="chain-failures" className="mb-2 list-disc pl-6 text-base text-bad">
+          {verdict.failures.map((f) => (
+            <li key={f}>{tv(failureKey(f))}</li>
+          ))}
+        </ul>
+      )}
 
       <div className="mt-4 overflow-x-auto">
         <table className="w-full border-collapse text-left text-base" aria-label={t('audit.tableLabel')}>

@@ -48,5 +48,13 @@
     "NEEDS_REVIEW": "Needs review",
     "APPROVED": "Approved",
     "REJECTED": "Rejected"
+  },
+  "failures": {
+    "chain": "A history entry was changed: the chain of entries no longer adds up.",
+    "head": "History entries are missing or were added: the chain does not end where the record says it does.",
+    "versions": "A stored data version does not match its own fingerprint, or version numbers are missing.",
+    "versionAnchors": "A stored data version does not match the fingerprint written into the history, or one is missing.",
+    "files": "A stored page image does not match its fingerprint.",
+    "fileAnchors": "The stored page images do not match the pages recorded when the document was received."
   }
 }
