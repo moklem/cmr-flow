@@ -41,6 +41,14 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ ...base, TRUSTED_PROXY_HOPS: '1.5' })).toThrow();
   });
 
+  it('EXTRACT_MAX_SWEEPS defaults to 3, accepts 0 and positive integers, rejects negatives', () => {
+    expect(parseEnv(base).EXTRACT_MAX_SWEEPS).toBe(3);
+    expect(parseEnv({ ...base, EXTRACT_MAX_SWEEPS: '' }).EXTRACT_MAX_SWEEPS).toBe(3);
+    expect(parseEnv({ ...base, EXTRACT_MAX_SWEEPS: '0' }).EXTRACT_MAX_SWEEPS).toBe(0);
+    expect(parseEnv({ ...base, EXTRACT_MAX_SWEEPS: '5' }).EXTRACT_MAX_SWEEPS).toBe(5);
+    expect(() => parseEnv({ ...base, EXTRACT_MAX_SWEEPS: '-1' })).toThrow();
+  });
+
   it('rejects live mode without EXTRACTION_MODEL', () => {
     expect(() => parseEnv({ ...base, EXTRACTION_MODE: 'live' })).toThrow(/EXTRACTION_MODEL/);
     expect(() => parseEnv({ ...base, EXTRACTION_MODE: 'live', EXTRACTION_MODEL: '' })).toThrow();

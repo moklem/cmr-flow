@@ -43,6 +43,10 @@ const schema = z
     // from the right of x-forwarded-for (Render appends the real client address: 1). 0 = ignore the header.
     TRUSTED_PROXY_HOPS: z.preprocess(emptyToUndefined, z.coerce.number().int().min(0).max(10).default(1)),
 
+    // How often the sweeper may re-enqueue one record that stays PROCESSING before it is marked
+    // EXTRACTION_FAILED (caps the model spend of a record that never completes). 0 = never re-enqueue.
+    EXTRACT_MAX_SWEEPS: z.preprocess(emptyToUndefined, z.coerce.number().int().min(0).max(20).default(3)),
+
     RUN_WORKERS: bool(true),
     RETENTION_DAYS: num(3650),
     CONTACT_RETENTION_DAYS: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).default(90)),
