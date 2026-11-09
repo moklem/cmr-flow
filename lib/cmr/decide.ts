@@ -9,6 +9,7 @@ import { compareWithOrder } from '@/lib/validation/compare';
 import { evaluate } from '@/lib/validation/evaluate';
 import {
   WINDOW_DAYS,
+  compact,
   cutReference,
   matchOrder,
   toMatchInput,
@@ -101,11 +102,22 @@ export async function decideInTx(ctx: MutateCtx, input: DecideInput): Promise<De
   const printed = cutReference(keyValues(validated.data).dsvOrderRef.value, pattern);
   const from = new Date(record.capturedAt.getTime() - WINDOW_DAYS * DAY_MS);
   const to = new Date(record.capturedAt.getTime() + WINDOW_DAYS * DAY_MS);
+  // The exact reference is looked up with the SAME normalisation as matchOrder (compact: upper case
+  // letters and digits only), so DSV-1, DSV 1 and dsv1 find the same order at any date (WR-07). The
+  // Order table is small, so the expression needs no index.
+  const refKey = compact(printed);
+  const exactIds = refKey
+    ? (
+        await tx.$queryRaw<{ id: string }[]>`
+          SELECT "id" FROM "Order"
+          WHERE regexp_replace(upper("dsvOrderId"), '[^A-Z0-9]+', '', 'g') = ${refKey}`
+      ).map((r) => r.id)
+    : [];
   const rows = await tx.order.findMany({
     where: {
       OR: [
         { plannedPickupDate: { gte: from, lte: to } },
-        ...(printed ? [{ dsvOrderId: { equals: printed, mode: 'insensitive' as const } }] : []),
+        ...(exactIds.length > 0 ? [{ id: { in: exactIds } }] : []),
         ...(input.manualOrderId ? [{ id: input.manualOrderId }] : []),
       ],
     },
