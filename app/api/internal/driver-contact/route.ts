@@ -1,14 +1,21 @@
 import { ApiError, errorResponse } from '@/lib/api/errors';
 import { defineRoute } from '@/lib/api/define-route';
-import { clientIp, createRateLimiter } from '@/lib/api/rate-limit';
+import { clientIp } from '@/lib/api/client-ip';
+import { createRateLimiter } from '@/lib/api/rate-limit';
 import { contactBodySchema, normalizeContact } from '@/lib/contact/normalize';
 import { prisma } from '@/lib/db';
 
 export const runtime = 'nodejs';
 
-// 10 requests per 10 minutes per IP + device (T-j72-03). A confirmed contact is sent once, plus
+// 10 requests per 10 minutes per client IP (T-j72-03). The device id is client-chosen and is not part
+// of the key. Without a trusted client address the key is the status token. A confirmed contact is sent once, plus
 // silent re-sends on later receipts, so this is generous for a real phone.
 const limiter = createRateLimiter({ limit: 10, windowMs: 10 * 60_000 });
+
+function rateKey(request: Request, statusToken: string): string {
+  const ip = clientIp(request);
+  return ip ? `ip:${ip}` : `token:${statusToken}`;
+}
 
 const NOT_FOUND = () => new ApiError(404, 'NOT_FOUND', 'Not found');
 
@@ -20,7 +27,7 @@ const NOT_FOUND = () => new ApiError(404, 'NOT_FOUND', 'Not found');
  * webhook or any response. The value is not echoed and not logged.
  */
 const handler = defineRoute({ auth: 'none', body: contactBodySchema }, async ({ request, body }) => {
-  const limited = limiter.hit(`${clientIp(request) ?? 'unknown'}|${body.deviceId}`);
+  const limited = limiter.hit(rateKey(request, body.statusToken));
   if (!limited.allowed) {
     const res = errorResponse(new ApiError(429, 'RATE_LIMITED', 'Too many requests'));
     res.headers.set('Retry-After', String(limited.retryAfterSeconds));

@@ -556,6 +556,7 @@ MAIL_FROM=cmr-demo@example.com
 SMTP_URL=            # or RESEND_API_KEY=
 RETENTION_DAYS=3650
 CONTACT_RETENTION_DAYS=90                      # days a driver contact is kept after its last update or use (24.8)
+TRUSTED_PROXY_HOPS=1                           # trusted reverse proxies; client IP = Nth entry from the right of x-forwarded-for (24.10)
 ```
 
 ---
@@ -769,3 +770,7 @@ Decided by the user after the Phase 1 code review (finding CR-02). Until now a c
 - **What stays sticky.** A clerk REJECT (a corrected record stays rejected until a clerk approves it explicitly, which is allowed from REJECTED). An approval is also kept when the re-evaluation changes no value, order or blocking state: a flag refresh, a confidence or source change with the same value, an edit that writes back the same value (no version, no event), a link to the already linked order.
 - **UI.** No text changes: the status badge shows NEEDS_REVIEW again and the audit tab and the public history list the event ("Approval withdrawn, back in review" / "Freigabe zurückgenommen, wieder in Prüfung").
 - **Not changed.** Extraction never runs on an approved record (the pipeline only acts on PROCESSING), so a retry cannot reopen one.
+
+### 24.10 Hardening after the Phase 1 code review (2026-11-09)
+Decided with the user after the review warnings WR-01 to WR-08. No requirement changes; these bullets record the behaviour so the next reader does not have to reverse-engineer it.
+- **Client address (WR-02).** One helper, `lib/api/client-ip.ts`, replaces the two earlier ones. Each trusted proxy appends the address it saw to the END of `x-forwarded-for`, so the leftmost entries are client-chosen. With `TRUSTED_PROXY_HOPS` = N (default 1, as on Render) the client address is the Nth entry from the right; 0 ignores the header. A request without the header did not pass the trusted proxy (local dev, tests): it gets no IP bucket and no shared `unknown` bucket. The login throttle then uses only a per-username limit, and the driver-contact limiter uses the status token. The login throttle limits 5 attempts per 10 minutes per address and 10 per username (case-insensitive), and counts an attempt when it starts (before scrypt), so parallel requests cannot all pass. A successful login clears both counters. The contact limiter key is the IP only; the client-chosen device id is no longer part of it. Known limit: the counters are in process memory (one Render instance), and a stranger can lock one username for ten minutes with ten wrong tries.

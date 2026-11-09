@@ -39,6 +39,10 @@ const schema = z
     BACKOFFICE_USERS: z.string().default(''),
     SESSION_SECRET: z.preprocess(emptyToUndefined, z.string().optional()),
 
+    // Number of trusted reverse proxies in front of the app. The client address is the Nth entry
+    // from the right of x-forwarded-for (Render appends the real client address: 1). 0 = ignore the header.
+    TRUSTED_PROXY_HOPS: z.preprocess(emptyToUndefined, z.coerce.number().int().min(0).max(10).default(1)),
+
     RUN_WORKERS: bool(true),
     RETENTION_DAYS: num(3650),
     CONTACT_RETENTION_DAYS: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).default(90)),

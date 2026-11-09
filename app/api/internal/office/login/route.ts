@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { ApiError } from '@/lib/api/errors';
 import { defineRoute } from '@/lib/api/define-route';
-import { clientIp, loginThrottle } from '@/lib/auth/login-throttle';
+import { clientIp } from '@/lib/api/client-ip';
+import { clearLoginAttempts, reserveLoginAttempt } from '@/lib/auth/login-throttle';
 import { verifyPassword } from '@/lib/auth/scrypt';
 import { sessionSetCookie, signSession } from '@/lib/auth/session';
 import { prisma } from '@/lib/db';
@@ -18,19 +19,17 @@ const invalid = () => new ApiError(401, 'INVALID_CREDENTIALS', 'Wrong username o
 
 export const POST = defineRoute({ auth: 'none', csrf: true, body }, async ({ request, body: creds }) => {
   const ip = clientIp(request);
-  loginThrottle.check(ip);
+  // Counted before the first await, so parallel attempts cannot all pass the limit.
+  reserveLoginAttempt(ip, creds.username);
 
   const user = await prisma.officeUser.findUnique({
     where: { username: creds.username },
     select: { id: true, username: true, role: true, passwordHash: true },
   });
   const ok = await verifyPassword(creds.password, user?.passwordHash ?? DUMMY_HASH);
-  if (!user || !ok) {
-    loginThrottle.fail(ip);
-    throw invalid();
-  }
+  if (!user || !ok) throw invalid();
 
-  loginThrottle.reset(ip);
+  clearLoginAttempts(ip, creds.username);
   const token = await signSession({ sub: user.id, username: user.username, role: user.role });
   return Response.json(
     { ok: true },

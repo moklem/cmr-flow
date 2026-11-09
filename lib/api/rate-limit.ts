@@ -1,6 +1,6 @@
 // Small in-memory fixed-window rate limiter. One Render web service instance means process memory
-// is enough (CLAUDE.md stack note); scale-out would need a shared store. Today it guards only the
-// driver-contact endpoint; the other field endpoints have no limiter yet.
+// is enough (CLAUDE.md stack note); scale-out would need a shared store. It guards the
+// driver-contact endpoint. The client address comes from lib/api/client-ip.ts.
 
 export type RateLimitResult = { allowed: boolean; retryAfterSeconds: number };
 
@@ -52,10 +52,4 @@ export function createRateLimiter(opts: {
     },
     size: () => windows.size,
   };
-}
-
-/** First hop of x-forwarded-for (Render's proxy). */
-export function clientIp(request: Request): string | undefined {
-  const xff = request.headers.get('x-forwarded-for');
-  return xff ? xff.split(',')[0]?.trim() || undefined : undefined;
 }

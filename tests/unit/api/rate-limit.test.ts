@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clientIp, createRateLimiter } from '@/lib/api/rate-limit';
+import { createRateLimiter } from '@/lib/api/rate-limit';
 
 describe('createRateLimiter', () => {
   it('allows N hits per window and limits the next one', () => {
@@ -40,13 +40,5 @@ describe('createRateLimiter', () => {
     t += 5000;
     rl.hit('fresh');
     expect(rl.size()).toBe(1);
-  });
-});
-
-describe('clientIp', () => {
-  it('takes the first forwarded hop', () => {
-    const r = new Request('http://x/', { headers: { 'x-forwarded-for': '203.0.113.7, 10.0.0.1' } });
-    expect(clientIp(r)).toBe('203.0.113.7');
-    expect(clientIp(new Request('http://x/'))).toBeUndefined();
   });
 });

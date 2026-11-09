@@ -32,6 +32,15 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ ...base, CONTACT_RETENTION_DAYS: '-1' })).toThrow();
   });
 
+  it('TRUSTED_PROXY_HOPS defaults to 1, accepts 0 to 10, rejects negatives and fractions', () => {
+    expect(parseEnv(base).TRUSTED_PROXY_HOPS).toBe(1);
+    expect(parseEnv({ ...base, TRUSTED_PROXY_HOPS: '' }).TRUSTED_PROXY_HOPS).toBe(1);
+    expect(parseEnv({ ...base, TRUSTED_PROXY_HOPS: '0' }).TRUSTED_PROXY_HOPS).toBe(0);
+    expect(parseEnv({ ...base, TRUSTED_PROXY_HOPS: '2' }).TRUSTED_PROXY_HOPS).toBe(2);
+    expect(() => parseEnv({ ...base, TRUSTED_PROXY_HOPS: '-1' })).toThrow();
+    expect(() => parseEnv({ ...base, TRUSTED_PROXY_HOPS: '1.5' })).toThrow();
+  });
+
   it('rejects live mode without EXTRACTION_MODEL', () => {
     expect(() => parseEnv({ ...base, EXTRACTION_MODE: 'live' })).toThrow(/EXTRACTION_MODEL/);
     expect(() => parseEnv({ ...base, EXTRACTION_MODE: 'live', EXTRACTION_MODEL: '' })).toThrow();

@@ -51,6 +51,9 @@ services:
         value: "0.85"
       - key: DSV_ORDER_REF_REGEX
         value: DSV-RD-\d{4}-\d{6}
+      # Render appends the real client address to x-forwarded-for: trust exactly one hop.
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
       - key: RUN_WORKERS
         value: "true"
       - key: CONTACT_RETENTION_DAYS

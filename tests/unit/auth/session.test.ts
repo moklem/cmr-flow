@@ -1,7 +1,7 @@
 import { SignJWT } from 'jose';
 import { describe, expect, it } from 'vitest';
 import { assertSameOrigin } from '@/lib/auth/csrf';
-import { createLoginThrottle } from '@/lib/auth/login-throttle';
+import { clearLoginAttempts, createLoginThrottle, reserveLoginAttempt } from '@/lib/auth/login-throttle';
 import {
   readCookie,
   roleAllows,
@@ -90,31 +90,69 @@ describe('session cookie', () => {
 });
 
 describe('login throttle (T-01-45)', () => {
+  const expectThrottled = (fn: () => void) => {
+    try {
+      fn();
+      expect.unreachable();
+    } catch (e) {
+      expect(e).toBeInstanceOf(ApiError);
+      expect((e as ApiError).status).toBe(429);
+      expect((e as ApiError).code).toBe('LOGIN_THROTTLED');
+    }
+  };
+
   it('blocks the 6th attempt within the window and releases afterwards', () => {
     const th = createLoginThrottle(5, 10 * 60 * 1000);
     const t0 = 1_000_000;
-    for (let i = 0; i < 5; i++) {
-      th.check('1.2.3.4', t0 + i);
-      th.fail('1.2.3.4', t0 + i);
-    }
-    expect(() => th.check('1.2.3.4', t0 + 1000)).toThrowError(ApiError);
-    try {
-      th.check('1.2.3.4', t0 + 1000);
-    } catch (e) {
-      expect((e as ApiError).status).toBe(429);
-    }
+    for (let i = 0; i < 5; i++) th.reserve('1.2.3.4', t0 + i);
+    expectThrottled(() => th.reserve('1.2.3.4', t0 + 1000));
     // another address is unaffected
-    expect(() => th.check('5.6.7.8', t0 + 1000)).not.toThrow();
-    // after the window the first failures have aged out
-    expect(() => th.check('1.2.3.4', t0 + 10 * 60 * 1000 + 10)).not.toThrow();
+    expect(() => th.reserve('5.6.7.8', t0 + 1000)).not.toThrow();
+    // after the window the first attempts have aged out
+    expect(() => th.reserve('1.2.3.4', t0 + 10 * 60 * 1000 + 10)).not.toThrow();
+  });
+
+  it('counts an attempt when it starts: parallel attempts cannot all pass', async () => {
+    const th = createLoginThrottle(5, 1000);
+    // Ten "requests" that each reserve synchronously and then await something slow (scrypt).
+    const outcomes = await Promise.all(
+      Array.from({ length: 10 }, async () => {
+        try {
+          th.reserve('ip', 1);
+        } catch {
+          return 'blocked';
+        }
+        await new Promise((r) => setTimeout(r, 5));
+        return 'ran';
+      }),
+    );
+    expect(outcomes.filter((o) => o === 'ran')).toHaveLength(5);
+    expect(outcomes.filter((o) => o === 'blocked')).toHaveLength(5);
   });
 
   it('a successful login resets the counter', () => {
     const th = createLoginThrottle(2, 1000);
-    th.fail('ip', 1);
-    th.fail('ip', 2);
+    th.reserve('ip', 1);
+    th.reserve('ip', 2);
     th.reset('ip');
-    expect(() => th.check('ip', 3)).not.toThrow();
+    expect(() => th.reserve('ip', 3)).not.toThrow();
+  });
+
+  it('without a client address only the username limit applies, and it is case-insensitive', () => {
+    const throttles = { ip: createLoginThrottle(5), user: createLoginThrottle(3) };
+    for (let i = 0; i < 3; i++) reserveLoginAttempt(undefined, i % 2 ? 'Clerk' : 'clerk', throttles, 1);
+    expectThrottled(() => reserveLoginAttempt(undefined, 'CLERK ', throttles, 2));
+    // another user is not affected (no shared "unknown" bucket)
+    expect(() => reserveLoginAttempt(undefined, 'admin', throttles, 2)).not.toThrow();
+  });
+
+  it('the IP limit stops guessing across usernames from one address', () => {
+    const throttles = { ip: createLoginThrottle(2), user: createLoginThrottle(10) };
+    reserveLoginAttempt('9.9.9.9', 'a', throttles, 1);
+    reserveLoginAttempt('9.9.9.9', 'b', throttles, 1);
+    expectThrottled(() => reserveLoginAttempt('9.9.9.9', 'c', throttles, 1));
+    clearLoginAttempts('9.9.9.9', 'a', throttles);
+    expect(() => reserveLoginAttempt('9.9.9.9', 'c', throttles, 2)).not.toThrow();
   });
 });
 

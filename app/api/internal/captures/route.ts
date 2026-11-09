@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { sha256Hex } from '@/lib/audit/canonical';
 import { ApiError } from '@/lib/api/errors';
-import { clientIp } from '@/lib/api/rate-limit';
+import { clientIp } from '@/lib/api/client-ip';
 import { defineRoute } from '@/lib/api/define-route';
 import { attestationWireSchema } from '@/lib/cmr/attestation';
 import { createCmr } from '@/lib/cmr/service';
