@@ -15,7 +15,7 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [x] **FND-05**: Data files `data/ecmr-parties.json`, `eu-members.json`, `route-rules-meta.json`, Natural Earth borders, each with `checkedOn` and sources
 - [x] **FND-06**: Seed of the 10 mock DSV orders (SPEC §19), an API key and back-office users
 - [x] **FND-07**: Fixture generator (`scripts/make-fixture-cmrs.ts`) and `pnpm eval:extract` with per-field accuracy and false-signature rate
-- [ ] **FND-08**: Deployment to Render (Frankfurt), `render.yaml`, walking-skeleton deploy at the end of Phase 1, keep-alive for free tier, demo data reset script
+- [x] **FND-08**: Deployment to Render (Frankfurt), `render.yaml`, walking-skeleton deploy at the end of Phase 1, keep-alive for free tier (GitHub workflow fallback; an external pinger such as UptimeRobot is optional and not set up), demo data reset script. Live at https://cmr-flow.onrender.com, hosted smoke check passes
 - [x] **FND-09**: `ExtractionClient` interface with `EXTRACTION_MODE=mock` (OpenRouter-shaped responses from `*.expected.json`) and live OpenRouter client (model, tool-choice mode from env, boot-time model check)
 
 ### Trust and audit (T)
@@ -28,14 +28,14 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 
 ### Module B: digitize a paper CMR (B)
 - [x] **FR-B-01**: `/s/{captureToken}` scan flow without login; capture QR codes
-- [x] **FR-B-02**: Language pick and one-time name, `deviceId`
+- [x] **FR-B-02**: Language pick and one-time name, `deviceId`; breadcrumbs (Name, Type, Photo, Send) with a way back to finished steps; every driver screen fits the viewport without scrolling and keeps the primary button at the same place (SPEC 24.6, 24.7)
 - [x] **FR-B-03**: Capture-moment buttons (delivery default)
 - [x] **FR-B-04**: Baseline `<input capture="environment">` capture
-- [x] **FR-B-05**: 1-4 pages, reorder, delete
-- [x] **FR-B-06**: Client quality check (blur, light, size) with Retake / Send anyway (two steps, logged); then a photo check per photo (the whole photo, a fixed 3x magnifier, one tick) and a pages and signature confirmation before Send
+- [x] **FR-B-05**: 1-4 pages, reorder, delete with undo, retake a single page (the new photo replaces it)
+- [x] **FR-B-06**: Client quality check (blur, light, size) with Retake / Send anyway (two steps, logged); then a photo check per photo (the whole photo, zoomable with pinch or +/- buttons, four quality requirements as bullets, one tick) and a pages and signature screen (one signature tick) before Send. The driver is responsible for a readable, complete, signed document, not for what the extraction reads (SPEC 24.5 to 24.7). Thresholds are still uncalibrated on real photos (Phase 4)
 - [x] **FR-B-07**: Client preprocessing: EXIF orientation, resize ≤ 2400 px, JPEG 0.85
 - [x] **FR-B-08**: Offline queue in IndexedDB with retry on open / `online` / backoff, idempotent via `captureKey`
-- [x] **FR-B-09**: `POST /api/internal/captures` stores files, creates record, audit event `captured`, enqueues `extract`, returns receipt
+- [x] **FR-B-09**: `POST /api/internal/captures` stores files, creates record, audit event `captured` (with the driver's attestation: readable photo, signed, moment, time; required, 400 otherwise), enqueues `extract`, returns receipt
 - [x] **FR-B-10**: Extraction worker via OpenRouter with tool-call schema and the prompt rules
 - [x] **FR-B-11**: Raw output, model id, usage and latency stored; version 1 and event `extracted`
 - [x] **FR-B-13**: Field validation rules lower confidence
@@ -43,7 +43,7 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [x] **FR-B-15**: Compare extracted data with matched order, mismatches become issues
 - [x] **FR-B-16**: Receipt right after Send (Send is enabled only after every page was confirmed and the signature box is ticked); status page polls
 - [x] **FR-B-17**: Retired 2026-11-03: key fields checked in the back office (no phone confirm)
-- [x] **FR-B-18**: Done screen with receipt number and verify QR; the driver's confirmation is recorded with the capture
+- [x] **FR-B-18**: Done screen with receipt number and verify QR; the driver's confirmation is recorded with the capture. A phone without a saved contact is asked once for a mobile number or an email (typed twice, saved on the phone and on the server, changeable from the header menu, kept outside the audit log and deleted after `CONTACT_RETENTION_DAYS`, default 90; SPEC 24.8)
 - [x] **FR-B-19**: POD_INCOMPLETE from document evidence; the driver's signed confirmation is recorded but never counts as evidence
 - [x] **FR-B-20**: Always human approval; webhooks `cmr.needs_review` on read, `cmr.approved` only on a clerk decision (SPEC §24.4)
 
@@ -70,7 +70,7 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 ### Back office (O)
 - [x] **FR-O-01**: Login with env-defined users and roles (`clerk`, `admin`)
 - [x] **FR-O-02**: Inbox table with filters and default "Needs review"
-- [x] **FR-O-03**: Detail page: images/PDF, fields with confidence colors, inline edit, order match panel, tabs, approve/reject
+- [x] **FR-O-03**: Detail page: images/PDF (pan/zoom), fields with confidence colors, inline edit, order match panel, driver confirmation and driver contact (call, WhatsApp, email links), tabs, approve/reject
 - [ ] **FR-O-04**: Orders page with create-CMR action and linked CMRs
 - [ ] **FR-O-05**: Capture QR codes page with printable A4 sheet in 4 languages
 - [ ] **FR-O-06**: KPI header (records today, median minutes from capture to approval, open reviews by flag)
@@ -141,7 +141,7 @@ Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped
 | FND-05 | Phase 1 | Complete |
 | FND-06 | Phase 1 | Complete |
 | FND-07 | Phase 1 | Complete |
-| FND-08 | Phase 1 | Pending |
+| FND-08 | Phase 1 | Complete |
 | FND-09 | Phase 1 | Complete |
 | FR-T-01 | Phase 1 | Complete |
 | FR-T-02 | Phase 1 | Complete |
@@ -215,4 +215,4 @@ Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped
 
 ---
 *Requirements defined: 2026-11-02*
-*Last updated: 2026-11-02 after roadmap creation*
+*Last updated: 2026-11-09 to match the built Phase 1 (SPEC 24.4 to 24.8: no wait after Send, always human approval, driver confirmation, click-through screens, zoomable photo, breadcrumbs, driver contact)*

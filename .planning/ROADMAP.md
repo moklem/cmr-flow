@@ -24,13 +24,15 @@ Deliver a demo-ready CMR digitalization prototype for DSV in about two weeks. Th
 **Requirements**: FND-01, FND-02, FND-03, FND-04, FND-05, FND-06, FND-07, FND-08, FND-09, FR-T-01, FR-T-02, FR-T-03, FR-T-04, FR-T-05, FR-T-06, FR-B-01, FR-B-02, FR-B-03, FR-B-04, FR-B-05, FR-B-06, FR-B-07, FR-B-08, FR-B-09, FR-B-10, FR-B-11, FR-B-13, FR-B-14, FR-B-15, FR-B-16, FR-B-17, FR-B-18, FR-B-19, FR-B-20, FR-O-01, FR-O-02, FR-O-03, FR-X-03, FR-X-04, FR-X-06
 **Success Criteria** (what must be TRUE):
 
-  1. On a phone, a user opens `/s/{captureToken}` with no login, picks a language and capture moment, photographs 1-4 pages (a strict quality gate makes Retake the primary action; keeping a failed photo takes two logged steps), checks each photo on its own screen (the whole photo, a fixed magnifier, the quality requirements and one tick), then confirms the pages and ticks the signature before Send, and receives a receipt number and verify QR right after Send, without waiting for the reading; if offline, the capture is queued and uploaded exactly once when the signal returns.
+  1. On a phone, a user opens `/s/{captureToken}` with no login, picks a language and capture moment, photographs 1-4 pages (a strict quality gate makes Retake the primary action; keeping a failed photo takes two logged steps), checks each photo on its own screen (the whole photo, zoomable with pinch or buttons, the quality requirements and one tick), then sees the pages (reorder, retake or remove a page, add another) and ticks the signature before Send, and receives a receipt number and verify QR right after Send, without waiting for the reading. Breadcrumbs (Name, Type, Photo, Send) show where the driver is and lead back to finished steps; no driver screen needs scrolling; a phone without a saved contact is asked once for a mobile number or email (typed twice, changeable from the header menu) so the office can reach the driver. If offline, the capture is queued and uploaded exactly once when the signal returns.
   2. Within about a minute of upload, the mock-mode extraction (OpenRouter-shaped responses from fixtures) produces a record with per-field confidence, order match (matched / suggested / unmatched) and flags; the office sees amber low-confidence fields, and a delivery without a detected box-24 signature carries the blocking flag POD_INCOMPLETE.
   3. Every read record lands in the "Needs review" inbox and is approved only by a clerk; flags for reservations, mismatches, non-CMR photos and duplicates are shown; a rejected capture shows its reason and a re-scan option on the driver status page.
-  4. A clerk logs in, opens a record, sees the images, colour-coded fields, order match panel, versions and audit trail, edits a field (creating a new version) and approves or rejects it.
+  4. A clerk logs in, opens a record, sees the images, colour-coded fields, order match panel, versions and audit trail, the driver's confirmation (readable photo, signed) and the driver's contact with call, WhatsApp and email links, edits a field (creating a new version) and approves or rejects it.
   5. `/v/{token}` shows key data, hashes, chain status and the correct "verified digital copy" label, and `scripts/tamper-demo.ts` makes the verification fail; the 20-way concurrent write test and a real DB round-trip hash test pass, and the whole skeleton runs on the deployed Render (Frankfurt) URL.
 
-**Plans:** 11/12 plans executed
+**Plans:** 12/12 plans executed
+
+After the plans, four quick tasks reshaped the driver flow from real-phone walkthroughs; the built behaviour is described in `docs/SPEC.md` 24.4 to 24.8: 261103-r7w (no wait after Send, strict quality gate, always human approval), 261104-3as (driver confirms readable and signed), 261104-4x3 (click-through screens without scrolling), 261104-j72 (driver contact after Send). Where a plan below describes the older behaviour (phone confirm screen, auto-approval, processing wait), the SPEC amendment wins.
 
 Plans:
 **Wave 1**
@@ -63,11 +65,11 @@ Plans:
 **Wave 7** *(blocked on Wave 6 completion)*
 
 - [x] 01-10-PLAN.md — Office field grid with edits, order panel, Flags/Versions/Audit tabs
-- [x] 01-11-PLAN.md — Processing, confirm, POD hint, done QR, driver status page; e2e scenarios 1 and 2
+- [x] 01-11-PLAN.md — Processing, confirm, POD hint, done QR, driver status page; e2e scenarios 1 and 2 (processing, confirm and POD hint screens retired, SPEC 24.4)
 
 **Wave 8** *(blocked on Wave 7 completion)*
 
-- [ ] 01-12-PLAN.md — Render Free deploy (Frankfurt), keep-alive, demo reset, Mailer, hosted smoke + phone check
+- [x] 01-12-PLAN.md — Render Free deploy (Frankfurt), keep-alive, demo reset, Mailer, hosted smoke + phone check (deployed at https://cmr-flow.onrender.com, hosted smoke and real-phone walkthrough passed)
 
 **UI hint**: yes
 
@@ -125,7 +127,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Kernel and Module B walking skeleton (deployed) | 11/12 | In Progress|  |
+| 1. Kernel and Module B walking skeleton (deployed) | 12/12 | Built and deployed, formal verification pending | - |
 | 2. Office completeness, route checker and external API | 0/1 | Not started | - |
 | 3. Module A, create and deliver a digital CMR | 0/1 | Not started | - |
 | 4. Live extraction, hardening and demo | 0/1 | Not started | - |
