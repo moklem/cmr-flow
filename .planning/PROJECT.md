@@ -14,16 +14,16 @@ A signed paper or digital CMR after delivery (proof of delivery, box 24) becomes
 
 ### Validated
 
-(None yet — ship to validate)
+- Validated in Phase 1 (Kernel and Module B walking skeleton, deployed at https://cmr-flow.onrender.com): scaffold, mutation kernel, hash-chained audit with DB immutability triggers and the verify page, data files and seed, extraction pipeline in mock mode, field capture flow (click-through screens, quality gate, driver confirmation, driver contact), order matching and flags, always-human approval in the back office, deployment to Render Frankfurt. See `REQUIREMENTS.md` (40 Phase 1 requirements) and `docs/SPEC.md` amendments 24.4 to 24.10. Not yet exercised: the live OpenRouter model, real-device matrix, threshold calibration (Phase 4).
 
 ### Active
 
 Requirement IDs refer to `docs/SPEC.md` (single source of truth); detailed REQ-IDs are defined in `REQUIREMENTS.md`.
 
-- [ ] **Scaffold (M0):** Next.js + TypeScript strict + Tailwind PWA, Prisma/PostgreSQL, pg-boss, next-intl (EN/DE/NL/PL), Vitest, Playwright, CI, `render.yaml`, `.env.example`
-- [ ] **Core domain (M1):** Prisma schema with immutability triggers, CMR zod schema (§8), canonical JSON + hash-chained audit (FR-T-01..06), data files, route rules engine as pure tested function, 10 seeded orders
-- [ ] **Module B backend (M2):** upload endpoint, Postgres blob storage, extraction worker with mock mode, validation, order matching, flags, human approval in the back office (FR-B-09..15, 20, 21)
-- [ ] **Module B frontend (M3):** capture, client-side quality checks and preprocessing, offline queue, processing, confirm screen, POD hint, receipt (FR-B-01..08, 16..19)
+- [x] **Scaffold (M0):** Next.js + TypeScript strict + Tailwind PWA, Prisma/PostgreSQL, pg-boss, next-intl (EN/DE/NL/PL), Vitest, Playwright, CI, `render.yaml`, `.env.example`
+- [x] **Core domain (M1):** Prisma schema with immutability triggers, CMR zod schema (§8), canonical JSON + hash-chained audit (FR-T-01..06), data files, route rules engine as pure tested function, 10 seeded orders
+- [x] **Module B backend (M2):** upload endpoint, Postgres blob storage, extraction worker with mock mode, validation, order matching, flags, human approval in the back office (FR-B-09..15, 20, 21)
+- [x] **Module B frontend (M3):** capture, client-side quality checks and preprocessing, offline queue, per-photo check, pages and signature screen, receipt, driver contact (FR-B-01..08, 16..19)
 - [ ] **Back office (M4):** login, inbox, detail with versions and audit, approve/reject, orders, capture QR codes, KPIs, CSV export (FR-O-01..07)
 - [ ] **Route checker (M5):** ORS geocode and HGV route, Natural Earth countries crossed, overrides, map, verdict banner (FR-R-01..07)
 - [ ] **Module A (M6):** pre-fill from order, driver link, paper grid, guided pickup, signatures, issue, PDF, QR, email, print, delivery signing (FR-A-01..08, FR-P-01..02)
@@ -99,4 +99,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-02 after initialization*
+*Last updated: 2026-11-10 after Phase 1 completion*

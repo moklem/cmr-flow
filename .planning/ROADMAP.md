@@ -9,7 +9,7 @@ Deliver a demo-ready CMR digitalization prototype for DSV in about two weeks. Th
 
 ## Phases
 
-- [ ] **Phase 1: Kernel and Module B walking skeleton (deployed)** - Scaffold, mutation kernel, hash-chained audit, extraction pipeline in mock mode, field capture PWA, minimal back office, verify page, deployed to Render
+- [x] **Phase 1: Kernel and Module B walking skeleton (deployed)** - Scaffold, mutation kernel, hash-chained audit, extraction pipeline in mock mode, field capture PWA, minimal back office, verify page, deployed to Render
 - [ ] **Phase 2: Office completeness, route checker and external API** - Pure route rules engine with ORS/fixture providers, orders/QR/KPI office pages, REST API v1, API keys, signed webhooks, OpenAPI
 - [ ] **Phase 3: Module A, create and deliver a digital CMR** - Pre-fill from order, driver stepper with signatures, issue, PDF with QR, share by QR/email/print, consignee signing at delivery
 - [ ] **Phase 4: Live extraction, hardening and demo** - Live OpenRouter tuning with eval table, PWA/offline polish, i18n completion, security and privacy, Playwright suite, final deploy and demo reset
@@ -127,7 +127,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Kernel and Module B walking skeleton (deployed) | 12/12 | Built and deployed, formal verification pending | - |
+| 1. Kernel and Module B walking skeleton (deployed) | 12/12 | Complete | 2026-11-10 |
 | 2. Office completeness, route checker and external API | 0/1 | Not started | - |
 | 3. Module A, create and deliver a digital CMR | 0/1 | Not started | - |
 | 4. Live extraction, hardening and demo | 0/1 | Not started | - |
