@@ -272,6 +272,7 @@ const FORBIDDEN_KEYS = new Set([
   'contact',
   'statusToken',
   'captureLinkToken',
+  'arrivalToken',
   'token',
 ]);
 

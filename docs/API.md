@@ -82,6 +82,7 @@ Every error has the same shape:
 | GET | `/cmrs/{id}/pdf` | PDF of a digital CMR | planned, answers 501 `NOT_IMPLEMENTED` until Phase 3 |
 | POST | `/cmrs/{id}/approve` | Approve a record, same rules as a clerk (optional body `{note}`) | live |
 | POST | `/cmrs/{id}/reject` | Reject a record, body `{reason}` (3 to 500 characters) | live |
+| POST | `/arrivals` | Create the individual QR code of one truck visit (arrival at a terminal) for the gate system | live |
 | POST | `/route-check` | Stateless route check (section 7) | live |
 | POST | `/webhooks` | Register a webhook subscription | live |
 | GET | `/webhooks` | List subscriptions (never the secret) | live |
@@ -90,6 +91,37 @@ Every error has the same shape:
 API approvals and rejections run through the same path and rules as a clerk. Blocking flags still
 refuse approval. The audit event records the key **name** as actor with kind `api_client`.
 Approving an already approved record is a no-op that returns 200.
+
+### Arrival at a terminal: the gate system integration point
+
+When a truck arrives at a terminal, the gate system (for example the yard system "Cargo Clicks") tells
+the driver which terminal and gate to go to. `POST /arrivals` is the place where that system plugs in:
+there is no other connection to it. Call it once per truck visit with the order number and the place
+the driver must go to, and show the returned QR code (or send the `url`) to the driver.
+
+```
+POST /api/v1/arrivals
+Authorization: Bearer cmr_...
+Content-Type: application/json
+
+{ "dsvOrderId": "DSV-RD-2026-100002", "terminal": "Terminal Nord", "gate": "14" }
+```
+
+- `dsvOrderId` (3 to 64 letters, digits, `.`, `_`, `-`) and `terminal` (1 to 80 characters) are required.
+  `gate` (up to 20 characters) and `expiresAt` (ISO 8601, must be in the future) are optional. Without
+  `expiresAt` the code works until a clerk revokes it in the back office (`Arrivals` page).
+- `201` returns `token`, `url` (the driver link, `<APP_BASE_URL>/a/<token>`), `qrPngDataUrl` (the QR code
+  of `url` as a `data:image/png;base64,...` URL), the stored fields, `createdAt` and `orderKnown`.
+  `orderKnown` is `false` when no order with that number exists yet (send it with `POST /orders`
+  first); the code still works and a clerk matches the picture by hand.
+- Each call creates a new individual code. The token is unguessable and acts as the credential of the
+  driver page, so do not log it or show it to anyone except the driver of that visit.
+- What the driver sees: the terminal and gate at the top and one button, "Take a picture". After the
+  CMR is signed the driver taps it, the camera opens, and the picture is read, checked against the
+  order and put in the review queue, already linked to the order of the arrival. If the document
+  itself names another order, the document wins. A clerk approves every record, as always.
+- Errors: `401` without a valid key, `400` for a body that does not match, `422 EXPIRY_IN_PAST` when
+  `expiresAt` is not in the future.
 
 ## 5. Pagination: `GET /cmrs` is a changes feed
 

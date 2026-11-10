@@ -8,7 +8,8 @@ import { attestationWireSchema } from '@/lib/cmr/attestation';
 import { createCmr } from '@/lib/cmr/service';
 import { acceptMockScenario } from '@/lib/extraction';
 import { prisma } from '@/lib/db';
-import { isCaptureLinkUsable } from '@/lib/office/capture-links';
+import { toArrivalMeta } from '@/lib/arrivals/logic';
+import { resolveCaptureCredential } from '@/lib/office/arrivals';
 import { log, summarizeError } from '@/lib/log';
 import { MAX_PAGES, MAX_PAGE_BYTES, MAX_REQUEST_BYTES, readCappedBody, validatePage } from '@/lib/uploads/validate';
 import type { CaptureMoment } from '@/generated/prisma/enums';
@@ -92,11 +93,9 @@ export const POST = defineRoute({ auth: 'none' }, async ({ request }) => {
   if (!headerToken || headerToken.length > 200) {
     throw new ApiError(400, 'VALIDATION_ERROR', `The ${CAPTURE_TOKEN_HEADER} header is required`);
   }
-  const link = await prisma.captureLink.findUnique({
-    where: { token: headerToken },
-    select: { expiresAt: true, revokedAt: true, orderHint: true },
-  });
-  if (!link || !isCaptureLinkUsable(link)) {
+  // The token is a capture link (a location) or an arrival (one truck visit, SPEC 24.12).
+  const credential = await resolveCaptureCredential(headerToken);
+  if (!credential) {
     throw new ApiError(404, 'CAPTURE_LINK_INVALID', 'This capture link is not valid');
   }
 
@@ -162,7 +161,8 @@ export const POST = defineRoute({ auth: 'none' }, async ({ request }) => {
 
   const { created, record } = await createCmr({
     captureKey: parsed.captureKey,
-    captureLinkToken: headerToken,
+    captureLinkToken: credential.kind === 'link' ? headerToken : null,
+    arrivalToken: credential.kind === 'arrival' ? headerToken : null,
     moment: MOMENTS[parsed.moment],
     actor: {
       kind: 'field_user',
@@ -182,7 +182,12 @@ export const POST = defineRoute({ auth: 'none' }, async ({ request }) => {
       },
       // Only meaningful in mock mode; dropped (not stored) in live mode (T-01-32).
       mockScenario: acceptMockScenario(parsed.mockScenario),
-      orderHint: parsed.orderHint ?? link.orderHint ?? undefined,
+      // An arrival decides the order itself: the phone's hint is not used for it.
+      orderHint:
+        credential.kind === 'arrival'
+          ? credential.arrival.dsvOrderId
+          : (parsed.orderHint ?? credential.link.orderHint ?? undefined),
+      arrival: credential.kind === 'arrival' ? toArrivalMeta(credential.arrival) : undefined,
     },
   });
 

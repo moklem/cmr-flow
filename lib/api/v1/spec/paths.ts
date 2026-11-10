@@ -64,6 +64,22 @@ export function registerPaths(): void {
   });
 
   registry.registerPath({
+    method: 'post',
+    path: '/arrivals',
+    summary: 'Create the individual QR code of a truck visit (arrival at a terminal)',
+    description:
+      'The integration point for the gate system. Send the order number and the terminal (and gate) the driver must go to. The response carries the driver link and its QR code (`qrPngDataUrl`). The driver scans it, sees the terminal and gate, and after the CMR is signed taps one button to take a picture of it; the picture arrives already linked to this order and a clerk still reviews it. Each call creates a new code for one visit. A code works until `expiresAt` (if given) or until it is revoked in the back office. `orderKnown` is false when CMR Flow has no order with that number: the code still works and the picture is matched by hand.',
+    tags: ['Arrivals'],
+    security: bearer,
+    request: { body: { required: true, content: json(s.ArrivalCreate) } },
+    responses: withCommon({
+      '201': { description: 'The arrival with its link and QR code.', content: json(s.ArrivalCreated) },
+      '400': error('The body does not match the schema (`VALIDATION_ERROR`).'),
+      '422': error('`expiresAt` is not in the future (`EXPIRY_IN_PAST`).'),
+    }),
+  });
+
+  registry.registerPath({
     method: 'get',
     path: '/cmrs',
     summary: 'Changes feed of CMR records',

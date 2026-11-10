@@ -3,6 +3,7 @@
  * Blob rows, or to update CmrRecord (Pattern 1). Route handlers and workers call into here.
  */
 import { fromPrisma } from 'pg-boss';
+import type { ArrivalMeta } from '@/lib/arrivals/logic';
 import { canonicalJson, dataHash, sha256Hex, toPlainJson } from '@/lib/audit/canonical';
 import { GENESIS, hashEvent } from '@/lib/audit/hash';
 import type { ChainActor, JsonValue } from '@/lib/audit/types';
@@ -26,7 +27,10 @@ const MAX_ATTEMPTS = 3;
 
 export type CreateCaptureInput = {
   captureKey: string;
-  captureLinkToken: string;
+  /** The capture link (a location) the capture came through; null when it came through an arrival. */
+  captureLinkToken: string | null;
+  /** The arrival (one truck visit) the capture came through; null for a capture link. */
+  arrivalToken?: string | null;
   moment: CaptureMoment;
   actor: ActorInput;
   pages: { bytes: Uint8Array; mime: string; sha256: string; fileName?: string }[];
@@ -36,6 +40,8 @@ export type CreateCaptureInput = {
     attestation: { qualityOk: true; signed: true; moment: CaptureMoment; at: string };
     mockScenario?: string;
     orderHint?: string;
+    /** Order, terminal and gate of the arrival; never the token. Decides the order link (SPEC 24.12). */
+    arrival?: ArrivalMeta;
   };
 };
 
@@ -214,6 +220,7 @@ export async function createCmr(
             statusToken,
             captureKey: input.captureKey,
             captureLinkToken: input.captureLinkToken,
+            arrivalToken: input.arrivalToken ?? null,
             origin: 'PAPER',
             captureMoment: input.moment,
             stage: 'CAPTURED',
@@ -228,6 +235,7 @@ export async function createCmr(
               attestation: metaAttestation,
               mockScenario: input.meta.mockScenario,
               orderHint: input.meta.orderHint,
+              arrival: input.meta.arrival,
             }) as object,
           },
           select: { id: true, headSeq: true, headHash: true },

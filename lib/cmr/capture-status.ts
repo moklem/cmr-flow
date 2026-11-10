@@ -1,4 +1,5 @@
 import { ApiError } from '@/lib/api/errors';
+import { arrivalPath } from '@/lib/arrivals/logic';
 import { prisma } from '@/lib/db';
 import type { PrismaClient } from '@/generated/prisma/client';
 import type { CaptureMoment, PipelineState, ReviewStatus } from '@/generated/prisma/enums';
@@ -40,6 +41,7 @@ export async function loadCaptureStatus(statusToken: string, db: PrismaClient = 
       pipelineState: true,
       captureMoment: true,
       captureLinkToken: true,
+      arrivalToken: true,
       capturedAt: true,
       rejectReason: true,
     },
@@ -77,6 +79,11 @@ export async function loadCaptureStatus(statusToken: string, db: PrismaClient = 
     })),
     rejectReason: rec.rejectReason,
     viewUrl: viewToken ? `/v/${viewToken}` : null,
-    rescanUrl: rec.captureLinkToken ? `/s/${rec.captureLinkToken}?moment=${moment ?? 'delivery_pod'}` : null,
+    // An arrival goes back to its own page (it has no workflow choice); a location link to the capture flow.
+    rescanUrl: rec.arrivalToken
+      ? arrivalPath(rec.arrivalToken)
+      : rec.captureLinkToken
+        ? `/s/${rec.captureLinkToken}?moment=${moment ?? 'delivery_pod'}`
+        : null,
   };
 }

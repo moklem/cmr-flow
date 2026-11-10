@@ -1,6 +1,7 @@
 import '@/lib/api/v1/spec/openapi-init';
 import type { z } from 'zod';
 import { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi';
+import { arrivalCreatedSchema, arrivalCreateSchema } from '@/lib/arrivals/schema';
 import { cmrFieldsSchema } from '@/lib/cmr/schema';
 import { errorBodySchema } from '@/lib/api/v1/spec/common';
 import { orderSchema } from '@/lib/api/v1/spec/orders';
@@ -59,6 +60,8 @@ function build() {
     Webhook: reg('Webhook', webhookSchema),
     WebhookCreate: reg('WebhookCreate', webhookCreateSchema),
     WebhookCreated: reg('WebhookCreated', webhookCreatedSchema),
+    ArrivalCreate: reg('ArrivalCreate', arrivalCreateSchema),
+    ArrivalCreated: reg('ArrivalCreated', arrivalCreatedSchema),
   };
 }
 

@@ -1,3 +1,4 @@
+import { arrivalOrderRef } from '@/lib/arrivals/logic';
 import type { MutateCtx, MutationPlan, ProjectionPatch, VersionReason } from '@/lib/cmr/kernel-types';
 import { versionDiff } from '@/lib/cmr/diff';
 import { keyValues } from '@/lib/cmr/fields';
@@ -9,6 +10,7 @@ import { compareWithOrder } from '@/lib/validation/compare';
 import { evaluate } from '@/lib/validation/evaluate';
 import {
   WINDOW_DAYS,
+  applyArrivalHint,
   compact,
   cutReference,
   matchOrder,
@@ -106,11 +108,14 @@ export async function decideInTx(ctx: MutateCtx, input: DecideInput): Promise<De
   // letters and digits only), so DSV-1, DSV 1 and dsv1 find the same order at any date (WR-07). The
   // Order table is small, so the expression needs no index.
   const refKey = compact(printed);
-  const exactIds = refKey
+  // The order an arrival (gate QR code) pre-linked to this capture is looked up the same way (SPEC 24.12).
+  const hintKey = compact(arrivalOrderRef(record.meta));
+  const refKeys = [...new Set([refKey, hintKey].filter((k) => k !== ''))];
+  const exactIds = refKeys.length
     ? (
         await tx.$queryRaw<{ id: string }[]>`
           SELECT "id" FROM "Order"
-          WHERE regexp_replace(upper("dsvOrderId"), '[^A-Z0-9]+', '', 'g') = ${refKey}`
+          WHERE regexp_replace(upper("dsvOrderId"), '[^A-Z0-9]+', '', 'g') = ANY(${refKeys}::text[])`
       ).map((r) => r.id)
     : [];
   const rows = await tx.order.findMany({
@@ -127,6 +132,7 @@ export async function decideInTx(ctx: MutateCtx, input: DecideInput): Promise<De
 
   // 3. match
   const manual = input.manualOrderId ? orders.find((o) => o.id === input.manualOrderId) : undefined;
+  const hintOrder = hintKey ? orders.find((o) => compact(o.dsvOrderId) === hintKey) : undefined;
   const match: MatchResult = manual
     ? {
         status: 'MATCHED',
@@ -135,7 +141,10 @@ export async function decideInTx(ctx: MutateCtx, input: DecideInput): Promise<De
         orderId: manual.id,
         candidates: [{ orderId: manual.id, dsvOrderId: manual.dsvOrderId, score: 1 }],
       }
-    : matchOrder(toMatchInput(validated.data), orders, { captureDate: record.capturedAt, refPattern: pattern });
+    : applyArrivalHint(
+        matchOrder(toMatchInput(validated.data), orders, { captureDate: record.capturedAt, refPattern: pattern }),
+        hintOrder,
+      );
   const chosen = match.orderId ? orders.find((o) => o.id === match.orderId) : undefined;
 
   // 4. compare + calibrate
