@@ -1,5 +1,12 @@
 # CMR Flow progress
 
+## Quick task 261110-q7a: Arrival at terminal, an individual QR code per truck visit (SPEC 24.12)
+
+- [x] `Arrival` model, `CmrRecord.arrivalToken` and migration `20261110150000_arrival`; pure arrival logic and `applyArrivalHint` (unit tested)
+- [x] Back-office page `/arrivals` (admin and clerk create, print and revoke), `POST /api/v1/arrivals` for the gate system (OpenAPI and `docs/API.md`), public lookup `GET /api/internal/arrivals/{token}`
+- [x] Driver page `/a/<token>`: terminal and gate on top, one big "Take a picture" button that opens the camera and continues in the existing capture flow with the order pre-linked; the `x-capture-token` header accepts an arrival token
+- The reusable location link (`/capture-links`, `/s/<token>`) is unchanged and still works.
+
 ## Phase 2: Office completeness, route checker and external API
 
 - [x] 02-01 Five pinned packages, three optional env settings and the additive Phase 2 migration (WebhookAttempt, GeoCache, RouteCache, new columns and indexes)

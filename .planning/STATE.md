@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-02)
 Phase: 2
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-11-10
+Last activity: 2026-11-10 - Completed quick task 261110-q7a: Arrival at terminal QR workflow
 
 Progress: [█████████░] 92%
 
@@ -120,6 +120,7 @@ Items acknowledged and carried forward from previous milestone close:
 | 261104-3as | Driver attestation (one checkbox: readable and signed), whole-photo preview with loupe, no auto-approval wording | 2026-11-04 | 4b0e294 | [261104-3as-driver-attestation-step-readable-and-sig](./quick/261104-3as-driver-attestation-step-readable-and-sig/) |
 | 261104-4x3 | Phone flow as separate screens: photo check (fixed magnifier, bullets, tick), then pages and signature; no scrolling, fixed button position | 2026-11-04 | 4b8a436 | [261104-4x3-phone-flow-as-separate-screens-without-s](./quick/261104-4x3-phone-flow-as-separate-screens-without-s/) |
 | 261104-j72 | Driver contact after Send: email or phone, typed twice, saved once, changeable, office sees it | 2026-11-04 | c72584d | [261104-j72-driver-contact-banner-after-send-email-o](./quick/261104-j72-driver-contact-banner-after-send-email-o/) |
+| 261110-q7a | Arrival at terminal: individual QR code per truck visit (driver page /a/<token>, Arrivals page, POST /api/v1/arrivals, order pre-linked) | 2026-11-10 | bb3119c | [261110-q7a-arrival-at-terminal-qr-workflow](./quick/261110-q7a-arrival-at-terminal-qr-workflow/) |
 
 ## Session Continuity
 
