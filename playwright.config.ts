@@ -29,6 +29,9 @@ export default defineConfig({
       RUN_WORKERS: 'true',
       PORT: String(PORT),
       MOCK_LATENCY_MS: '300',
+      // Offline guard (D-21): e2e never calls OpenRouteService with the developer's real key from .env;
+      // an empty value makes the route provider chain use the recorded fixtures only.
+      ORS_API_KEY: '',
       // Must equal the test origin so the CSRF Origin check (plan 01-09) passes.
       APP_BASE_URL: `http://localhost:${PORT}`,
       // TEST-ONLY secret (never used outside Playwright). `next start` runs with
