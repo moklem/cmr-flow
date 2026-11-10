@@ -33,6 +33,7 @@ export const routeRulesMetaSchema = z.object({
   version: z.string(),
   checkedOn: dateOnly,
   staleAfterDays: z.number().int().positive(),
+  eftiFrom: dateOnly.default('2027-07-09'),
   sources: z.array(source).min(1),
   notes: z.array(z.string()).default([]),
 });

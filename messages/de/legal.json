@@ -5,5 +5,6 @@
   "digitalSubline": "In CMR Flow erstellt und bereit für die elektronische Nutzung.",
   "integrityPassed": "Integritätsprüfung bestanden: Dieser Datensatz hat sich seit dem Empfang nicht verändert",
   "integrityFailed": "Integritätsprüfung fehlgeschlagen: Dieser Datensatz stimmt nicht mit dem Empfangenen überein. Bitte das Büro kontaktieren.",
-  "tamperNote": "Manipulationssicher nachweisbar: Jede spätere Änderung des Verlaufs würde erkannt."
+  "tamperNote": "Manipulationssicher nachweisbar: Jede spätere Änderung des Verlaufs würde erkannt.",
+  "routeAdvisory": "Unverbindliche Einschätzung, keine Rechtsberatung"
 }

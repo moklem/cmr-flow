@@ -25,6 +25,13 @@ export function failureKey(failure: ChainFailure): `failures.${ChainFailure}` {
   return `failures.${failure}`;
 }
 
+/** Route checker output is advisory (FR-R-06). The UI shows it through the message key. */
+export const ROUTE_ADVISORY_EN = 'Advisory, not legal advice';
+
+export function routeAdvisoryKey(): 'legal.routeAdvisory' {
+  return 'legal.routeAdvisory';
+}
+
 export const TAMPER_NOTE_KEY = 'legal.tamperNote' as const;
 
 /** Phrases that must never appear in code or message files (case-insensitive). */
