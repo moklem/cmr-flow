@@ -42,6 +42,8 @@ export type CreateCaptureInput = {
 export type CreateCmrResult = {
   created: boolean;
   record: { id: string; publicId: string; statusToken: string; viewToken: string };
+  /** WebhookDelivery ids written in the transaction (empty for a replay). */
+  deliveryIds: string[];
 };
 
 type HeadRef = { id: string; headSeq: number; headHash: string };
@@ -123,7 +125,7 @@ async function existingResult(tx: TxClient, captureKey: string): Promise<CreateC
     orderBy: { createdAt: 'asc' },
     select: { token: true },
   });
-  return { created: false, record: { ...rec, viewToken: link?.token ?? '' } };
+  return { created: false, record: { ...rec, viewToken: link?.token ?? '' }, deliveryIds: [] };
 }
 
 async function uniquePublicId(tx: TxClient): Promise<string> {
@@ -134,20 +136,65 @@ async function uniquePublicId(tx: TxClient): Promise<string> {
   throw new Error('could not allocate a unique publicId');
 }
 
+type OutboxState = Parameters<typeof buildEventBase>[0];
+
+/**
+ * The ONLY writer of WebhookDelivery rows (kernel guard, T-02-24). Used by createCmr (cmr.captured)
+ * and mutate() (everything else), always inside the caller's transaction so the outbox row commits
+ * or rolls back together with the audit event. The data is `{...callerData, ...eventBase}`: computed
+ * keys win over the caller's data, caller extras (pageCount, flags, newFlags ...) survive. The base
+ * is an allow-list, so no name, contact, attestation, extraction or token can ride along (T-02-23).
+ * Returns the created delivery ids.
+ */
+async function writeOutboxTx(
+  tx: TxClient,
+  items: { event: string; data: unknown }[],
+  state: OutboxState,
+): Promise<string[]> {
+  const ids: string[] = [];
+  if (items.length === 0) return ids;
+  const eventBase = buildEventBase(state);
+  for (const w of items) {
+    const subs = await tx.webhookSubscription.findMany({
+      where: { active: true, events: { has: w.event } },
+      select: { id: true },
+    });
+    if (subs.length === 0) continue;
+    const data = { ...(toPlainJson(w.data) as Record<string, unknown>), ...eventBase };
+    for (const sub of subs) {
+      const body = JSON.stringify({ id: newToken(), type: w.event, occurredAt: nowIso(), data });
+      const created = await tx.webhookDelivery.create({
+        data: {
+          subscriptionId: sub.id,
+          event: w.event,
+          cmrId: state.record.id,
+          payload: data as Prisma.InputJsonValue,
+          body,
+          attempts: 0,
+          nextAttemptAt: new Date(nowIso()),
+        },
+        select: { id: true },
+      });
+      ids.push(created.id);
+    }
+  }
+  return ids;
+}
+
 /**
  * Create a PAPER CmrRecord from a capture: record, exact-bytes files, genesis event, VIEW share
  * link and the extract job, in one transaction. Idempotent by captureKey. No network calls inside.
  */
 export async function createCmr(
   input: CreateCaptureInput,
-  opts: { db?: PrismaClient } = {},
+  opts: { db?: PrismaClient; notify?: (ids: string[]) => void | Promise<void> } = {},
 ): Promise<CreateCmrResult> {
   const db = opts.db ?? prisma;
 
   let lastErr: unknown;
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     try {
-      return await db.$transaction(async (tx) => {
+      const result = await db.$transaction(async (tx) => {
         const existing = await existingResult(tx, input.captureKey);
         if (existing) return existing;
 
@@ -206,7 +253,7 @@ export async function createCmr(
         }
 
         const actor = await resolveActorRef(tx, input.actor);
-        await appendEventsTx(tx, rec, actor, [
+        const head = await appendEventsTx(tx, rec, actor, [
           {
             type: 'captured',
             payload: {
@@ -227,14 +274,46 @@ export async function createCmr(
           },
         });
 
+        // cmr.captured goes through the same outbox helper as mutate(), in this transaction, so the
+        // delivery and the genesis event commit or roll back together (T-02-25). Only the page count
+        // is added: no attestation, typed name or file names (T-02-23).
+        const deliveryIds = await writeOutboxTx(
+          tx,
+          [{ event: 'cmr.captured', data: { pageCount: input.pages.length } }],
+          {
+            record: {
+              id: rec.id,
+              publicId,
+              reviewStatus: 'PROCESSING',
+              stage: 'CAPTURED',
+              orderId: null,
+              origin: 'PAPER',
+              captureMoment: input.moment,
+              pipelineState: 'RECEIVED',
+              flagCodes: [],
+              headSeq: head.headSeq,
+              headHash: head.headHash,
+            },
+            order: null,
+          },
+        );
+
         // Only a new record enqueues (a replay returned above). pg-boss is a process singleton that
         // instrumentation.ts starts at boot, so this normally resolves at once; if it cannot start,
         // the error rolls this transaction back and nothing is stored (WR-06).
         const boss = await getBoss();
         await boss.send(QUEUES.extract, { cmrId: rec.id }, { db: fromPrisma(tx), singletonKey: rec.id });
 
-        return { created: true, record: { id: rec.id, publicId, statusToken, viewToken } };
+        return { created: true, record: { id: rec.id, publicId, statusToken, viewToken }, deliveryIds };
       }, TX_OPTIONS);
+      // After commit, best effort and never awaited (same as mutate()).
+      if (result.deliveryIds.length > 0) {
+        const notify = opts.notify ?? notifyDeliveries;
+        void Promise.resolve()
+          .then(() => notify(result.deliveryIds))
+          .catch(() => undefined);
+      }
+      return result;
     } catch (err) {
       lastErr = err;
       if (!isRetryable(err) || attempt === MAX_ATTEMPTS - 1) throw err;
@@ -448,33 +527,9 @@ export async function mutate(
           hasWebhooks && post.orderId
             ? await tx.order.findUnique({ where: { id: post.orderId }, select: { dsvOrderId: true, podStatus: true } })
             : null;
-        const eventBase = hasWebhooks ? buildEventBase({ record: post, order: postOrder }) : null;
-
         // Webhook outbox rows: one per active subscription listening to the event.
-        for (const w of plan.webhooks ?? []) {
-          const subs = await tx.webhookSubscription.findMany({
-            where: { active: true, events: { has: w.event } },
-            select: { id: true },
-          });
-          if (subs.length === 0) continue;
-          // Computed keys win over the caller's data; caller extras (reason, decidedBy) survive.
-          const data = { ...(toPlainJson(w.data) as Record<string, unknown>), ...eventBase };
-          for (const sub of subs) {
-            const body = JSON.stringify({ id: newToken(), type: w.event, occurredAt: nowIso(), data });
-            const created = await tx.webhookDelivery.create({
-              data: {
-                subscriptionId: sub.id,
-                event: w.event,
-                cmrId,
-                payload: data as Prisma.InputJsonValue,
-                body,
-                attempts: 0,
-                nextAttemptAt: new Date(nowIso()),
-              },
-              select: { id: true },
-            });
-            deliveryIds.push(created.id);
-          }
+        if (hasWebhooks) {
+          deliveryIds.push(...(await writeOutboxTx(tx, plan.webhooks ?? [], { record: post, order: postOrder })));
         }
 
         // Jobs commit or roll back together with everything above. pg-boss is resolved only when the

@@ -194,7 +194,9 @@ export async function runExtraction(cmrId: string, opts: RunExtractionOptions = 
           pipelineState: 'DONE',
           ...decision.projection,
         },
-        webhooks: decision.webhooks,
+        // cmr.extracted for the first reading, then the decision's own events (needs_review).
+        // failExtraction stays needs_review only (D-22).
+        webhooks: [{ event: 'cmr.extracted', data: { parseStatus, flags: decision.flags } }, ...decision.webhooks],
       };
     },
     { eventKey: 'extracted:' + cmrId },

@@ -289,6 +289,29 @@ export async function decideInTx(ctx: MutateCtx, input: DecideInput): Promise<De
     if (record.reviewStatus !== 'NEEDS_REVIEW') hook('cmr.needs_review', 'NEEDS_REVIEW');
   }
 
+  // cmr.flagged (D-22, SPEC 24.11): a re-evaluation after the first reading added at least one warn
+  // or block code. Not for the initial extraction, not for a failed one (that path never runs here),
+  // and not in the mutation that reopens an approval (that one already sends cmr.needs_review).
+  if (input.reason !== 'extracted' && !reopen && record.pipelineState === 'DONE') {
+    const known = new Set(record.flagCodes);
+    const newFlags = (projection.flagCodes ?? [])
+      .filter((c) => !known.has(c))
+      .map((c) => ({ code: c, severity: FLAG_SEVERITY[c as FlagCode] }))
+      .filter((f) => f.severity === 'warn' || f.severity === 'block');
+    if (newFlags.length > 0) {
+      webhooks.push({
+        event: 'cmr.flagged',
+        data: {
+          reviewStatus: projection.reviewStatus ?? record.reviewStatus,
+          stage: record.stage,
+          orderId: match.orderId,
+          flags: result.flags,
+          newFlags,
+        },
+      });
+    }
+  }
+
   return {
     data,
     events,
