@@ -66,6 +66,41 @@ describe('demo reset', () => {
     await createCmr(captureInput(), { db });
     await db.driverContact.create({ data: { deviceId: 'reset-test-device', channel: 'EMAIL', value: 'reset@example.test' } });
     expect(await count('DriverContact')).toBeGreaterThanOrEqual(1);
+
+    // Phase 2 tables: an attempt log row and a POD status must be reset, the caches must survive
+    const sub = await db.webhookSubscription.create({
+      data: { url: 'https://example.test/hook', events: ['cmr.approved'], secret: 'reset-test-secret' },
+    });
+    const delivery = await db.webhookDelivery.create({
+      data: { subscriptionId: sub.id, event: 'cmr.approved', payload: {} },
+    });
+    await db.webhookAttempt.create({
+      data: { deliveryId: delivery.id, attemptNo: 1, at: new Date(), durationMs: 12, status: 200 },
+    });
+    const anOrder = await db.order.findFirstOrThrow();
+    await db.order.update({ where: { id: anOrder.id }, data: { podStatus: 'APPROVED' } });
+    const expires = new Date(Date.now() + 86_400_000);
+    await db.geoCache.upsert({
+      where: { key: 'reset-test-geo' },
+      create: { key: 'reset-test-geo', found: true, lat: 1, lon: 2, expiresAt: expires },
+      update: {},
+    });
+    await db.routeCache.upsert({
+      where: { key: 'reset-test-route' },
+      create: {
+        key: 'reset-test-route',
+        distanceKm: 1,
+        durationH: 1,
+        ferry: false,
+        ferryKm: 0,
+        geometry: [[0, 0], [1, 1]],
+        provider: 'test',
+        expiresAt: expires,
+      },
+      update: {},
+    });
+    expect(await count('WebhookAttempt')).toBeGreaterThanOrEqual(1);
+
     expect(await count('CmrRecord')).toBeGreaterThanOrEqual(2);
     expect(await count('AuditEvent')).toBeGreaterThanOrEqual(2);
     expect(await count('Blob')).toBeGreaterThanOrEqual(2);
@@ -80,9 +115,12 @@ describe('demo reset', () => {
 
       const result = await resetDemo({ url: TEST_URL, allowDemoReset: 'true', appBaseUrl: 'http://localhost:3000' });
 
-      for (const table of ['CmrRecord', 'CmrVersion', 'AuditEvent', 'FileRef', 'Blob', 'ShareLink', 'ActorProfile', 'WebhookDelivery', 'DriverContact']) {
+      for (const table of ['CmrRecord', 'CmrVersion', 'AuditEvent', 'FileRef', 'Blob', 'ShareLink', 'ActorProfile', 'WebhookAttempt', 'WebhookDelivery', 'DriverContact']) {
         expect(await count(table), table).toBe(0);
       }
+      expect(await db.order.count({ where: { podStatus: { not: 'NONE' } } })).toBe(0);
+      expect(await db.geoCache.count({ where: { key: 'reset-test-geo' } })).toBe(1);
+      expect(await db.routeCache.count({ where: { key: 'reset-test-route' } })).toBe(1);
       expect(await count('Order')).toBe(10);
       expect(await count('CaptureLink')).toBeGreaterThanOrEqual(1);
       expect(await count('ApiKey')).toBeGreaterThanOrEqual(1);

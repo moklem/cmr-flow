@@ -4,9 +4,10 @@
  *   ALLOW_DEMO_RESET=true pnpm db:reset-demo
  *
  * Removes every captured record and its history (CmrRecord, CmrVersion, AuditEvent, FileRef,
- * Blob, ShareLink, WebhookDelivery, ActorProfile) and queued jobs, then runs the idempotent seed.
- * Orders, capture links (printed QR codes stay valid), office users, API keys and webhook
- * subscriptions are kept.
+ * Blob, ShareLink, WebhookAttempt, WebhookDelivery, ActorProfile) and queued jobs, resets
+ * Order.podStatus to NONE (no record means no POD, FR-X-02), then runs the idempotent seed.
+ * Orders, capture links (printed QR codes stay valid), office users, API keys, webhook
+ * subscriptions and the GeoCache and RouteCache tables (they save ORS quota) are kept.
  *
  * The history tables are protected by immutability triggers, so the truncate happens inside one
  * transaction with `DISABLE TRIGGER USER`, and the triggers are switched on again in `finally`
@@ -26,8 +27,12 @@ import { clientConfig, isLocalUrl, type PgQueryable } from './tamper-demo';
 /** The four tables guarded by `reject_mutation` triggers. */
 export const PROTECTED_TABLES = ['AuditEvent', 'CmrVersion', 'FileRef', 'Blob'] as const;
 
-/** Truncated by the reset. Order, CaptureLink, OfficeUser, ApiKey, WebhookSubscription are kept. */
+/**
+ * Truncated by the reset. Order, CaptureLink, OfficeUser, ApiKey, WebhookSubscription, GeoCache and
+ * RouteCache are kept. WebhookAttempt (FK child) must be listed together with WebhookDelivery.
+ */
 export const RESET_TABLES = [
+  'WebhookAttempt',
   'WebhookDelivery',
   'AuditEvent',
   'CmrVersion',
@@ -56,6 +61,8 @@ export async function truncateCaptured(client: PgQueryable): Promise<void> {
     await client.query('BEGIN');
     for (const t of PROTECTED_TABLES) await client.query(`ALTER TABLE "${t}" DISABLE TRIGGER USER`);
     await client.query(`TRUNCATE ${quoted(RESET_TABLES)}`);
+    // no record means no proof of delivery (FR-X-02)
+    await client.query(`UPDATE "Order" SET "podStatus" = 'NONE'`);
     await client.query('COMMIT');
   } catch (err) {
     await client.query('ROLLBACK').catch(() => undefined);

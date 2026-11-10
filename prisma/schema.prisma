@@ -151,6 +151,8 @@ model CmrRecord {
   rejectReason     String?
   extraction       Json?
   routeCheck       Json?
+  // inbox projection of the stored route check verdict
+  routeVerdict     String?
   draft            Json?
   headSeq          Int            @default(0)
   headHash         String         @default("GENESIS")
@@ -167,6 +169,8 @@ model CmrRecord {
   @@index([reviewStatus, createdAt])
   @@index([orderRef])
   @@index([captureMoment])
+  // changes feed (GET /cmrs, D-22)
+  @@index([updatedAt, id])
 }
 
 // ---------------------------------------------------------------------------
@@ -283,15 +287,20 @@ model CaptureLink {
   label     String
   orderHint String?
   expiresAt DateTime? @db.Timestamptz(3)
+  // revoke never deletes, so the label stays joinable (D-15)
+  revokedAt DateTime? @db.Timestamptz(3)
   createdAt DateTime  @default(now()) @db.Timestamptz(3)
 }
 
 model ApiKey {
-  id        String    @id @default(cuid())
-  name      String
-  hash      String    @unique
-  createdAt DateTime  @default(now()) @db.Timestamptz(3)
-  revokedAt DateTime? @db.Timestamptz(3)
+  id         String    @id @default(cuid())
+  name       String
+  hash       String    @unique
+  // first 8 characters of the key, not secret
+  prefix     String?
+  lastUsedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  revokedAt  DateTime? @db.Timestamptz(3)
 }
 
 model OfficeUser {
@@ -308,6 +317,9 @@ model WebhookSubscription {
   events     String[]
   secret     String
   active     Boolean           @default(true)
+  createdAt  DateTime          @default(now()) @db.Timestamptz(3)
+  // soft delete keeps the delivery log joinable
+  deletedAt  DateTime?         @db.Timestamptz(3)
   deliveries WebhookDelivery[]
 }
 
@@ -323,7 +335,56 @@ model WebhookDelivery {
   lastStatus     Int?
   nextAttemptAt  DateTime?           @db.Timestamptz(3)
   deliveredAt    DateTime?           @db.Timestamptz(3)
+  failedAt       DateTime?           @db.Timestamptz(3)
+  lastError      String?             @db.Text
+  lastAttemptAt  DateTime?           @db.Timestamptz(3)
   createdAt      DateTime            @default(now()) @db.Timestamptz(3)
+  attemptLog     WebhookAttempt[]
 
   @@index([subscriptionId])
+  @@index([deliveredAt, failedAt, nextAttemptAt])
+  @@index([cmrId])
+}
+
+// Mutable operational log of delivery attempts. NOT protected by the immutability triggers;
+// it is reset by the demo reset.
+model WebhookAttempt {
+  id         String          @id @default(cuid())
+  deliveryId String
+  delivery   WebhookDelivery @relation(fields: [deliveryId], references: [id])
+  attemptNo  Int
+  at         DateTime        @db.Timestamptz(3)
+  durationMs Int
+  status     Int?
+  error      String?         @db.Text
+
+  @@unique([deliveryId, attemptNo])
+}
+
+// Geocoding cache (normalised address key). Survives a demo reset.
+model GeoCache {
+  key        String   @id
+  found      Boolean
+  lat        Float?
+  lon        Float?
+  confidence Float?
+  layer      String?
+  quality    String?
+  label      String?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt  DateTime @db.Timestamptz(3)
+}
+
+// Route cache (coordinate pair key), simplified geometry only. Survives a demo reset.
+model RouteCache {
+  key        String   @id
+  distanceKm Float
+  durationH  Float
+  ferry      Boolean
+  ferryKm    Float
+  // simplified LineString coordinates
+  geometry   Json
+  provider   String
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt  DateTime @db.Timestamptz(3)
 }
