@@ -38,9 +38,10 @@ test.describe('inbox KPI strip', () => {
     await expect(page.getByRole('link', { name: rec.publicId })).toBeVisible({ timeout: 15_000 });
     await expect.poll(async () => Number(await page.getByTestId('kpi-records-today').innerText())).toBeGreaterThan(before);
 
-    // The row carries a route chip column; no check has run yet.
+    // The row carries a route chip column. Since plan 02-09 a matched record gets its route check in a
+    // background job, so the chip is either still "Not checked" or already shows the stored verdict.
     const row = page.getByTestId('inbox-row').filter({ has: page.getByRole('link', { name: rec.publicId }) });
-    await expect(row.getByTestId('route-chip')).toHaveText('Not checked');
+    await expect(row.getByTestId('route-chip')).toHaveText(/^(Not checked|Digital OK|Print recommended|Print required)$/);
 
     // A flag chip filters the inbox by that flag.
     const chip = page.getByTestId('kpi-flag-chip').first();
