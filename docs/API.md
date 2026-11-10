@@ -59,7 +59,7 @@ Every error has the same shape:
 | `ORDER_NOT_FOUND` | 404 | Unknown `dsvOrderId`. |
 | `NOT_REVIEWABLE` | 409 | The record is still processing and cannot be approved or rejected yet. |
 | `BLOCKING_FLAGS` | 422 | Approval refused: the record carries a blocking flag. Same rule as for a clerk. |
-| `REASON_REQUIRED` | 422 | A rejection needs a reason. |
+| `REASON_REQUIRED` | 422 | A required reason is missing in the back office (rejection or transit override). On `/api/v1`, a missing or too short rejection reason is refused earlier as `VALIDATION_ERROR`. |
 | `UNKNOWN_COUNTRY` | 422 | A country code is not a known ISO 3166-1 alpha-2 code. |
 | `URL_NOT_ALLOWED` | 422 | Webhook target refused (not public https, private range, localhost). `message` says why. |
 | `LIMIT_REACHED` | 422 | A cap was reached (for example 20 active webhook subscriptions). |
