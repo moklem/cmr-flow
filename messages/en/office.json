@@ -3,6 +3,8 @@
   "nav": {
     "label": "Main navigation",
     "records": "Records",
+    "captureLinks": "Capture QR codes",
+    "integrations": "Integrations",
     "signedInAs": "Signed in as {name}",
     "logout": "Log out"
   },
@@ -96,6 +98,7 @@
     "REJECTED": "Rejected"
   },
   "record": {
+    "capturePoint": "Capture point",
     "back": "Back to records",
     "notFound": "This record does not exist.",
     "approve": "Approve",

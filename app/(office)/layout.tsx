@@ -18,16 +18,16 @@ export default async function OfficeLayout({ children }: { children: React.React
   }
 
   return (
-    <div className="flex min-h-dvh bg-surface text-ink">
+    <div className="flex min-h-dvh bg-surface text-ink print:block print:min-h-0">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:font-semibold"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:font-semibold print:hidden"
       >
         {t('skipLink')}
       </a>
-      <Sidebar username={user.username} />
-      <main id="main" className="min-w-0 flex-1 px-8 py-8 text-base">
-        <div className="mx-auto max-w-[1280px]">{children}</div>
+      <Sidebar username={user.username} role={user.role} />
+      <main id="main" className="min-w-0 flex-1 px-8 py-8 text-base print:p-0">
+        <div className="mx-auto max-w-[1280px] print:max-w-none">{children}</div>
       </main>
     </div>
   );

@@ -46,6 +46,7 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
       origin: true,
       meta: true,
       captureMoment: true,
+      captureLinkToken: true,
       reviewStatus: true,
       flags: true,
       flagCodes: true,
@@ -129,10 +130,16 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
     loadDriverContactForRecord(record.id),
   ]);
 
+  // D-15: a record shows where it came from. The link row is never deleted (revoke only), null for none.
+  const captureLink = record.captureLinkToken
+    ? await prisma.captureLink.findUnique({ where: { token: record.captureLinkToken }, select: { label: true } })
+    : null;
+
   const rows: [string, string | null][] = [
     [t('record.moment'), record.captureMoment ? t(`moment.${record.captureMoment}`) : null],
     [t('record.origin'), t(`origin.${record.origin}`)],
     [t('record.captured'), format.dateTime(record.capturedAt, { dateStyle: 'medium', timeStyle: 'short' })],
+    ...(record.captureLinkToken ? ([[t('record.capturePoint'), captureLink?.label ?? null]] as [string, string | null][]) : []),
   ];
   const none = t('record.notFilled');
 

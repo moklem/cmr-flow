@@ -1,24 +1,47 @@
-import { Inbox } from 'lucide-react';
+'use client';
+
+import { Inbox, QrCode, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { LogoutButton } from '@/components/office/LogoutButton';
 
+type Item = { href: string; labelKey: 'records' | 'captureLinks'; Icon: LucideIcon };
+
+// Plan 14 appends the admin-only Integrations item here.
+const ITEMS: Item[] = [
+  { href: '/inbox', labelKey: 'records', Icon: Inbox },
+  { href: '/capture-links', labelKey: 'captureLinks', Icon: QrCode },
+];
+
 /** Office sidebar (UI-SPEC O2): app name, nav, signed-in user and Log out at the bottom. */
-export function Sidebar({ username }: { username: string }) {
+export function Sidebar({ username }: { username: string; role: 'clerk' | 'admin' }) {
   const t = useTranslations();
+  const pathname = usePathname();
+  // A record page belongs to the Records section.
+  const isCurrent = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`) || (href === '/inbox' && pathname.startsWith('/cmr/'));
   return (
-    <aside className="flex w-60 shrink-0 flex-col justify-between border-r border-line-soft bg-panel p-4">
+    <aside className="flex w-60 shrink-0 flex-col justify-between border-r border-line-soft bg-panel p-4 print:hidden">
       <div>
         <p className="mb-6 text-2xl font-semibold">{t('common.appName')}</p>
-        <nav aria-label={t('office.nav.label')}>
-          <Link
-            href="/inbox"
-            aria-current="page"
-            className="flex min-h-10 items-center gap-2 border-l-4 border-accent bg-surface px-3 text-base font-semibold"
-          >
-            <Inbox aria-hidden="true" size={20} />
-            {t('office.nav.records')}
-          </Link>
+        <nav aria-label={t('office.nav.label')} className="flex flex-col gap-1">
+          {ITEMS.map(({ href, labelKey, Icon }) => {
+            const current = isCurrent(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={current ? 'page' : undefined}
+                className={`flex min-h-10 items-center gap-2 border-l-4 px-3 text-base ${
+                  current ? 'border-accent bg-surface font-semibold' : 'border-transparent hover:bg-surface'
+                }`}
+              >
+                <Icon aria-hidden="true" size={20} />
+                {t(`office.nav.${labelKey}`)}
+              </Link>
+            );
+          })}
         </nav>
       </div>
       <div className="flex flex-col gap-2">

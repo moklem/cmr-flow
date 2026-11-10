@@ -3,6 +3,8 @@
   "nav": {
     "label": "Hauptnavigation",
     "records": "Datensätze",
+    "captureLinks": "Erfassungs-QR-Codes",
+    "integrations": "Schnittstellen",
     "signedInAs": "Angemeldet als {name}",
     "logout": "Abmelden"
   },
@@ -96,6 +98,7 @@
     "REJECTED": "Abgelehnt"
   },
   "record": {
+    "capturePoint": "Erfassungsort",
     "back": "Zurück zu den Datensätzen",
     "notFound": "Dieser Datensatz existiert nicht.",
     "approve": "Freigeben",
