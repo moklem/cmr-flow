@@ -38,6 +38,12 @@ type Props = {
   onPhase: (phase: 'photo' | 'send') => void;
   /** Counts up when a breadcrumb asks to leave the photo check for the send screen. */
   leaveCheckSignal: number;
+  /**
+   * A photo the driver already took on the arrival page (the camera opened from its one button). It is
+   * processed once, as if it had been picked here, and then handed back through onInitialFileUsed.
+   */
+  initialFile?: File | null;
+  onInitialFileUsed?: () => void;
 };
 
 type Removed = { item: PageItem; index: number };
@@ -65,6 +71,8 @@ export function PagesStep({
   linkReady,
   onPhase,
   leaveCheckSignal,
+  initialFile,
+  onInitialFileUsed,
 }: Props) {
   const t = useTranslations('field');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -129,6 +137,10 @@ export function PagesStep({
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = '';
+    await processFile(file);
+  }
+
+  async function processFile(file: File | undefined) {
     if (!file || (!replaceId && pages.length >= MAX_PAGES) || preparing) return;
     setFailed(false);
     setPreparing(true);
@@ -152,6 +164,16 @@ export function PagesStep({
       setPreparing(false);
     }
   }
+
+  // The photo from the arrival page enters the flow exactly once.
+  const initialUsed = useRef(false);
+  useEffect(() => {
+    if (!initialFile || initialUsed.current) return;
+    initialUsed.current = true;
+    void processFile(initialFile);
+    onInitialFileUsed?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once for the handed-over photo
+  }, [initialFile]);
 
   /** Strict gate (FR-B-06): the failed photo only reaches Screen A after Send anyway and Keep this photo. */
   function onGateAction(action: GateAction) {

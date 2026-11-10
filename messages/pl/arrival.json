@@ -1,0 +1,11 @@
+{
+  "checking": "Sprawdzanie kodu...",
+  "invalid": "Ten kod QR już nie działa. Poproś na bramie lub w biurze o nowy.",
+  "goTo": "Jedź do",
+  "gate": "Brama {gate}",
+  "order": "Zlecenie {ref}",
+  "afterSigned": "Gdy CMR zostanie podpisany, zrób mu zdjęcie.",
+  "takePicture": "Zrób zdjęcie",
+  "offlineNote": "Brak zasięgu, więc nie udało się wczytać terminalu. Nadal możesz zrobić zdjęcie. Zostanie wysłane, gdy tylko wróci zasięg.",
+  "pictureFor": "Zdjęcie zostanie wysłane do tego zlecenia. Biuro je sprawdzi."
+}

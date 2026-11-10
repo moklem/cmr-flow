@@ -1,0 +1,11 @@
+{
+  "checking": "De code wordt gecontroleerd...",
+  "invalid": "Deze QR-code werkt niet meer. Vraag bij de poort of op kantoor om een nieuwe.",
+  "goTo": "Rijd naar",
+  "gate": "Poort {gate}",
+  "order": "Opdracht {ref}",
+  "afterSigned": "Maak een foto van de CMR zodra die is ondertekend.",
+  "takePicture": "Foto maken",
+  "offlineNote": "Geen bereik, dus de terminal kon niet worden geladen. U kunt de foto toch maken. Hij wordt verstuurd zodra er weer bereik is.",
+  "pictureFor": "De foto wordt voor deze opdracht verstuurd. Het kantoor controleert hem."
+}

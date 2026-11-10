@@ -13,20 +13,23 @@ type Props = {
   /** Earlier steps are links back to them; the Send crumb is also a link while a photo is being checked. */
   canGoSend: boolean;
   onGo: (step: 'name' | 'moment' | 'send') => void;
+  /** The arrival flow has no workflow choice, so the Type crumb is left out. */
+  skipMoment?: boolean;
 };
 
 /**
  * Where the driver is in the flow (Name, Type, Photo, Send). Finished steps are buttons that go
  * back to them, so there is always a way back without losing the photos taken so far (SPEC 24.7).
  */
-export function Breadcrumbs({ current, canGoSend, onGo }: Props) {
+export function Breadcrumbs({ current, canGoSend, onGo, skipMoment = false }: Props) {
   const t = useTranslations('field');
-  const currentIndex = ORDER.indexOf(current);
+  const order = skipMoment ? ORDER.filter((s) => s !== 'moment') : ORDER;
+  const currentIndex = order.indexOf(current);
 
   return (
     <nav aria-label={t('crumbsLabel')} data-testid="breadcrumbs" className="min-w-0 flex-1">
       <ol className="flex items-center gap-0.5">
-        {ORDER.map((step, i) => {
+        {order.map((step, i) => {
           const isCurrent = step === current;
           const done = i < currentIndex;
           const linkable =

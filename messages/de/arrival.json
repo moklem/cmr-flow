@@ -1,0 +1,11 @@
+{
+  "checking": "Code wird geprüft...",
+  "invalid": "Dieser QR-Code funktioniert nicht mehr. Fragen Sie am Tor oder im Büro nach einem neuen.",
+  "goTo": "Fahren Sie zu",
+  "gate": "Tor {gate}",
+  "order": "Auftrag {ref}",
+  "afterSigned": "Wenn der CMR unterschrieben ist, fotografieren Sie ihn.",
+  "takePicture": "Foto aufnehmen",
+  "offlineNote": "Kein Empfang, deshalb konnte das Terminal nicht geladen werden. Sie können das Foto trotzdem aufnehmen. Es wird gesendet, sobald wieder Empfang da ist.",
+  "pictureFor": "Das Foto wird zu diesem Auftrag gesendet. Das Büro prüft es."
+}

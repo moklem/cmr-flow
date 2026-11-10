@@ -39,7 +39,15 @@ function asMoment(value: string | null): Moment {
   return (MOMENTS as readonly string[]).includes(value ?? '') ? (value as Moment) : 'delivery_pod';
 }
 
-export function CaptureShell() {
+/**
+ * Arrival mode (SPEC 24.12): the page is the one of an arrival (/a/<token>), the token is an arrival
+ * token, the workflow is always the signed delivery document and there is no step to choose it. The
+ * order comes from the arrival on the server, not from the phone. `initialFile` is the photo the
+ * driver already took with the button of the arrival page.
+ */
+export type ArrivalMode = { initialFile: File | null; onInitialFileUsed: () => void };
+
+export function CaptureShell({ arrival }: { arrival?: ArrivalMode } = {}) {
   const t = useTranslations('field');
   const locale = useLocale();
   const { token } = useParams<{ token: string }>();
@@ -50,8 +58,9 @@ export function CaptureShell() {
   // null on the server and before hydration: render nothing step-specific until the stored name is known.
   const storedName = useSyncExternalStore(subscribeActorName, getActorName, () => null);
   const [stepOverride, setStepOverride] = useState<Step | null>(null);
-  const [moment, setMoment] = useState<Moment>(() => asMoment(search.get('moment')));
-  const [linkState, setLinkState] = useState<LinkState>('checking');
+  const [moment, setMoment] = useState<Moment>(() => (arrival ? 'delivery_pod' : asMoment(search.get('moment'))));
+  // An arrival was already checked by its own page, so there is nothing to wait for here.
+  const [linkState, setLinkState] = useState<LinkState>(arrival ? 'ok' : 'checking');
   const [pages, setPages] = useState<PageItem[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [submitFailed, setSubmitFailed] = useState(false);
@@ -60,10 +69,11 @@ export function CaptureShell() {
   const [leaveCheckSignal, setLeaveCheckSignal] = useState(0);
   const onPhase = useCallback((phase: 'photo' | 'send') => setPagesPhase(phase), []);
 
-  const orderRef = search.get('order')?.trim().slice(0, 80) || undefined;
+  const orderRef = arrival ? undefined : search.get('order')?.trim().slice(0, 80) || undefined;
   const mockScenario = search.get('mock')?.trim().slice(0, 80) || undefined;
 
   useEffect(() => {
+    if (arrival) return;
     let cancelled = false;
     fetch(`/api/internal/capture-links/${encodeURIComponent(token)}`)
       .then((res) => {
@@ -76,6 +86,7 @@ export function CaptureShell() {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- arrival mode never changes during a visit
   }, [token]);
 
   // A contact that could not be sent yet (offline, server hiccup) is retried when the page opens,
@@ -208,7 +219,7 @@ export function CaptureShell() {
           onScanNext={() => {
             void markSeen(sent.captureKey);
             setActiveKey(null);
-            setStepOverride('moment');
+            setStepOverride(arrival ? 'pages' : 'moment');
           }}
         />
       </main>
@@ -233,14 +244,14 @@ export function CaptureShell() {
           onDiscard={() => {
             void discardCapture(active.captureKey);
             setActiveKey(null);
-            setStepOverride('moment');
+            setStepOverride(arrival ? 'pages' : 'moment');
           }}
         />
       </main>
     );
   }
 
-  const step: Step = stepOverride ?? (storedName === '' ? 'language' : 'moment');
+  const step: Step = stepOverride ?? (storedName === '' ? 'language' : arrival ? 'pages' : 'moment');
   const crumbCurrent: CrumbStep = step === 'language' ? 'name' : step === 'moment' ? 'moment' : pagesPhase;
 
   return (
@@ -251,6 +262,7 @@ export function CaptureShell() {
           <Breadcrumbs
             current={crumbCurrent}
             canGoSend={pages.length > 0}
+            skipMoment={Boolean(arrival)}
             onGo={(target) => {
               if (target === 'name') setStepOverride('language');
               else if (target === 'moment') setStepOverride('moment');
@@ -266,7 +278,7 @@ export function CaptureShell() {
           initialName={storedName}
           onDone={(name) => {
             setActorName(name);
-            setStepOverride('moment');
+            setStepOverride(arrival ? 'pages' : 'moment');
           }}
         />
       ) : null}
@@ -289,6 +301,8 @@ export function CaptureShell() {
           linkReady={linkState !== 'checking'}
           onPhase={onPhase}
           leaveCheckSignal={leaveCheckSignal}
+          initialFile={arrival?.initialFile}
+          onInitialFileUsed={arrival?.onInitialFileUsed}
         />
       ) : null}
     </main>

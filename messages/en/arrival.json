@@ -1,0 +1,11 @@
+{
+  "checking": "Checking the code...",
+  "invalid": "This QR code no longer works. Ask the gate or the office for a new one.",
+  "goTo": "Go to",
+  "gate": "Gate {gate}",
+  "order": "Order {ref}",
+  "afterSigned": "When the CMR is signed, take a picture of it.",
+  "takePicture": "Take a picture",
+  "offlineNote": "No signal, so the terminal could not be loaded. You can still take the picture. It is sent as soon as there is signal.",
+  "pictureFor": "The picture is sent for this order. The office checks it."
+}
