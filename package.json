@@ -31,8 +31,13 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@asteasolutions/zod-to-openapi": "9.1.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "@scalar/api-reference-react": "0.9.88",
+    "@turf/boolean-point-in-polygon": "7.4.0",
+    "@turf/helpers": "7.4.0",
+    "@turf/simplify": "7.4.0",
     "canonicalize": "5.1.0",
     "dotenv": "18.0.9",
     "idb": "8.0.4",

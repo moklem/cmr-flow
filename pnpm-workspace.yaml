@@ -7,6 +7,7 @@ allowBuilds:
   unrs-resolver: true
   "@parcel/watcher": false
   "@swc/core": false
+  vue-demi: false
 minimumReleaseAgeExclude:
   - "@next/env@16.4.4"
   - "@next/eslint-plugin-next@16.4.4"

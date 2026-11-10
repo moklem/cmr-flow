@@ -52,6 +52,13 @@ const schema = z
     CONTACT_RETENTION_DAYS: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).default(90)),
     ALLOW_DEMO_RESET: bool(false),
 
+    // Route checker. Absent ORS_API_KEY means the provider chain goes straight to recorded fixtures
+    // and countries_only. EU_TRANSIT_OK is SPEC 11.3 rule R3. RULES_STALE_DAYS overrides
+    // data/route-rules-meta.json staleAfterDays.
+    ORS_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    EU_TRANSIT_OK: bool(true),
+    RULES_STALE_DAYS: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).optional()),
+
     RESEND_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     MAIL_FROM: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   })

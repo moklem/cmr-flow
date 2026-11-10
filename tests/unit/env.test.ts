@@ -49,6 +49,30 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ ...base, EXTRACT_MAX_SWEEPS: '-1' })).toThrow();
   });
 
+  it('route checker settings: unset gives undefined, true and undefined', () => {
+    const env = parseEnv(base);
+    expect(env.ORS_API_KEY).toBeUndefined();
+    expect(env.EU_TRANSIT_OK).toBe(true);
+    expect(env.RULES_STALE_DAYS).toBeUndefined();
+    const empty = parseEnv({ ...base, ORS_API_KEY: '', EU_TRANSIT_OK: '', RULES_STALE_DAYS: '' });
+    expect(empty.ORS_API_KEY).toBeUndefined();
+    expect(empty.EU_TRANSIT_OK).toBe(true);
+    expect(empty.RULES_STALE_DAYS).toBeUndefined();
+  });
+
+  it('route checker settings: explicit values are parsed', () => {
+    const env = parseEnv({ ...base, ORS_API_KEY: 'k', EU_TRANSIT_OK: 'false', RULES_STALE_DAYS: '30' });
+    expect(env.ORS_API_KEY).toBe('k');
+    expect(env.EU_TRANSIT_OK).toBe(false);
+    expect(env.RULES_STALE_DAYS).toBe(30);
+  });
+
+  it('RULES_STALE_DAYS rejects 0, negatives and fractions', () => {
+    expect(() => parseEnv({ ...base, RULES_STALE_DAYS: '0' })).toThrow();
+    expect(() => parseEnv({ ...base, RULES_STALE_DAYS: '-1' })).toThrow();
+    expect(() => parseEnv({ ...base, RULES_STALE_DAYS: '1.5' })).toThrow();
+  });
+
   it('rejects live mode without EXTRACTION_MODEL', () => {
     expect(() => parseEnv({ ...base, EXTRACTION_MODE: 'live' })).toThrow(/EXTRACTION_MODEL/);
     expect(() => parseEnv({ ...base, EXTRACTION_MODE: 'live', EXTRACTION_MODEL: '' })).toThrow();

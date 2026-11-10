@@ -66,6 +66,12 @@ services:
         value: "false"
       - key: MAIL_FROM
         value: "CMR Flow <onboarding@resend.dev>"
+      - key: ORS_API_KEY
+        sync: false
+      - key: SEED_API_KEY
+        sync: false
+      - key: EU_TRANSIT_OK
+        value: "true"
       - key: LOG_LEVEL
         value: info
 
