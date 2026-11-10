@@ -119,14 +119,10 @@ async function readJson(res: Response): Promise<unknown> {
   }
 }
 
-/** Structured geocode (Pelias). Returns the first feature or null for a real empty answer. */
-export async function orsGeocode(place: PlaceRef, deps: OrsDeps): Promise<GeocodeHit | null> {
-  const url = new URL(`${deps.baseUrl ?? ORS_BASE_URL}/geocode/search/structured`);
-  if (place.address) url.searchParams.set('address', place.address);
-  if (place.postcode) url.searchParams.set('postalcode', place.postcode);
-  if (place.city) url.searchParams.set('locality', place.city);
-  url.searchParams.set('country', place.countryIso2);
-  url.searchParams.set('size', '1');
+/** Layers that only describe a country or a large region. Never accepted as a place (see geocode.ts). */
+export const COARSE_LAYERS = new Set(['country', 'macroregion', 'region', 'county']);
+
+async function geocodeRequest(url: URL, deps: OrsDeps): Promise<GeocodeHit | null> {
   const auth = deps.geocodeAuth ?? DEFAULT_GEOCODE_AUTH;
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (auth === 'header') headers.Authorization = deps.apiKey;
@@ -147,6 +143,45 @@ export async function orsGeocode(place: PlaceRef, deps: OrsDeps): Promise<Geocod
     layer: f.properties.layer ?? '',
     label: f.properties.label ?? null,
   };
+}
+
+function structuredUrl(place: PlaceRef, deps: OrsDeps): URL {
+  const url = new URL(`${deps.baseUrl ?? ORS_BASE_URL}/geocode/search/structured`);
+  if (place.address) url.searchParams.set('address', place.address);
+  if (place.postcode) url.searchParams.set('postalcode', place.postcode);
+  if (place.city) url.searchParams.set('locality', place.city);
+  url.searchParams.set('country', place.countryIso2);
+  url.searchParams.set('size', '1');
+  return url;
+}
+
+/** Free-text city lookup restricted to the declared country and to the locality layer. */
+function localityUrl(city: string, countryIso2: string, deps: OrsDeps): URL {
+  const url = new URL(`${deps.baseUrl ?? ORS_BASE_URL}/geocode/search`);
+  url.searchParams.set('text', city);
+  url.searchParams.set('boundary.country', countryIso2);
+  url.searchParams.set('layers', 'locality');
+  url.searchParams.set('size', '1');
+  return url;
+}
+
+/**
+ * Structured geocode (Pelias). Returns the first feature or null for a real empty answer.
+ * Live findings (plan 02-10, assumption A1): (1) a street address Pelias does not know (the seed
+ * orders use real cities with invented streets) comes back as the country centroid with confidence
+ * 0.1 instead of falling back to the city; (2) the structured endpoint only knows local city names
+ * ("Antwerpen", "Koeln" work, "Antwerp", "Cologne", "Nuremberg" do not). So an empty or coarse
+ * answer is retried once through the free-text search limited to the declared country and the
+ * locality layer, which does resolve the English names; a usable retry replaces the first answer.
+ */
+export async function orsGeocode(place: PlaceRef, deps: OrsDeps): Promise<GeocodeHit | null> {
+  const first = await geocodeRequest(structuredUrl(place, deps), deps);
+  const weak = first === null || COARSE_LAYERS.has(first.layer);
+  if (weak && place.city) {
+    const retry = await geocodeRequest(localityUrl(place.city, place.countryIso2, deps), deps);
+    if (retry && !COARSE_LAYERS.has(retry.layer)) return retry;
+  }
+  return first;
 }
 
 /**
@@ -181,7 +216,12 @@ export async function orsDirections(from: Coord, to: Coord, deps: OrsDeps): Prom
     `${deps.baseUrl ?? ORS_BASE_URL}/v2/directions/driving-hgv/geojson`,
     {
       method: 'POST',
-      headers: { Authorization: deps.apiKey, 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: {
+        Authorization: deps.apiKey,
+        'Content-Type': 'application/json',
+        // The geojson endpoint answers 406 to a plain application/json Accept (found live in plan 02-10).
+        Accept: 'application/geo+json, application/json',
+      },
       body: JSON.stringify(body),
     },
     15000,

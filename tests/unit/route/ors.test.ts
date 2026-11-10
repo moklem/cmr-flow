@@ -40,6 +40,8 @@ describe('orsDirections request', () => {
     expect(init.method).toBe('POST');
     const headers = init.headers as Record<string, string>;
     expect(headers.Authorization).toBe(SECRET);
+    // Live finding (plan 02-10): the geojson endpoint rejects a plain application/json Accept with 406.
+    expect(headers.Accept).toContain('application/geo+json');
     expect(url).not.toContain(SECRET);
     const body = JSON.parse(init.body as string) as Record<string, unknown>;
     expect(body).toEqual({
@@ -176,6 +178,48 @@ describe('orsGeocode', () => {
     const [url, init] = stub.mock.calls[0] as unknown as [URL, RequestInit];
     expect(url.searchParams.get('api_key')).toBe(SECRET);
     expect((init.headers as Record<string, string>).Authorization).toBeUndefined();
+  });
+
+  it('retries a coarse country-centroid answer through the free-text locality search (live finding, A1)', async () => {
+    const stub = vi
+      .fn()
+      .mockResolvedValueOnce(json(sample('live-geocode-antwerp.json')))
+      .mockResolvedValueOnce(json(sample('live-geocode-poznan.json')));
+    const hit = await orsGeocode(
+      { address: 'Havenlaan 21', postcode: '2030', city: 'Antwerp', countryIso2: 'BE' },
+      deps(asFetch(stub)),
+    );
+    expect(stub).toHaveBeenCalledTimes(2);
+    const [retryUrl, retryInit] = stub.mock.calls[1] as unknown as [URL, RequestInit];
+    expect(retryUrl.pathname).toBe('/geocode/search');
+    expect(retryUrl.searchParams.get('text')).toBe('Antwerp');
+    expect(retryUrl.searchParams.get('boundary.country')).toBe('BE');
+    expect(retryUrl.searchParams.get('layers')).toBe('locality');
+    expect(retryUrl.searchParams.has('api_key')).toBe(false);
+    expect((retryInit.headers as Record<string, string>).Authorization).toBe(SECRET);
+    expect(hit?.layer).toBe('locality');
+  });
+
+  it('keeps the coarse answer when the retry is no better', async () => {
+    const coarse = vi.fn(async () => json(sample('live-geocode-antwerp.json')));
+    const hit = await orsGeocode(
+      { address: 'Havenlaan 21', postcode: '2030', city: 'Antwerp', countryIso2: 'BE' },
+      deps(asFetch(coarse)),
+    );
+    expect(coarse).toHaveBeenCalledTimes(2);
+    expect(hit?.layer).toBe('country');
+  });
+
+  it('does not retry a usable answer or a place without a city', async () => {
+    const stub = vi.fn(async () => json(sample('live-geocode-poznan.json')));
+    await orsGeocode(
+      { address: 'ulica Magazynowa 4', postcode: '61-001', city: 'Poznań', countryIso2: 'PL' },
+      deps(asFetch(stub)),
+    );
+    expect(stub).toHaveBeenCalledTimes(1);
+    const noCity = vi.fn(async () => json(sample('live-geocode-antwerp.json')));
+    await orsGeocode({ postcode: '2030', countryIso2: 'BE' }, deps(asFetch(noCity)));
+    expect(noCity).toHaveBeenCalledTimes(1);
   });
 
   it('an empty feature list is a real not-found (null)', async () => {

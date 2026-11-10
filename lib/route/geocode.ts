@@ -1,6 +1,6 @@
 import { geoKey, type RouteStore } from './cache';
 import { countryAt, type BorderIndex } from './borders';
-import { orsGeocode, type GeocodeHit, type OrsDeps } from './ors';
+import { COARSE_LAYERS, orsGeocode, type GeocodeHit, type OrsDeps } from './ors';
 import type { Coord, GeocodeQuality, PlaceRef } from './provider-types';
 
 // Geocode acceptance rule (RESEARCH Pattern 3, Pitfall 7). The seed orders use real cities with
@@ -8,7 +8,7 @@ import type { Coord, GeocodeQuality, PlaceRef } from './provider-types';
 // very weak match degrades the check to countries_only.
 
 export const ACCEPT_LAYERS = new Set(['address', 'street', 'postalcode', 'locality', 'localadmin', 'venue']);
-export const COARSE_LAYERS = new Set(['country', 'macroregion', 'region', 'county']);
+export { COARSE_LAYERS };
 /** Assumption A1: tuned on the first live responses (plan 10). */
 export const MIN_CONFIDENCE = 0.3;
 

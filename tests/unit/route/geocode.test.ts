@@ -85,8 +85,10 @@ describe('geocodePlace', () => {
     const stub = vi.fn(async () => json(sample('geocode-empty.json')));
     const ors = { apiKey: 'k', fetch: asFetch(stub), limiter: limiter() };
     expect(await geocodePlace(place, { store, index, ors })).toBeNull();
+    // A not-found is retried once through the free-text locality search (A1), then cached as a whole.
+    expect(stub).toHaveBeenCalledTimes(2);
     expect(await geocodePlace(place, { store, index, ors })).toBeNull();
-    expect(stub).toHaveBeenCalledTimes(1);
+    expect(stub).toHaveBeenCalledTimes(2);
   });
 
   it('degrades a coarse layer to null', async () => {
@@ -121,5 +123,36 @@ describe('geocodePlace', () => {
     );
     expect(res).toBeNull();
     expect(stub).not.toHaveBeenCalled();
+  });
+});
+
+describe('acceptGeocode on recorded live Pelias responses (A1)', () => {
+  type Feature = { geometry: { coordinates: [number, number] }; properties: { layer: string; confidence: number } };
+  const first = (name: string) => {
+    const f = (sample(name) as { features: Feature[] }).features[0]!;
+    return {
+      lon: f.geometry.coordinates[0],
+      lat: f.geometry.coordinates[1],
+      layer: f.properties.layer,
+      confidence: f.properties.confidence,
+    };
+  };
+
+  it('rejects the live country-centroid fallback for an unknown Antwerp street', () => {
+    expect(acceptGeocode(first('live-geocode-antwerp.json'), 'BE', index)).toEqual({
+      accepted: false,
+      reason: 'coarse_layer',
+    });
+  });
+
+  it('accepts the live Poznan locality answer (confidence 0.6, layer locality)', () => {
+    const poland = buildBorderIndex({
+      type: 'FeatureCollection',
+      features: [{ properties: { ISO_A2_EH: 'PL' }, geometry: { type: 'Polygon', coordinates: square(14, 24, 49, 55) } }],
+    });
+    expect(acceptGeocode(first('live-geocode-poznan.json'), 'PL', poland)).toEqual({
+      accepted: true,
+      quality: 'locality',
+    });
   });
 });
