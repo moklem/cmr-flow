@@ -154,9 +154,17 @@ describe('inbox query (FR-O-02)', () => {
     expect(rows.length).toBeGreaterThan(0);
     for (const r of rows) {
       expect(Object.keys(r).sort()).toEqual(
-        ['captureMoment', 'consigneeName', 'createdAt', 'deliveryCity', 'flagCodes', 'id', 'noFlags', 'orderRef', 'origin', 'publicId', 'reviewStatus'].sort(),
+        ['captureMoment', 'consigneeName', 'createdAt', 'deliveryCity', 'flagCodes', 'id', 'noFlags', 'orderRef', 'origin', 'publicId', 'reviewStatus', 'routeVerdict'].sort(),
       );
       expect(r).not.toHaveProperty('extraction');
     }
+  });
+
+  it('rows carry the stored routeVerdict column, null when no check ran (D-07)', async () => {
+    await db.cmrRecord.update({ where: { id: ids.review!.id }, data: { routeVerdict: 'PRINT_REQUIRED' } });
+    const { rows } = await queryInbox(parseInboxFilters({ status: 'ALL', q: tag }), db);
+    const byId = Object.fromEntries(rows.map((r) => [r.id, r.routeVerdict]));
+    expect(byId[ids.review!.id]).toBe('PRINT_REQUIRED');
+    expect(byId[ids.review2!.id]).toBeNull();
   });
 });

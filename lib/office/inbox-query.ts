@@ -70,6 +70,8 @@ const INBOX_SELECT = {
   createdAt: true,
   reviewStatus: true,
   flagCodes: true,
+  // Stored verdict column (not the routeCheck JSON), for the route chip (D-07).
+  routeVerdict: true,
   // For the non-binding "No flags" hint only.
   pipelineState: true,
 } satisfies Prisma.CmrRecordSelect;
