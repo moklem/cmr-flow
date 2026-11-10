@@ -12,7 +12,8 @@ import { FLAG_SEVERITY, type FlagCode } from '@/lib/validation/types';
  * same transaction as the event. decidedBy 'office' makes the decision sticky against flag refreshes
  * and re-evaluation that changes nothing; a reject always stays, an approval is reopened when the
  * data, the order link or the blocking flags change (decideInTx, SPEC 24.9). Only this module can
- * approve: the kernel refuses an approval by any other actor (SPEC 24.4).
+ * approve: the kernel refuses an approval by any actor other than an office user or an API client
+ * (SPEC 24.4, 24.11).
  */
 
 export const REJECT_REASON_MIN = 3;
@@ -27,9 +28,12 @@ export type ReviewSummary = {
   rejectReason: string | null;
 };
 
-type Reviewer = { username: string };
+/** A clerk (default) or an API key acting as a reviewer; `username` is the clerk name or the key name. */
+type Reviewer = { username: string; kind?: 'office_user' | 'api_client' };
 
-const actorOf = (user: Reviewer): ActorInput => ({ kind: 'office_user', label: user.username });
+const actorOf = (user: Reviewer): ActorInput => ({ kind: user.kind ?? 'office_user', label: user.username });
+/** Event payload marker; decidedBy stays 'office' in the projection (it means "an authorised decision"). */
+const byOf = (user: Reviewer) => (user.kind === 'api_client' ? 'api' : 'office');
 
 const hasBlockFlag = (codes: string[]) => codes.some((c) => FLAG_SEVERITY[c as FlagCode] === 'block');
 
@@ -65,7 +69,7 @@ export async function approveRecord(
       // Already approved (by the system or an earlier click): nothing to do, no second event.
       if (ctx.record.reviewStatus === 'APPROVED') return null;
       return {
-        events: [{ type: 'approved', payload: { by: 'office', note: note?.trim() ? note.trim() : null } }],
+        events: [{ type: 'approved', payload: { by: byOf(user), note: note?.trim() ? note.trim() : null } }],
         projection: {
           reviewStatus: 'APPROVED',
           decidedBy: 'office',
@@ -113,7 +117,7 @@ export async function rejectRecord(
       // Same decision, same reason: a repeated click writes nothing.
       if (ctx.record.reviewStatus === 'REJECTED' && ctx.record.rejectReason === text) return null;
       return {
-        events: [{ type: 'rejected', payload: { by: 'office', reason: text } }],
+        events: [{ type: 'rejected', payload: { by: byOf(user), reason: text } }],
         projection: {
           reviewStatus: 'REJECTED',
           decidedBy: 'office',
