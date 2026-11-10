@@ -1,0 +1,118 @@
+{
+  "heading": "Integrationen",
+  "intro": "Verbinden Sie DSV-Systeme mit CMR Flow. Mit einem API-Schlüssel holt ein DSV-System Datensätze und Aufträge ab. Ein Webhook ist die Gegenrichtung: Wir senden signierte Ereignisse wie cmr.approved an eine URL Ihrer Wahl.",
+  "sectionError": "Dieser Bereich konnte nicht geladen werden. Laden Sie die Seite neu.",
+  "secret": {
+    "keyTitle": "Ihr neuer API-Schlüssel",
+    "webhookTitle": "Ihr Webhook-Signaturgeheimnis",
+    "keyWarning": "Kopieren Sie den Schlüssel jetzt. Nur sein Hash wird gespeichert, er kann nicht erneut angezeigt werden.",
+    "webhookWarning": "Kopieren Sie das Geheimnis jetzt. Es signiert jede Zustellung und kann nicht erneut angezeigt werden.",
+    "valueLabel": "Geheimer Wert",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen. Markieren Sie den Text und kopieren Sie ihn von Hand.",
+    "close": "Ich habe es gespeichert"
+  },
+  "keys": {
+    "heading": "API-Schlüssel",
+    "intro": "DSV-Systeme senden den Schlüssel als Authorization: Bearer IHR_SCHLÜSSEL, um Datensätze und Aufträge zu lesen sowie zu genehmigen oder abzulehnen. Bis zu 20 aktive Schlüssel.",
+    "form": {
+      "name": "Schlüsselname",
+      "nameHint": "Zum Beispiel das System, das ihn nutzt. Bis zu 60 Zeichen.",
+      "submit": "API-Schlüssel erstellen",
+      "submitting": "Wird erstellt...",
+      "error": "Der Schlüssel konnte nicht erstellt werden. Prüfen Sie den Namen und versuchen Sie es erneut.",
+      "limit": "Das Limit von 20 aktiven Schlüsseln ist erreicht. Widerrufen Sie zuerst einen.",
+      "forbidden": "Nur Administratoren können Schlüssel erstellen."
+    },
+    "empty": "Noch keine API-Schlüssel.",
+    "table": {
+      "name": "Name",
+      "prefix": "Schlüssel",
+      "created": "Erstellt",
+      "lastUsed": "Zuletzt genutzt",
+      "status": "Status",
+      "actions": "Aktionen"
+    },
+    "neverUsed": "Nie",
+    "status": {
+      "active": "Aktiv",
+      "revoked": "Widerrufen"
+    },
+    "revoke": {
+      "button": "Widerrufen",
+      "buttonFor": "Schlüssel {name} widerrufen",
+      "confirm": "Diesen Schlüssel widerrufen? Systeme, die ihn nutzen, funktionieren sofort nicht mehr.",
+      "confirmYes": "Ja, widerrufen",
+      "cancel": "Abbrechen",
+      "working": "Wird widerrufen...",
+      "error": "Der Schlüssel konnte nicht widerrufen werden. Versuchen Sie es erneut."
+    }
+  },
+  "webhooks": {
+    "heading": "Webhooks",
+    "intro": "Jede Zustellung ist signiert (X-CMR-Signature) und wird bis zu 7 Mal wiederholt, wenn Ihr Endpunkt nicht mit einem 2xx-Status antwortet. Bis zu 20 Abonnements.",
+    "form": {
+      "url": "Endpunkt-URL",
+      "urlHint": "Die Produktion akzeptiert nur öffentliche https-URLs.",
+      "events": "Ereignisse",
+      "reserved": "reserviert, wird noch nicht gesendet",
+      "submit": "Webhook hinzufügen",
+      "submitting": "Wird hinzugefügt...",
+      "refused": "Diese URL wurde abgelehnt: {reason}",
+      "error": "Der Webhook konnte nicht hinzugefügt werden. Prüfen Sie URL und Ereignisse.",
+      "limit": "Das Limit von 20 Abonnements ist erreicht. Löschen Sie zuerst eines.",
+      "forbidden": "Nur Administratoren können Webhooks hinzufügen."
+    },
+    "empty": "Noch keine Webhooks.",
+    "table": {
+      "url": "Endpunkt",
+      "events": "Ereignisse",
+      "created": "Erstellt",
+      "actions": "Aktionen"
+    },
+    "delete": {
+      "button": "Löschen",
+      "buttonFor": "Webhook {url} löschen",
+      "confirm": "Diesen Webhook löschen? Er erhält keine weiteren Ereignisse.",
+      "confirmYes": "Ja, löschen",
+      "cancel": "Abbrechen",
+      "working": "Wird gelöscht...",
+      "error": "Der Webhook konnte nicht gelöscht werden. Versuchen Sie es erneut."
+    }
+  },
+  "log": {
+    "heading": "Zustellprotokoll",
+    "intro": "Die letzten 50 Zustellungen, neueste zuerst. Öffnen Sie eine Zeile, um jeden Versuch zu sehen. Die Seite aktualisiert sich selbst.",
+    "empty": "Noch keine Zustellungen. Sie erscheinen hier, sobald ein abonniertes Ereignis eintritt.",
+    "table": {
+      "time": "Erstellt",
+      "event": "Ereignis",
+      "record": "Datensatz",
+      "target": "Ziel",
+      "status": "Status"
+    },
+    "noRecord": "keiner",
+    "status": {
+      "delivered": "Zugestellt",
+      "failed": "Fehlgeschlagen",
+      "pending": "Wiederholung ausstehend",
+      "pendingFirst": "Wartet auf ersten Versuch"
+    },
+    "attemptOf": "Versuch {n} von {max}",
+    "nextAttempt": "nächster Versuch {time}",
+    "showAttempts": "Versuche anzeigen ({count})",
+    "noAttempts": "Es gab noch keinen Versuch.",
+    "attempt": {
+      "no": "Versuch",
+      "time": "Zeit",
+      "http": "HTTP-Status",
+      "duration": "Dauer",
+      "error": "Fehler",
+      "noResponse": "keine Antwort",
+      "ms": "{ms} ms",
+      "ok": "kein Fehler"
+    },
+    "lastError": "Letzter Fehler: {error}"
+  }
+}

@@ -1,21 +1,26 @@
 'use client';
 
-import { Inbox, QrCode, type LucideIcon } from 'lucide-react';
+import { Inbox, QrCode, Webhook, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { LogoutButton } from '@/components/office/LogoutButton';
 
-type Item = { href: string; labelKey: 'records' | 'captureLinks'; Icon: LucideIcon };
+type Item = {
+  href: string;
+  labelKey: 'records' | 'captureLinks' | 'integrations';
+  Icon: LucideIcon;
+  adminOnly?: boolean;
+};
 
-// Plan 14 appends the admin-only Integrations item here.
 const ITEMS: Item[] = [
   { href: '/inbox', labelKey: 'records', Icon: Inbox },
   { href: '/capture-links', labelKey: 'captureLinks', Icon: QrCode },
+  { href: '/admin/integrations', labelKey: 'integrations', Icon: Webhook, adminOnly: true },
 ];
 
 /** Office sidebar (UI-SPEC O2): app name, nav, signed-in user and Log out at the bottom. */
-export function Sidebar({ username }: { username: string; role: 'clerk' | 'admin' }) {
+export function Sidebar({ username, role }: { username: string; role: 'clerk' | 'admin' }) {
   const t = useTranslations();
   const pathname = usePathname();
   // A record page belongs to the Records section.
@@ -26,7 +31,7 @@ export function Sidebar({ username }: { username: string; role: 'clerk' | 'admin
       <div>
         <p className="mb-6 text-2xl font-semibold">{t('common.appName')}</p>
         <nav aria-label={t('office.nav.label')} className="flex flex-col gap-1">
-          {ITEMS.map(({ href, labelKey, Icon }) => {
+          {ITEMS.filter((item) => !item.adminOnly || role === 'admin').map(({ href, labelKey, Icon }) => {
             const current = isCurrent(href);
             return (
               <Link

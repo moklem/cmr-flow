@@ -1,0 +1,118 @@
+{
+  "heading": "Integrations",
+  "intro": "Connect DSV systems to CMR Flow. An API key lets a DSV system pull records and orders. A webhook is the other direction: we push signed events such as cmr.approved to a URL of your choice.",
+  "sectionError": "This section could not be loaded. Reload the page to try again.",
+  "secret": {
+    "keyTitle": "Your new API key",
+    "webhookTitle": "Your webhook signing secret",
+    "keyWarning": "Copy the key now. Only its hash is kept, so it cannot be shown again.",
+    "webhookWarning": "Copy the secret now. It is used to sign every delivery and cannot be shown again.",
+    "valueLabel": "Secret value",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Copying failed. Select the text and copy it by hand.",
+    "close": "I have stored it"
+  },
+  "keys": {
+    "heading": "API keys",
+    "intro": "DSV systems send the key as Authorization: Bearer YOUR_KEY to read records and orders and to approve or reject them. Up to 20 active keys.",
+    "form": {
+      "name": "Key name",
+      "nameHint": "For example the system that will use it. Up to 60 characters.",
+      "submit": "Create API key",
+      "submitting": "Creating...",
+      "error": "Could not create the key. Check the name and try again.",
+      "limit": "The limit of 20 active keys is reached. Revoke one first.",
+      "forbidden": "Only admins can create keys."
+    },
+    "empty": "No API keys yet.",
+    "table": {
+      "name": "Name",
+      "prefix": "Key",
+      "created": "Created",
+      "lastUsed": "Last used",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "neverUsed": "Never",
+    "status": {
+      "active": "Active",
+      "revoked": "Revoked"
+    },
+    "revoke": {
+      "button": "Revoke",
+      "buttonFor": "Revoke key {name}",
+      "confirm": "Revoke this key? Systems using it stop working at once.",
+      "confirmYes": "Yes, revoke",
+      "cancel": "Cancel",
+      "working": "Revoking...",
+      "error": "Could not revoke the key. Try again."
+    }
+  },
+  "webhooks": {
+    "heading": "Webhooks",
+    "intro": "Each delivery is signed (X-CMR-Signature) and retried up to 7 times if your endpoint does not answer with a 2xx status. Up to 20 subscriptions.",
+    "form": {
+      "url": "Endpoint URL",
+      "urlHint": "Production accepts only public https URLs.",
+      "events": "Events",
+      "reserved": "reserved, not sent yet",
+      "submit": "Add webhook",
+      "submitting": "Adding...",
+      "refused": "This URL was refused: {reason}",
+      "error": "Could not add the webhook. Check the URL and the events.",
+      "limit": "The limit of 20 subscriptions is reached. Delete one first.",
+      "forbidden": "Only admins can add webhooks."
+    },
+    "empty": "No webhooks yet.",
+    "table": {
+      "url": "Endpoint",
+      "events": "Events",
+      "created": "Created",
+      "actions": "Actions"
+    },
+    "delete": {
+      "button": "Delete",
+      "buttonFor": "Delete webhook {url}",
+      "confirm": "Delete this webhook? It receives no further events.",
+      "confirmYes": "Yes, delete",
+      "cancel": "Cancel",
+      "working": "Deleting...",
+      "error": "Could not delete the webhook. Try again."
+    }
+  },
+  "log": {
+    "heading": "Delivery log",
+    "intro": "The latest 50 deliveries, newest first. Open a row to see every attempt. The page refreshes by itself.",
+    "empty": "No deliveries yet. They appear here when a subscribed event happens.",
+    "table": {
+      "time": "Created",
+      "event": "Event",
+      "record": "Record",
+      "target": "Target",
+      "status": "Status"
+    },
+    "noRecord": "none",
+    "status": {
+      "delivered": "Delivered",
+      "failed": "Failed",
+      "pending": "Pending retry",
+      "pendingFirst": "Waiting for first attempt"
+    },
+    "attemptOf": "attempt {n} of {max}",
+    "nextAttempt": "next attempt {time}",
+    "showAttempts": "Show attempts ({count})",
+    "noAttempts": "No attempt has been made yet.",
+    "attempt": {
+      "no": "Attempt",
+      "time": "Time",
+      "http": "HTTP status",
+      "duration": "Duration",
+      "error": "Error",
+      "noResponse": "no response",
+      "ms": "{ms} ms",
+      "ok": "no error"
+    },
+    "lastError": "Last error: {error}"
+  }
+}
