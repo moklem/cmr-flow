@@ -5,15 +5,17 @@ import { log } from '@/lib/log';
 import { getBoss } from '@/lib/jobs/boss';
 import { contactPurgeHandler } from '@/lib/jobs/handlers/contact-purge';
 import { extractHandler } from '@/lib/jobs/handlers/extract';
+import { routeHandler } from '@/lib/jobs/handlers/route';
 import { sweepHandler } from '@/lib/jobs/handlers/sweep';
 import { webhookHandler } from '@/lib/jobs/handlers/webhook';
 import { QUEUES, type QueueName } from '@/lib/jobs/queues';
 
 export type Handler = (jobs: Job<object>[]) => Promise<void>;
 
-/** Queues that have a real handler; route and email arrive later. */
+/** Queues that have a real handler; email arrives later. */
 export const handlers: Partial<Record<QueueName, Handler>> = {
   [QUEUES.extract]: extractHandler,
+  [QUEUES.route]: routeHandler,
   [QUEUES.sweep]: sweepHandler,
   [QUEUES.contactPurge]: contactPurgeHandler,
   [QUEUES.webhook]: webhookHandler,
