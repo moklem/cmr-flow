@@ -7,6 +7,7 @@ import { getBoss } from '@/lib/jobs/boss';
 import { QUEUES } from '@/lib/jobs/queues';
 import { createCmr } from '@/lib/cmr/service';
 import { runSeed } from '@/prisma/seed';
+import { seedOrders } from '@/prisma/seed-data/orders';
 import { assertResetAllowed, PROTECTED_TABLES, resetDemo, truncateCaptured } from '../../scripts/demo-reset';
 import { clientConfig } from '../../scripts/tamper-demo';
 import { captureInput, TEST_URL } from './helpers';
@@ -121,7 +122,10 @@ describe('demo reset', () => {
       expect(await db.order.count({ where: { podStatus: { not: 'NONE' } } })).toBe(0);
       expect(await db.geoCache.count({ where: { key: 'reset-test-geo' } })).toBe(1);
       expect(await db.routeCache.count({ where: { key: 'reset-test-route' } })).toBe(1);
-      expect(await count('Order')).toBe(10);
+      // the 10 seed orders are kept; other test files sharing this database may hold orders of their
+      // own at the same moment, so only the seed orders are counted
+      const seedIds = seedOrders(new Date()).map((o) => o.dsvOrderId);
+      expect(await db.order.count({ where: { dsvOrderId: { in: seedIds } } })).toBe(10);
       expect(await count('CaptureLink')).toBeGreaterThanOrEqual(1);
       expect(await count('ApiKey')).toBeGreaterThanOrEqual(1);
       // printed QR codes stay valid: the Demo dock token did not change

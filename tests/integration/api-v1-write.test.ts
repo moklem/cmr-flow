@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { randomBytes } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createPrismaClient } from '@/lib/db';
 import { getBoss } from '@/lib/jobs/boss';
 import { createCmr, mutate } from '@/lib/cmr/service';
@@ -119,14 +119,23 @@ beforeAll(async () => {
   keyId = row.id;
 });
 
-afterAll(async () => {
+// The test database is shared with files that count Order rows (demo-reset), so orders created here
+// are removed as soon as each test is done.
+async function dropOrders() {
   const upserted = await db.order.findMany({
     where: { dsvOrderId: { startsWith: `UP-${suffix}` } },
     select: { id: true },
   });
-  orderIds.push(...upserted.map((o) => o.id));
-  await db.cmrRecord.updateMany({ where: { orderId: { in: orderIds } }, data: { orderId: null } });
-  await db.order.deleteMany({ where: { id: { in: orderIds } } });
+  const ids = [...new Set([...orderIds, ...upserted.map((o) => o.id)])];
+  await db.cmrRecord.updateMany({ where: { orderId: { in: ids } }, data: { orderId: null } });
+  await db.order.deleteMany({ where: { id: { in: ids } } });
+  orderIds.length = 0;
+}
+
+afterEach(dropOrders);
+
+afterAll(async () => {
+  await dropOrders();
   await db.apiKey.deleteMany({ where: { id: keyId } });
   await (await getBoss()).stop({ graceful: false });
   await db.$disconnect();

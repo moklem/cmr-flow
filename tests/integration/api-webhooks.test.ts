@@ -59,7 +59,7 @@ async function call(
   });
 }
 
-async function createViaApi(url: string, events: string[] = ['cmr.needs_review']) {
+async function createViaApi(url: string, events: string[] = ['cmr.issued']) {
   const res = await call(POST_SUB, 'POST', { body: { url, events } });
   const json = (await res.json()) as SubBody & ErrBody;
   if (res.status === 201) subIds.push(json.id);
@@ -88,7 +88,7 @@ afterAll(async () => {
 describe('createSubscription', () => {
   it('stores a whsec_ secret of 32 random bytes and returns it once with the view fields', async () => {
     const a = await createSubscription(
-      { url: 'https://hooks.invalid/a', events: ['cmr.approved', 'cmr.approved', 'cmr.rejected'] },
+      { url: 'https://hooks.invalid/a', events: ['cmr.issued', 'cmr.issued', 'cmr.delivered'] },
       { db },
     );
     const b = await createSubscription(
@@ -100,7 +100,7 @@ describe('createSubscription', () => {
     expect(b.secret).not.toBe(a.secret);
     expect(a).toMatchObject({
       url: 'https://hooks.invalid/a',
-      events: ['cmr.approved', 'cmr.rejected'],
+      events: ['cmr.issued', 'cmr.delivered'],
       active: true,
     });
     expect(Number.isNaN(Date.parse(a.createdAt))).toBe(false);
@@ -135,7 +135,7 @@ describe('createSubscription', () => {
     const before = await db.webhookSubscription.count();
     for (const url of urls) {
       await expect(
-        createSubscription({ url, events: ['cmr.approved'] }, { db, allowLocal: false }),
+        createSubscription({ url, events: ['cmr.issued'] }, { db, allowLocal: false }),
         url,
       ).rejects.toMatchObject({
         status: 422,
@@ -147,7 +147,7 @@ describe('createSubscription', () => {
 
   it('test mode accepts http://localhost:4000/hook', async () => {
     const s = await createSubscription(
-      { url: 'http://localhost:4000/hook', events: ['cmr.approved'] },
+      { url: 'http://localhost:4000/hook', events: ['cmr.issued'] },
       { db, allowLocal: true },
     );
     subIds.push(s.id);
@@ -157,7 +157,7 @@ describe('createSubscription', () => {
   it('refuses a name that already resolves to a blocked address, accepts one that does not resolve yet', async () => {
     await expect(
       createSubscription(
-        { url: 'https://sneaky.example/x', events: ['cmr.approved'] },
+        { url: 'https://sneaky.example/x', events: ['cmr.issued'] },
         {
           db,
           allowLocal: false,
@@ -167,7 +167,7 @@ describe('createSubscription', () => {
     ).rejects.toMatchObject({ status: 422, code: 'URL_NOT_ALLOWED' });
 
     const ok = await createSubscription(
-      { url: 'https://later.example/x', events: ['cmr.approved'] },
+      { url: 'https://later.example/x', events: ['cmr.issued'] },
       {
         db,
         allowLocal: false,
@@ -176,7 +176,7 @@ describe('createSubscription', () => {
     );
     subIds.push(ok.id);
     const pub = await createSubscription(
-      { url: 'https://public.example/x', events: ['cmr.approved'] },
+      { url: 'https://public.example/x', events: ['cmr.issued'] },
       { db, allowLocal: false, lookup: async () => [{ address: '93.184.216.34' }] },
     );
     subIds.push(pub.id);
@@ -189,7 +189,7 @@ describe('createSubscription', () => {
       const s = await db.webhookSubscription.create({
         data: {
           url: `https://filler-${suffix}-${i}.invalid/x`,
-          events: ['cmr.approved'],
+          events: ['cmr.issued'],
           secret: 'filler',
         },
         select: { id: true },
@@ -197,7 +197,7 @@ describe('createSubscription', () => {
       fillerIds.push(s.id);
     }
     await expect(
-      createSubscription({ url: 'https://hooks.invalid/over', events: ['cmr.approved'] }, { db }),
+      createSubscription({ url: 'https://hooks.invalid/over', events: ['cmr.issued'] }, { db }),
     ).rejects.toMatchObject({
       status: 422,
       code: 'LIMIT_REACHED',
@@ -206,7 +206,7 @@ describe('createSubscription', () => {
     const freed = fillerIds.length > 0 ? fillerIds[0]! : subIds[0]!;
     await deleteSubscription(freed, db);
     const again = await createSubscription(
-      { url: 'https://hooks.invalid/again', events: ['cmr.approved'] },
+      { url: 'https://hooks.invalid/again', events: ['cmr.issued'] },
       { db },
     );
     subIds.push(again.id);
@@ -222,7 +222,7 @@ describe('API endpoints', () => {
       expect(
         (
           await call(POST_SUB, 'POST', {
-            body: { url: 'https://hooks.invalid/a', events: ['cmr.approved'] },
+            body: { url: 'https://hooks.invalid/a', events: ['cmr.issued'] },
             key,
           })
         ).status,
@@ -234,15 +234,15 @@ describe('API endpoints', () => {
 
   it('POST 201 returns the secret once; GET and DELETE never contain whsec_', async () => {
     const { res, json } = await createViaApi('https://hooks.invalid/endpoint', [
-      'cmr.approved',
-      'cmr.flagged',
+      'cmr.issued',
+      'cmr.delivered',
     ]);
     expect(res.status).toBe(201);
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(json.secret).toMatch(/^whsec_/);
     expect(json).toMatchObject({
       url: 'https://hooks.invalid/endpoint',
-      events: ['cmr.approved', 'cmr.flagged'],
+      events: ['cmr.issued', 'cmr.delivered'],
       active: true,
     });
 
@@ -292,7 +292,7 @@ describe('API endpoints', () => {
       expect(json.error.code).toBe('URL_NOT_ALLOWED');
     }
     for (const body of [
-      { url: 'not a url', events: ['cmr.approved'] },
+      { url: 'not a url', events: ['cmr.issued'] },
       { url: 'https://hooks.invalid/x', events: [] },
       { url: 'https://hooks.invalid/x', events: ['cmr.bogus'] },
       { url: 'https://hooks.invalid/x' },
@@ -305,7 +305,7 @@ describe('API endpoints', () => {
 
   it('listSubscriptions returns only active, not deleted ones and never a secret', async () => {
     const s = await createSubscription(
-      { url: 'https://hooks.invalid/list', events: ['cmr.approved'] },
+      { url: 'https://hooks.invalid/list', events: ['cmr.issued'] },
       { db },
     );
     subIds.push(s.id);
@@ -319,12 +319,12 @@ describe('API endpoints', () => {
 });
 
 describe('deleted subscriptions receive no outbox rows', () => {
-  it('a mutation with a cmr.needs_review webhook creates a delivery only while the subscription is active', async () => {
-    const { json } = await createViaApi('https://hooks.invalid/outbox', ['cmr.needs_review']);
+  it('a mutation with a cmr.rejected webhook creates a delivery only while the subscription is active', async () => {
+    const { json } = await createViaApi('https://hooks.invalid/outbox', ['cmr.rejected']);
     const { record } = await createCmr(captureInput(), { db, notify });
     const plan = () => ({
       events: [{ type: 'flag_added', payload: { reason: 'test' } }],
-      webhooks: [{ event: 'cmr.needs_review', data: { test: true } }],
+      webhooks: [{ event: 'cmr.rejected', data: { test: true } }],
     });
 
     await mutate(record.id, { kind: 'system', label: 'system' }, plan, { db, notify });
