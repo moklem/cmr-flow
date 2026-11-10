@@ -70,8 +70,8 @@
     "addPlaceholder": "z. B. AT",
     "addButton": "Land hinzufügen",
     "removeLabel": "{country} entfernen",
-    "reasonLabel": "Grund der Änderung",
-    "reasonHint": "3 bis 200 Zeichen",
+    "reasonLabel": "Grund (optional)",
+    "reasonHint": "Bis zu 200 Zeichen. Sie können das Feld leer lassen.",
     "save": "Änderung speichern",
     "saving": "Speichere...",
     "reset": "Auf berechnet zurücksetzen",
@@ -79,9 +79,11 @@
     "active": "Änderung von {by} am {date}: {reason}",
     "invalidCode": "Geben Sie einen bekannten zweistelligen Ländercode ein.",
     "duplicate": "Dieses Land steht schon in der Liste oder ist Start- oder Zielland.",
+    "activeNoReason": "Änderung von {by} am {date}",
+    "saveHint": "Fügen Sie oben ein Transitland hinzu oder entfernen Sie eines, um das Speichern zu aktivieren.",
     "errors": {
       "UNKNOWN_COUNTRY": "Einer der Ländercodes ist unbekannt. Prüfen Sie die Codes und versuchen Sie es erneut.",
-      "REASON_REQUIRED": "Geben Sie einen Grund mit 3 bis 200 Zeichen ein.",
+      "REASON_TOO_LONG": "Geben Sie einen Grund mit höchstens 200 Zeichen ein.",
       "NO_ROUTE_INPUT": "Für die Routenprüfung fehlen Daten: Der Datensatz braucht Orte mit Ländern.",
       "generic": "Die Routenprüfung konnte nicht aktualisiert werden. Versuchen Sie es erneut."
     }

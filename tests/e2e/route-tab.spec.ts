@@ -95,8 +95,8 @@ test.describe('route check tab', () => {
     await page.getByLabel('Country code (2 letters)').fill('ba');
     await page.getByRole('button', { name: 'Add country' }).click();
     await expect(page.getByTestId('route-override-chip')).toHaveAttribute('data-iso2', 'BA');
-    await expect(page.getByTestId('route-override-save')).toBeDisabled();
-    await page.getByLabel('Reason for the change').fill('Driver reports detour');
+    await expect(page.getByTestId('route-override-save')).toBeEnabled();
+    await page.getByLabel('Reason (optional)').fill('Driver reports detour');
     await page.getByTestId('route-override-save').click();
 
     await expect(page.getByTestId('route-verdict')).toHaveAttribute('data-verdict', 'PRINT_REQUIRED', { timeout: 30_000 });

@@ -351,7 +351,7 @@ describe('transit override (D-08, D-19)', () => {
     expect(rows.map((r) => r.event)).not.toContain('route_checked');
   });
 
-  it('rejects unknown country codes with 422 UNKNOWN_COUNTRY and bad reasons with 422 REASON_REQUIRED, before any network call', async () => {
+  it('rejects unknown country codes with 422 UNKNOWN_COUNTRY and an overlong reason with 422 REASON_TOO_LONG, before any network call', async () => {
     const rec = await record({ orderId });
     let calls = 0;
     const counting: RouteProvider = { name: 'fixture', route: async () => (calls++, DUISBURG_LILLE) };
@@ -360,11 +360,9 @@ describe('transit override (D-08, D-19)', () => {
     await expect(
       applyTransitOverride(rec.id, CLERK, { transit: ['AT', 'ZZ', 'X1'], reason: 'detour' }, { deps: deps([counting]), db }),
     ).rejects.toMatchObject({ status: 422, code: 'UNKNOWN_COUNTRY', details: { codes: ['ZZ', 'X1'] } });
-    for (const reason of ['', '  ', 'ab', 'x'.repeat(201)]) {
-      await expect(
-        applyTransitOverride(rec.id, CLERK, { transit: ['AT'], reason }, { deps: deps([counting]), db }),
-      ).rejects.toMatchObject({ status: 422, code: 'REASON_REQUIRED' });
-    }
+    await expect(
+      applyTransitOverride(rec.id, CLERK, { transit: ['AT'], reason: 'x'.repeat(201) }, { deps: deps([counting]), db }),
+    ).rejects.toMatchObject({ status: 422, code: 'REASON_TOO_LONG' });
     expect(calls).toBe(0);
     expect((await load(rec.id)).headSeq).toBe(head);
   });

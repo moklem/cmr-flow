@@ -237,9 +237,10 @@ export async function applyTransitOverride(
   input: { transit: string[]; reason: string },
   opts: Omit<Opts, 'actor'> = {},
 ): Promise<RouteWriteResult> {
+  // The reason is optional (may be empty); only an overlong one is refused.
   const reason = input.reason.trim();
-  if (reason.length < 3 || reason.length > 200) {
-    throw new ApiError(422, 'REASON_REQUIRED', 'A reason of 3 to 200 characters is required');
+  if (reason.length > 200) {
+    throw new ApiError(422, 'REASON_TOO_LONG', 'A reason may have at most 200 characters');
   }
   const codes = [...new Set(input.transit.map((c) => c.trim().toUpperCase()))];
   const known = loadIsoCountries();

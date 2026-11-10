@@ -70,8 +70,8 @@
     "addPlaceholder": "e.g. AT",
     "addButton": "Add country",
     "removeLabel": "Remove {country}",
-    "reasonLabel": "Reason for the change",
-    "reasonHint": "3 to 200 characters",
+    "reasonLabel": "Reason (optional)",
+    "reasonHint": "Up to 200 characters. You can leave this empty.",
     "save": "Save override",
     "saving": "Saving...",
     "reset": "Reset to computed",
@@ -79,9 +79,11 @@
     "active": "Override by {by} on {date}: {reason}",
     "invalidCode": "Enter a known 2-letter country code.",
     "duplicate": "This country is already in the list or is the start or end country.",
+    "activeNoReason": "Override by {by} on {date}",
+    "saveHint": "Add or remove a transit country above to enable saving.",
     "errors": {
       "UNKNOWN_COUNTRY": "One of the country codes is not known. Check the codes and try again.",
-      "REASON_REQUIRED": "Enter a reason of 3 to 200 characters.",
+      "REASON_TOO_LONG": "Enter a reason of at most 200 characters.",
       "NO_ROUTE_INPUT": "There is not enough data to check the route: the record needs places with countries.",
       "generic": "The route check could not be updated. Try again."
     }

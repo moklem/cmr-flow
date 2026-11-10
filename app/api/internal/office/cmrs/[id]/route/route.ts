@@ -6,13 +6,13 @@ export const runtime = 'nodejs';
 
 const params = z.object({ id: z.string().min(1).max(100) });
 // Codes are checked against the known country list in applyTransitOverride (422 UNKNOWN_COUNTRY);
-// the reason length (3 to 200) is checked there too (422 REASON_REQUIRED).
+// the reason is optional and at most 200 characters (422 REASON_TOO_LONG).
 const body = z.discriminatedUnion('action', [
   z.object({ action: z.literal('rerun') }),
   z.object({
     action: z.literal('override'),
     transit: z.array(z.string().regex(/^[A-Za-z]{2}$/)).max(20),
-    reason: z.string().max(200),
+    reason: z.string().max(200).optional(),
   }),
   z.object({ action: z.literal('reset') }),
 ]);
@@ -27,7 +27,7 @@ export const POST = defineRoute({ auth: 'office', csrf: true, params, body }, as
     b.action === 'rerun'
       ? await runRouteCheck(p.id, { trigger: 'rerun', actor: { kind: 'office_user', label: user.username } })
       : b.action === 'override'
-        ? await applyTransitOverride(p.id, user, { transit: b.transit, reason: b.reason })
+        ? await applyTransitOverride(p.id, user, { transit: b.transit, reason: b.reason ?? '' })
         : await resetTransitOverride(p.id, user);
   return Response.json(
     { routeCheck: result.result, routeVerdict: result.result.verdict, changed: result.changed },

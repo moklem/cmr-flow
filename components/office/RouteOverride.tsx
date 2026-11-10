@@ -17,11 +17,14 @@ export type RouteOverrideState = {
   countryNames: Record<string, string>;
 };
 
-const BUTTON = 'min-h-12 rounded-lg border-2 border-ink bg-surface px-4 text-base font-semibold disabled:opacity-60';
-const PRIMARY = 'min-h-12 rounded-lg border-2 border-ink bg-ink px-4 text-base font-semibold text-surface disabled:opacity-60';
+// A disabled button looks flat and grey (not just faded), so it never reads as "ready but broken".
+const BUTTON =
+  'min-h-12 rounded-lg border-2 border-ink bg-surface px-4 text-base font-semibold disabled:cursor-not-allowed disabled:border-line disabled:bg-panel disabled:text-ink-muted';
+const PRIMARY =
+  'min-h-12 rounded-lg border-2 border-ink bg-ink px-4 text-base font-semibold text-surface disabled:cursor-not-allowed disabled:border-line disabled:bg-panel disabled:text-ink-muted';
 
 type Action = 'rerun' | 'override' | 'reset';
-type ErrorKey = 'UNKNOWN_COUNTRY' | 'REASON_REQUIRED' | 'NO_ROUTE_INPUT' | 'generic';
+type ErrorKey = 'UNKNOWN_COUNTRY' | 'REASON_TOO_LONG' | 'NO_ROUTE_INPUT' | 'generic';
 
 function sameSet(a: string[], b: string[]): boolean {
   if (a.length !== b.length) return false;
@@ -46,15 +49,26 @@ export function RouteOverride({ cmrId, state }: { cmrId: string; state: RouteOve
   const [error, setError] = useState<ErrorKey | null>(null);
 
   const trimmed = reason.trim();
-  const reasonOk = trimmed.length >= 3 && trimmed.length <= 200;
-  const changed = state ? !sameSet(list, state.transit) : false;
   const nameOf = (c: string) => state?.countryNames[c] ?? c;
+
+  // A code typed into the field but not yet added with "Add country" still counts: Save adds it.
+  const pending = code.trim().toUpperCase();
+  const pendingProblem: 'invalid' | 'duplicate' | null = !pending
+    ? null
+    : !state || !/^[A-Z]{2}$/.test(pending) || !state.knownCountries.includes(pending)
+      ? 'invalid'
+      : list.includes(pending) || pending === state.start || pending === state.end
+        ? 'duplicate'
+        : null;
+  const effective = pending && !pendingProblem ? [...list, pending] : list;
+  const changed = state ? !sameSet(effective, state.transit) : false;
+  const canSave = changed && !pendingProblem;
 
   async function post(action: Action) {
     setBusy(action);
     setError(null);
     const payload =
-      action === 'override' ? { action, transit: list, reason: trimmed } : { action };
+      action === 'override' ? { action, transit: effective, reason: trimmed } : { action };
     try {
       const res = await fetch(`/api/internal/office/cmrs/${encodeURIComponent(cmrId)}/route`, {
         method: 'POST',
@@ -69,13 +83,14 @@ export function RouteOverride({ cmrId, state }: { cmrId: string; state: RouteOve
           errCode = '';
         }
         setError(
-          errCode === 'UNKNOWN_COUNTRY' || errCode === 'REASON_REQUIRED' || errCode === 'NO_ROUTE_INPUT'
+          errCode === 'UNKNOWN_COUNTRY' || errCode === 'REASON_TOO_LONG' || errCode === 'NO_ROUTE_INPUT'
             ? errCode
             : 'generic',
         );
         return;
       }
       setReason('');
+      setCode('');
       router.refresh();
     } catch {
       setError('generic');
@@ -145,7 +160,9 @@ export function RouteOverride({ cmrId, state }: { cmrId: string; state: RouteOve
 
       {state.override && (
         <p data-testid="route-override-active" className="rounded-lg bg-info-bg px-3 py-2 text-base text-info">
-          {t('override.active', { by: state.override.by, date: state.override.at, reason: state.override.reason })}
+          {state.override.reason
+            ? t('override.active', { by: state.override.by, date: state.override.at, reason: state.override.reason })
+            : t('override.activeNoReason', { by: state.override.by, date: state.override.at })}
         </p>
       )}
 
@@ -228,7 +245,8 @@ export function RouteOverride({ cmrId, state }: { cmrId: string; state: RouteOve
         <button
           type="button"
           onClick={() => post('override')}
-          disabled={busy !== null || !changed || !reasonOk}
+          disabled={busy !== null || !canSave}
+          aria-describedby={!canSave ? `${ids}-save-hint` : undefined}
           data-testid="route-override-save"
           className={PRIMARY}
         >
@@ -247,6 +265,15 @@ export function RouteOverride({ cmrId, state }: { cmrId: string; state: RouteOve
         )}
         {rerun}
       </div>
+      {!canSave && (
+        <p id={`${ids}-save-hint`} data-testid="route-override-save-hint" className="text-base text-ink-muted">
+          {pendingProblem === 'invalid'
+            ? t('override.invalidCode')
+            : pendingProblem === 'duplicate'
+              ? t('override.duplicate')
+              : t('override.saveHint')}
+        </p>
+      )}
       {errorBox}
     </section>
   );

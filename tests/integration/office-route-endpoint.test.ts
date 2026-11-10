@@ -201,17 +201,18 @@ describe('POST /api/internal/office/cmrs/{id}/route', () => {
     expect((await (await call(rec.id, { action: 'rerun' })).json()).changed).toBe(true);
   });
 
-  it('answers 422 UNKNOWN_COUNTRY and 422 REASON_REQUIRED', async () => {
+  it('answers 422 UNKNOWN_COUNTRY and accepts an override without a reason', async () => {
     const rec = await linkedRecord();
     const unknown = await call(rec.id, { action: 'override', transit: ['AT', 'ZZ'], reason: 'detour' });
     expect(unknown.status).toBe(422);
     const err = (await unknown.json()).error;
     expect(err.code).toBe('UNKNOWN_COUNTRY');
     expect(err.details).toEqual({ codes: ['ZZ'] });
-    const short = await call(rec.id, { action: 'override', transit: ['AT'], reason: 'ab' });
-    expect(short.status).toBe(422);
-    expect((await short.json()).error.code).toBe('REASON_REQUIRED');
     expect((await load(rec.id)).routeCheck).toBeNull();
+    // the reason is optional: a body without one is accepted
+    const noReason = await call(rec.id, { action: 'override', transit: ['AT'] });
+    expect(noReason.status).toBe(200);
+    expect((await load(rec.id)).routeCheck).toMatchObject({ override: { transit: ['AT'], reason: '' } });
   });
 
   it('override stores the list with author and reason; reset clears it; the approval stays', async () => {
