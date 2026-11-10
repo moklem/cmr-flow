@@ -87,7 +87,7 @@ Plans:
   4. A client with a Bearer API key reads orders, CMRs, versions, files, events and verification via `/api/v1`, approves or rejects a record, and gets consistent error shapes; the OpenAPI 3.1 document is served at `/api/v1/openapi.json` with docs at `/api-docs`.
   5. A registered webhook receives HMAC-signed `cmr.approved` / `cmr.needs_review` events with order-level `podStatus`, `dsvOrderId`, `origin`, `captureMoment` and `podComplete`; failed deliveries retry on the app schedule and every attempt appears in the delivery log.
 
-**Plans:** 15/17 plans executed
+**Plans:** 16/17 plans executed
 
 Plans:
 **Wave 1**
@@ -122,7 +122,7 @@ Plans:
 **Wave 6** *(blocked on Wave 5 completion)*
 
 - [x] 02-14-PLAN.md — Admin integrations page: API keys, webhooks, delivery log with every attempt
-- [ ] 02-15-PLAN.md — Route check tab: verdict, reasons, advisory text, transit override UI
+- [x] 02-15-PLAN.md — Route check tab: verdict, reasons, advisory text, transit override UI
 
 **Wave 7** *(blocked on Wave 6 completion)*
 
@@ -168,6 +168,6 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Kernel and Module B walking skeleton (deployed) | 12/12 | Complete | 2026-11-10 |
-| 2. Office completeness, route checker and external API | 15/17 | In progress | - |
+| 2. Office completeness, route checker and external API | 16/17 | In progress | - |
 | 3. Module A, create and deliver a digital CMR | 0/1 | Not started | - |
 | 4. Live extraction, hardening and demo | 0/1 | Not started | - |
