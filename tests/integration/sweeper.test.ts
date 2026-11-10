@@ -4,7 +4,7 @@ import { createCmr } from '@/lib/cmr/service';
 import { createPrismaClient } from '@/lib/db';
 import { getBoss } from '@/lib/jobs/boss';
 import { failExtraction } from '@/lib/extraction/pipeline';
-import { sweepStuck } from '@/lib/jobs/handlers/sweep';
+import { sweepHandler, sweepStuck } from '@/lib/jobs/handlers/sweep';
 import { captureInput } from './helpers';
 
 const url = process.env.TEST_DATABASE_URL ?? 'postgresql://cmr:cmr@localhost:5433/cmr_test';
@@ -148,5 +148,15 @@ describe('sweepStuck (FND-04, D-06)', () => {
       const after = await db.cmrRecord.findUniqueOrThrow({ where: { id: record.id } });
       expect(after.pipelineState).toBe('FAILED');
     });
+  });
+});
+
+describe('sweepHandler (webhook sweep wired in, 02-07)', () => {
+  it('still resolves when there are no overdue webhook deliveries', async () => {
+    const overdue = await db.webhookDelivery.count({
+      where: { deliveredAt: null, failedAt: null, nextAttemptAt: { lt: new Date(Date.now() - 120_000) } },
+    });
+    expect(overdue).toBe(0);
+    await expect(sweepHandler()).resolves.toBeUndefined();
   });
 });

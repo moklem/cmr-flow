@@ -5,16 +5,23 @@ import { log } from '@/lib/log';
 import { getBoss } from '@/lib/jobs/boss';
 import { contactPurgeHandler } from '@/lib/jobs/handlers/contact-purge';
 import { extractHandler } from '@/lib/jobs/handlers/extract';
-import { sweepHandler, sweepStuck } from '@/lib/jobs/handlers/sweep';
+import { sweepHandler } from '@/lib/jobs/handlers/sweep';
+import { webhookHandler } from '@/lib/jobs/handlers/webhook';
 import { QUEUES, type QueueName } from '@/lib/jobs/queues';
 
 export type Handler = (jobs: Job<object>[]) => Promise<void>;
 
-/** Queues that have a real handler in Phase 1; route, webhook and email arrive later. */
+/** Queues that have a real handler; route and email arrive later. */
 export const handlers: Partial<Record<QueueName, Handler>> = {
   [QUEUES.extract]: extractHandler,
   [QUEUES.sweep]: sweepHandler,
   [QUEUES.contactPurge]: contactPurgeHandler,
+  [QUEUES.webhook]: webhookHandler,
+};
+
+/** One slow subscriber must not stall the other deliveries, so webhook runs 4 jobs at once. */
+const WORK_OPTIONS: Partial<Record<QueueName, { localConcurrency: number }>> = {
+  [QUEUES.webhook]: { localConcurrency: 4 },
 };
 
 export async function startWorkers(): Promise<void> {
@@ -27,13 +34,13 @@ export async function startWorkers(): Promise<void> {
   try {
     const boss = await getBoss();
     for (const [name, handler] of Object.entries(handlers) as [QueueName, Handler][]) {
-      await boss.work<object>(name, { localConcurrency: 1, pollingIntervalSeconds: 1 }, handler);
+      await boss.work<object>(name, { localConcurrency: 1, ...WORK_OPTIONS[name], pollingIntervalSeconds: 1 }, handler);
     }
     // Every minute, and once now: recovers records left PROCESSING while the instance slept (D-06).
     await boss.schedule(QUEUES.sweep, '* * * * *');
     // Daily retention purge of driver contacts (SPEC 24.8).
     await boss.schedule(QUEUES.contactPurge, '17 3 * * *');
-    await sweepStuck().catch((err: unknown) => log.error({ err }, 'initial sweep failed'));
+    await sweepHandler().catch((err: unknown) => log.error({ err }, 'initial sweep failed'));
 
     process.once('SIGTERM', () => {
       void boss.stop({ graceful: true });

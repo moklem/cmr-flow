@@ -3,7 +3,8 @@ import { env } from '@/lib/env';
 import { failExtraction } from '@/lib/extraction/pipeline';
 import { getBoss } from '@/lib/jobs/boss';
 import { QUEUES } from '@/lib/jobs/queues';
-import { log } from '@/lib/log';
+import { log, summarizeError } from '@/lib/log';
+import { sweepDeliveries } from '@/lib/webhooks/dispatch';
 
 const STUCK_AFTER_MS = 120_000;
 
@@ -88,6 +89,14 @@ export async function sweepStuck(
   return enqueued;
 }
 
+/**
+ * Extraction sweep, then the webhook sweep. A failing webhook sweep is logged and never fails the
+ * extraction sweep; an extraction failure still propagates after the webhook sweep has run.
+ */
 export async function sweepHandler(): Promise<void> {
-  await sweepStuck();
+  try {
+    await sweepStuck();
+  } finally {
+    await sweepDeliveries().catch((err: unknown) => log.error({ err: summarizeError(err) }, 'webhook sweep failed'));
+  }
 }
