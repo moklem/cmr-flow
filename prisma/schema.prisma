@@ -129,6 +129,8 @@ model CmrRecord {
   statusToken      String         @unique
   captureKey       String?        @unique
   captureLinkToken String?
+  // the arrival (one truck visit, QR code from the gate) the capture came through; no foreign key
+  arrivalToken     String?
   origin           Origin
   captureMoment    CaptureMoment?
   stage            Stage
@@ -169,6 +171,7 @@ model CmrRecord {
   @@index([reviewStatus, createdAt])
   @@index([orderRef])
   @@index([captureMoment])
+  @@index([arrivalToken])
   // changes feed (GET /cmrs, D-22)
   @@index([updatedAt, id])
 }
@@ -290,6 +293,24 @@ model CaptureLink {
   // revoke never deletes, so the label stays joinable (D-15)
   revokedAt DateTime? @db.Timestamptz(3)
   createdAt DateTime  @default(now()) @db.Timestamptz(3)
+}
+
+// One truck visit at a terminal: the individual QR code a driver scans (gate software or office
+// creates it). Like CaptureLink it is a capability token; records keep it as plain text.
+model Arrival {
+  token      String    @id
+  // the DSV order number, as the gate system knows it; linked to an Order at matching time
+  dsvOrderId String
+  terminal   String
+  gate       String?
+  // "office:<username>" or "api:<key name>": who created the arrival
+  createdBy  String
+  expiresAt  DateTime? @db.Timestamptz(3)
+  revokedAt  DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([dsvOrderId])
+  @@index([createdAt])
 }
 
 model ApiKey {

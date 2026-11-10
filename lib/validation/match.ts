@@ -255,3 +255,20 @@ export function matchOrder(input: MatchInput, orders: OrderLike[], opts: MatchOp
   }
   return { status: 'SUGGESTED', score: best.score, exactRef: false, orderId: null, candidates };
 }
+
+/**
+ * The order an arrival (gate QR code) pre-linked to the capture (SPEC 24.12). What the document says
+ * comes first: a MATCHED result stays as it is, even when it names another order. Only when the
+ * document alone cannot name the order (SUGGESTED or UNMATCHED) the arrival's order is used. That link
+ * is never an exact printed reference, so a clerk still approves it and the order comparison runs.
+ */
+export function applyArrivalHint(match: MatchResult, hint: OrderLike | undefined): MatchResult {
+  if (!hint || match.status === 'MATCHED') return match;
+  return {
+    status: 'MATCHED',
+    score: 1,
+    exactRef: false,
+    orderId: hint.id,
+    candidates: [{ orderId: hint.id, dsvOrderId: hint.dsvOrderId, score: 1 }],
+  };
+}
