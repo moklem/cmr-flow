@@ -25,3 +25,8 @@ export type ProviderRoute = {
   provider: 'ors' | 'fixture';
   geocodeQuality?: GeocodeQuality | null;
 };
+
+export interface RouteProvider {
+  name: 'ors' | 'fixture';
+  route(req: { from: PlaceRef; to: PlaceRef }): Promise<ProviderRoute | null>;
+}
