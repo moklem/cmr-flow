@@ -1,0 +1,18 @@
+{
+  "_note": "hand-written shape sample; replace with a recorded sample (plan 10)",
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.6, 50.6] },
+      "properties": {
+        "confidence": 0.9,
+        "match_type": "exact",
+        "accuracy": "centroid",
+        "layer": "region",
+        "country_a": "BEL",
+        "label": "Flanders, Belgium"
+      }
+    }
+  ]
+}

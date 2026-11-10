@@ -1,0 +1,18 @@
+{
+  "_note": "hand-written shape sample; replace with a recorded sample (plan 10)",
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [4.4024, 51.2194] },
+      "properties": {
+        "confidence": 0.8,
+        "match_type": "fallback",
+        "accuracy": "point",
+        "layer": "street",
+        "country_a": "BEL",
+        "label": "Example Street, Antwerp, Belgium"
+      }
+    }
+  ]
+}

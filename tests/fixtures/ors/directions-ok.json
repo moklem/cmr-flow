@@ -1,0 +1,20 @@
+{
+  "_note": "hand-written shape sample; replace with a recorded sample (plan 10)",
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[4.4, 51.2], [4.5, 51.1], [4.7, 51.0], [5.0, 50.9]]
+      },
+      "properties": {
+        "summary": { "distance": 52000.4, "duration": 2880 },
+        "way_points": [0, 3],
+        "extras": {
+          "waycategory": { "values": [[0, 3, 1]], "summary": [{ "value": 1, "distance": 52000.4, "amount": 100 }] }
+        }
+      }
+    }
+  ]
+}
