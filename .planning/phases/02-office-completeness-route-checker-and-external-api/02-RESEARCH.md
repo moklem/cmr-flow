@@ -648,24 +648,24 @@ export function AutoRefresh({ intervalMs = 30_000 }: { intervalMs?: number }) {
 | A12 | Webhook consumers dedupe on `body.id` and tolerate unordered delivery | Pattern 7 | Document clearly in OpenAPI webhooks description |
 | A13 | `cmr.flagged` semantics (new warn/block code after initial extraction) | Pattern 6 | Mismatch with DSV expectation; confirm in discuss |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **"Saving creates a new version" for the route override (D-08).**
+1. **"Saving creates a new version" for the route override (D-08).** RESOLVED: D-19 (audit event only).
    - What we know: `CmrVersion.data` is the SPEC §8 `CmrFields` shape that is hashed, diffed, validated and compared by `decideInTx` (`valuesChanged`), and an approved record reopens when values change (SPEC 24.9).
    - What's unclear: whether the user means a literal `CmrVersion` or just an audited state change.
    - Recommendation: write a hash-chained `route_override` event plus the `routeCheck` projection (event-only plan, allowed by `mutate()`), no `CmrVersion`. A literal version would force a schema change to `CmrFields` and would reopen approved records for an advisory note. Confirm with the user; if a version is required, put the override under `data.meta` and exclude it from `valuesChanged`.
 
-2. **Who may use the capture QR page.** SPEC FR-O-01 lists capture QR codes under admin; ROADMAP criterion 3 says "a clerk can open a printable A4 sheet". Recommendation: clerk can view and print, admin creates and revokes.
+2. **Who may use the capture QR page.** RESOLVED: D-20. SPEC FR-O-01 lists capture QR codes under admin; ROADMAP criterion 3 says "a clerk can open a printable A4 sheet". Recommendation: clerk can view and print, admin creates and revokes.
 
-3. **`POST /cmrs` and `GET /cmrs/{id}/pdf` in Phase 2.** They need Module A (Phase 3). Recommendation: documented `501 NOT_IMPLEMENTED` in the standard error shape, marked `x-status: planned` in OpenAPI, covered by a test so the shape is stable. REQUIREMENTS FR-API-02 text lists "pdf" but not `POST /cmrs`.
+3. **`POST /cmrs` and `GET /cmrs/{id}/pdf` in Phase 2.** RESOLVED: D-22. They need Module A (Phase 3). Recommendation: documented `501 NOT_IMPLEMENTED` in the standard error shape, marked `x-status: planned` in OpenAPI, covered by a test so the shape is stable. REQUIREMENTS FR-API-02 text lists "pdf" but not `POST /cmrs`.
 
-4. **ORS key timing.** The record script and live path need `ORS_API_KEY`. Recommendation: one `checkpoint:human-action` for the key and `pnpm routes:record`, with the `--synthetic` mode so nothing else blocks. After recording, commit fixtures and re-run the 10-order test.
+4. **ORS key timing.** RESOLVED: D-21 (human checkpoint, no synthetic mode; the --synthetic recommendation below is superseded). The record script and live path need `ORS_API_KEY`. Recommendation: one `checkpoint:human-action` for the key and `pnpm routes:record`, with the `--synthetic` mode so nothing else blocks. After recording, commit fixtures and re-run the 10-order test.
 
-5. **`cmr.flagged` definition and event ordering.** Not defined in SPEC; recommended semantics in Pattern 6. Add a SPEC 24.11 note.
+5. **`cmr.flagged` definition and event ordering.** RESOLVED: D-22. Not defined in SPEC; recommended semantics in Pattern 6. Add a SPEC 24.11 note.
 
-6. **`GET /cmrs` ordering.** SPEC lists `since` and `cursor` without an ordering. Recommendation: `(updatedAt asc, id asc)` changes feed (Pattern 9). Confirm that DSV-style pollers want ascending change order rather than newest-first.
+6. **`GET /cmrs` ordering.** RESOLVED: D-22. SPEC lists `since` and `cursor` without an ordering. Recommendation: `(updatedAt asc, id asc)` changes feed (Pattern 9). Confirm that DSV-style pollers want ascending change order rather than newest-first.
 
-7. **Demo webhook receiver.** localhost is blocked in production; the demo needs a public https request catcher. No decision needed unless the user wants a built-in "echo" endpoint (it would be an allowed internal target, so it contradicts the guard).
+7. **Demo webhook receiver.** RESOLVED: no decision needed (use a public https request catcher). localhost is blocked in production; the demo needs a public https request catcher. No decision needed unless the user wants a built-in "echo" endpoint (it would be an allowed internal target, so it contradicts the guard).
 
 ## Environment Availability
 

@@ -41,6 +41,14 @@ DSV staff can see whether a trip can run on the digital CMR alone (route checker
 - **D-17:** "Today" is the **Europe/Berlin calendar day**. Records today = captured since local midnight; median minutes = capture timestamp to approval event over records approved today; open reviews = needs-review records grouped by flag, one chip per flag with its count that links to the inbox filtered by that flag.
 - **D-18:** The KPI strip sits **at the top of the inbox and the inbox plus header auto-refresh every 30 seconds** (live feel in the demo). Computed per request from the DB.
 
+### Amendments after research (2026-11-10, user-confirmed)
+- **D-19 (amends D-08):** A transit override is an **audit event only** (`route_override`) plus the updated stored route result on the record. It does **not** create a `CmrVersion` and does not reopen an approved record (SPEC 24.9), because the route check is advisory. The verdict still recomputes and the override is audited.
+- **D-20 (amends D-15/FR-O-05 access):** Clerks and admins can **view and print** the capture QR page; only **admins create and revoke** links.
+- **D-21 (amends D-03):** The route fixtures are **blocked on a real ORS key**. No `--synthetic` mode. The plan includes a human checkpoint (get the free ORS key, run `scripts/record-routes.ts`, commit fixtures). Rules-engine and sampler unit tests must not depend on fixtures: they use hand-built fixed country lists and small hand-built geometries; fixture-dependent tests and the 10-order verdict check run after the checkpoint.
+- **D-22 (planner defaults accepted from research):** `POST /cmrs` and `GET /cmrs/{id}/pdf` return `501 NOT_IMPLEMENTED` in the standard error shape until Phase 3 and are marked planned in OpenAPI; `GET /cmrs` is an `(updatedAt asc, id asc)` changes feed with an opaque cursor; `cmr.flagged` payload as proposed in 02-RESEARCH.md; one human-verify checkpoint before `pnpm add` of the five new packages.
+
+- **D-23 (amends D-05, user-confirmed 2026-11-10):** The route check is still triggered **only** by an order link (automatic or by hand, including an office edit that changes the order) and by on-demand Re-run, never on every capture. The **delivery mechanism is a short pg-boss job** on the `route` queue so slow ORS calls (worst case about 30 s) never delay extraction or the link action, and a pending check survives an app restart. This replaces D-05's "not a separate queue job" wording; the user asked that it add no manual work for clerks (it adds none).
+
 ### Claude's Discretion
 - Module and file layout for `lib/route`, `lib/webhooks`, `lib/api/v1`, exact queue job names and the geocode/route cache table shape (SPEC §24.1 amendments apply).
 - Pagination style and cursor format for `GET /cmrs`, rate limits on `/api/v1`, and who may open `/api-docs` (follow SPEC §13 and NFR-06 defaults; the docs UI must work under the CSP).

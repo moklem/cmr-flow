@@ -87,7 +87,47 @@ Plans:
   4. A client with a Bearer API key reads orders, CMRs, versions, files, events and verification via `/api/v1`, approves or rejects a record, and gets consistent error shapes; the OpenAPI 3.1 document is served at `/api/v1/openapi.json` with docs at `/api-docs`.
   5. A registered webhook receives HMAC-signed `cmr.approved` / `cmr.needs_review` events with order-level `podStatus`, `dsvOrderId`, `origin`, `captureMoment` and `podComplete`; failed deliveries retry on the app schedule and every attempt appears in the delivery log.
 
-**Plans**: TBD
+**Plans:** 0/17 plans executed
+
+Plans:
+**Wave 1**
+
+- [ ] 02-01-PLAN.md — Package legitimacy gate, ORS/route env settings, one Phase 2 schema migration, SPEC 24.11 decisions
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 02-02-PLAN.md — Pure route engine: evaluateRoute (R1-R7, F1-F4), 1 km sampler, per-part border index, advisory legal key
+- [ ] 02-03-PLAN.md — Kernel: Order.podStatus recompute with Order row lock, enriched webhook payload, route projection fields
+- [ ] 02-04-PLAN.md — KPI header with 30 s refresh, Berlin-day and median functions, route verdict chip in the inbox
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 02-05-PLAN.md — Route pipeline: ORS client, caches, fixture provider, provider chain, checkRoute orchestrator
+- [ ] 02-06-PLAN.md — Webhook events captured, extracted, flagged through the kernel
+- [ ] 02-07-PLAN.md — Webhook dispatcher: HMAC signing, SSRF guard, retry schedule, attempt log, sweep, queue wiring
+- [ ] 02-08-PLAN.md — API core: Bearer key auth, rate limits, allow-list serializers, seven read endpoints, seed key helpers
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 02-09-PLAN.md — Route recorder: stored check, route queue job after extraction, order link and order-changing edit, audited transit override, office route endpoint
+- [ ] 02-10-PLAN.md — Record script and ORS-key checkpoint, recorded fixtures, 10 seeded verdicts against real routes (autonomous: false)
+- [ ] 02-11-PLAN.md — API write side: approve/reject as api_client, orders upsert, stateless route-check, 501 stubs, webhook subscriptions
+- [ ] 02-12-PLAN.md — Capture-link service, admin create and revoke routes, revoke-aware capture endpoints
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 02-13-PLAN.md — OpenAPI 3.1 from zod, /api/v1/openapi.json, /api-docs with bundled Scalar
+- [ ] 02-17-PLAN.md — Capture QR codes page, one-page A4 sheet in four languages, sidebar and print styles, record capture point
+
+**Wave 6** *(blocked on Wave 5 completion)*
+
+- [ ] 02-14-PLAN.md — Admin integrations page: API keys, webhooks, delivery log with every attempt
+- [ ] 02-15-PLAN.md — Route check tab: verdict, reasons, advisory text, transit override UI
+
+**Wave 7** *(blocked on Wave 6 completion)*
+
+- [ ] 02-16-PLAN.md — API and ops docs, e2e API spec, full gate and visual check (autonomous: false)
+
 **UI hint**: yes
 
 ### Phase 3: Module A, create and deliver a digital CMR
@@ -128,6 +168,6 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Kernel and Module B walking skeleton (deployed) | 12/12 | Complete | 2026-11-10 |
-| 2. Office completeness, route checker and external API | 0/1 | Not started | - |
+| 2. Office completeness, route checker and external API | 0/17 | Not started | - |
 | 3. Module A, create and deliver a digital CMR | 0/1 | Not started | - |
 | 4. Live extraction, hardening and demo | 0/1 | Not started | - |
