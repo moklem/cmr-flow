@@ -1,7 +1,8 @@
 import 'dotenv/config';
-import { createHash, randomBytes } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { generateApiKey, hashApiKey, keyPrefix } from '@/lib/api/v1/keys';
 import { hashPassword, verifyPassword } from '@/lib/auth/scrypt';
+import { backfillPodStatus } from '@/lib/cmr/pod-recompute';
 import { newToken } from '@/lib/cmr/ids';
 import { createPrismaClient } from '@/lib/db';
 import type { PrismaClient } from '@/generated/prisma/client';
@@ -46,10 +47,8 @@ export function parseBackofficeUsers(value: string | undefined): { username: str
     });
 }
 
-/** Only the sha256 of an API key is stored (T-01-24). */
-export function hashApiKey(key: string): string {
-  return createHash('sha256').update(key).digest('hex');
-}
+// Seed and auth share one hash function (lib/api/v1/keys.ts); the re-export keeps older imports working.
+export { hashApiKey } from '@/lib/api/v1/keys';
 
 export async function runSeed(
   db: PrismaClient,
@@ -65,23 +64,27 @@ export async function runSeed(
     await db.order.upsert({ where: { dsvOrderId }, create: { dsvOrderId, ...rest }, update: rest });
   }
 
-  // 2. API key "demo"
+  // 2. API key "demo". The non-secret prefix is stored whenever the plaintext is known.
   const existingKey = await db.apiKey.findFirst({ where: { name: 'demo' } });
   const apiKey: SeedResult['apiKey'] = { created: false };
   if (env.SEED_API_KEY) {
     const hash = hashApiKey(env.SEED_API_KEY);
+    const prefix = keyPrefix(env.SEED_API_KEY);
     if (!existingKey) {
-      await db.apiKey.create({ data: { name: 'demo', hash } });
+      await db.apiKey.create({ data: { name: 'demo', hash, prefix } });
       apiKey.created = true;
-    } else if (existingKey.hash !== hash || existingKey.revokedAt) {
-      await db.apiKey.update({ where: { id: existingKey.id }, data: { hash, revokedAt: null } });
+    } else if (existingKey.hash !== hash || existingKey.revokedAt || existingKey.prefix !== prefix) {
+      await db.apiKey.update({ where: { id: existingKey.id }, data: { hash, prefix, revokedAt: null } });
     }
   } else if (!existingKey) {
-    const plaintext = `cmr_${randomBytes(24).toString('base64url')}`;
-    await db.apiKey.create({ data: { name: 'demo', hash: hashApiKey(plaintext) } });
+    const generated = generateApiKey();
+    await db.apiKey.create({ data: { name: 'demo', hash: generated.hash, prefix: generated.prefix } });
     apiKey.created = true;
-    apiKey.generatedPlaintext = plaintext;
+    apiKey.generatedPlaintext = generated.key;
   }
+
+  // Records captured before Phase 2 get their order's podStatus (idempotent, runs on every deploy start).
+  await backfillPodStatus(db);
 
   // 3. office users
   const users: SeedResult['users'] = [];
