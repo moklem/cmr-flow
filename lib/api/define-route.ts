@@ -1,6 +1,7 @@
 import type { ZodType } from 'zod';
 import { ApiError, errorResponse } from '@/lib/api/errors';
 import { assertSameOrigin } from '@/lib/auth/csrf';
+import { requireApiKey, type ApiKeyIdentity } from '@/lib/api/v1/auth';
 import { requireOfficeUser } from '@/lib/auth/guard';
 import type { SessionUser } from '@/lib/auth/session';
 import { env } from '@/lib/env';
@@ -8,7 +9,7 @@ import { log } from '@/lib/log';
 
 type RouteContext = { params?: Promise<Record<string, string>> };
 
-export type AuthMode = 'none' | 'office' | 'office:admin';
+export type AuthMode = 'none' | 'office' | 'office:admin' | 'api';
 
 export type RouteOptions<P, Q, B, A extends AuthMode = 'none'> = {
   params?: ZodType<P>;
@@ -17,7 +18,8 @@ export type RouteOptions<P, Q, B, A extends AuthMode = 'none'> = {
   body?: ZodType<B>;
   /**
    * 'none' = public (field routes use their own tokens); 'office' = valid back-office session
-   * (clerk or admin); 'office:admin' = admin only. The session user is passed to the handler.
+   * (clerk or admin); 'office:admin' = admin only (the session user is passed to the handler);
+   * 'api' = Bearer API key from the Authorization header (the key {id, name} is passed to the handler).
    */
   auth?: A;
   /** For POST/PUT/PATCH/DELETE: require the Origin header to equal the APP_BASE_URL origin. */
@@ -30,7 +32,9 @@ export type HandlerArgs<P, Q, B, A extends AuthMode = 'none'> = {
   query: Q;
   body: B;
   /** Set when `auth` is 'office' or 'office:admin'. */
-  user: A extends 'none' ? undefined : SessionUser;
+  user: A extends 'office' | 'office:admin' ? SessionUser : undefined;
+  /** Set when `auth` is 'api'. */
+  apiKey: A extends 'api' ? ApiKeyIdentity : undefined;
 };
 
 /**
@@ -44,10 +48,13 @@ export function defineRoute<P = Record<string, string>, Q = undefined, B = undef
   return async (request: Request, ctx: RouteContext = {}): Promise<Response> => {
     const started = Date.now();
     try {
-      if (options.csrf) assertSameOrigin(request, env.APP_BASE_URL);
+      // The API mode has no ambient credential (no cookie is read), so there is nothing to forge: no Origin check.
+      if (options.csrf && options.auth !== 'api') assertSameOrigin(request, env.APP_BASE_URL);
       let user: SessionUser | undefined;
+      let apiKey: ApiKeyIdentity | undefined;
       if (options.auth === 'office') user = await requireOfficeUser(request, 'clerk');
       else if (options.auth === 'office:admin') user = await requireOfficeUser(request, 'admin');
+      else if (options.auth === 'api') apiKey = await requireApiKey(request);
 
       const rawParams = ctx.params ? await ctx.params : {};
       const params = (options.params ? options.params.parse(rawParams) : rawParams) as P;
@@ -66,7 +73,14 @@ export function defineRoute<P = Record<string, string>, Q = undefined, B = undef
         }
         body = options.body.parse(raw);
       }
-      const res = await handler({ request, params, query, body, user: user as HandlerArgs<P, Q, B, A>['user'] });
+      const res = await handler({
+        request,
+        params,
+        query,
+        body,
+        user: user as HandlerArgs<P, Q, B, A>['user'],
+        apiKey: apiKey as HandlerArgs<P, Q, B, A>['apiKey'],
+      });
       log.debug({ path: new URL(request.url).pathname, status: res.status, ms: Date.now() - started }, 'route');
       return res;
     } catch (err) {
