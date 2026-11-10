@@ -1,0 +1,97 @@
+{
+  "geocoding": {
+    "version": "0.2",
+    "attribution": "https://openrouteservice.org/terms-of-service/#attribution-geocode",
+    "query": {
+      "parsed_text": {
+        "city": "poznań",
+        "postalcode": "61-001",
+        "country": "POL",
+        "housenumber": "4",
+        "street": "ulica Magazynowa"
+      },
+      "size": 1,
+      "private": false,
+      "lang": {
+        "name": "English",
+        "iso6391": "en",
+        "iso6393": "eng",
+        "via": "default",
+        "defaulted": true
+      },
+      "querySize": 20
+    },
+    "warnings": [
+      "invalid language provided via header"
+    ],
+    "engine": {
+      "name": "Pelias",
+      "author": "Mapzen",
+      "version": "1.0"
+    },
+    "timestamp": 1794292843424
+  },
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.916073,
+          52.396172
+        ]
+      },
+      "properties": {
+        "id": "101752223",
+        "gid": "whosonfirst:locality:101752223",
+        "layer": "locality",
+        "source": "whosonfirst",
+        "source_id": "101752223",
+        "name": "Poznan",
+        "confidence": 0.6,
+        "match_type": "fallback",
+        "accuracy": "centroid",
+        "country": "Poland",
+        "country_gid": "whosonfirst:country:85633723",
+        "country_a": "POL",
+        "region": "Greater Poland",
+        "region_gid": "whosonfirst:region:85687323",
+        "region_a": "WP",
+        "county": "Poznan",
+        "county_gid": "whosonfirst:county:102079921",
+        "localadmin": "Poznań",
+        "localadmin_gid": "whosonfirst:localadmin:1125294929",
+        "locality": "Poznan",
+        "locality_gid": "whosonfirst:locality:101752223",
+        "continent": "Europe",
+        "continent_gid": "whosonfirst:continent:102191581",
+        "label": "Poznan, WP, Poland",
+        "addendum": {
+          "concordances": {
+            "fct:id": "02447358-8f76-11e1-848f-cfd5bf3ef515",
+            "gn:id": 3088171,
+            "gp:id": 29397164,
+            "loc:id": "n80009830",
+            "pl-gugik:jpt_kod_je": "306401_1",
+            "qs_pg:id": 352950,
+            "wd:id": "Q268",
+            "wk:page": "Poznań"
+          }
+        }
+      },
+      "bbox": [
+        16.731587783,
+        52.29192544,
+        17.071706397,
+        52.509327871
+      ]
+    }
+  ],
+  "bbox": [
+    16.731587783,
+    52.29192544,
+    17.071706397,
+    52.509327871
+  ]
+}

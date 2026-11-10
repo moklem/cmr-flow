@@ -1,0 +1,75 @@
+{
+  "geocoding": {
+    "version": "0.2",
+    "attribution": "https://openrouteservice.org/terms-of-service/#attribution-geocode",
+    "query": {
+      "parsed_text": {
+        "city": "antwerp",
+        "postalcode": "2030",
+        "country": "BEL",
+        "housenumber": "21",
+        "street": "Havenlaan"
+      },
+      "size": 1,
+      "private": false,
+      "lang": {
+        "name": "English",
+        "iso6391": "en",
+        "iso6393": "eng",
+        "via": "default",
+        "defaulted": true
+      },
+      "querySize": 20
+    },
+    "warnings": [
+      "invalid language provided via header"
+    ],
+    "engine": {
+      "name": "Pelias",
+      "author": "Mapzen",
+      "version": "1.0"
+    },
+    "timestamp": 1794292838861
+  },
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.5,
+          50.75
+        ]
+      },
+      "properties": {
+        "id": "2802361",
+        "gid": "geonames:country:2802361",
+        "layer": "country",
+        "source": "geonames",
+        "source_id": "2802361",
+        "name": "Belgium",
+        "confidence": 0.1,
+        "match_type": "fallback",
+        "accuracy": "centroid",
+        "country": "Belgium",
+        "country_gid": "whosonfirst:country:85632997",
+        "country_a": "BEL",
+        "continent": "Europe",
+        "continent_gid": "whosonfirst:continent:102191581",
+        "label": "Belgium",
+        "addendum": {
+          "geonames": {
+            "feature_code": "PCLI"
+          }
+        }
+      }
+    }
+  ],
+  "bbox": [
+    4.5,
+    50.75,
+    4.5,
+    50.75
+  ]
+}
