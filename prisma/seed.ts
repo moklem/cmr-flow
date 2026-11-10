@@ -115,6 +115,9 @@ export async function runSeed(
   if (!link) {
     link = await db.captureLink.create({ data: { token: newToken(), label: 'Demo dock' } });
     linkCreated = true;
+  } else if (link.revokedAt || link.expiresAt) {
+    // The demo works after every reset (D-15): a revoked or expired Demo dock is made usable again.
+    link = await db.captureLink.update({ where: { token: link.token }, data: { revokedAt: null, expiresAt: null } });
   }
 
   return {

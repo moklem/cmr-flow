@@ -8,6 +8,7 @@ import { attestationWireSchema } from '@/lib/cmr/attestation';
 import { createCmr } from '@/lib/cmr/service';
 import { acceptMockScenario } from '@/lib/extraction';
 import { prisma } from '@/lib/db';
+import { isCaptureLinkUsable } from '@/lib/office/capture-links';
 import { log, summarizeError } from '@/lib/log';
 import { MAX_PAGES, MAX_PAGE_BYTES, MAX_REQUEST_BYTES, readCappedBody, validatePage } from '@/lib/uploads/validate';
 import type { CaptureMoment } from '@/generated/prisma/enums';
@@ -93,9 +94,9 @@ export const POST = defineRoute({ auth: 'none' }, async ({ request }) => {
   }
   const link = await prisma.captureLink.findUnique({
     where: { token: headerToken },
-    select: { expiresAt: true, orderHint: true },
+    select: { expiresAt: true, revokedAt: true, orderHint: true },
   });
-  if (!link || (link.expiresAt && link.expiresAt.getTime() <= Date.now())) {
+  if (!link || !isCaptureLinkUsable(link)) {
     throw new ApiError(404, 'CAPTURE_LINK_INVALID', 'This capture link is not valid');
   }
 
