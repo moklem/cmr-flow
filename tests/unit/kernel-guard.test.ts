@@ -16,18 +16,24 @@ const ALLOWED = new Set([
   // seed writes Order, ApiKey, OfficeUser, CaptureLink only
   'prisma/seed.ts',
 ]);
+// Narrow per-file exceptions (T-02-33): the webhook dispatcher updates deliveries and logs attempts.
+// WebhookDelivery creates stay kernel-only, and WebhookAttempt writes are forbidden everywhere else.
+const DISPATCH_FILE = 'lib/webhooks/dispatch.ts';
+const DISPATCH_ALLOWED = /^(?:webhookDelivery \. ?(?:update|updateMany)|webhookAttempt \. ?create)$/;
 const SKIP_DIRS = new Set(['node_modules', '.next', 'generated']);
 const WRITES = 'create|createMany|createManyAndReturn|update|updateMany|upsert|delete|deleteMany';
 const FORBIDDEN = new RegExp(
-  `\\b(?:auditEvent|cmrVersion|fileRef|blob|webhookDelivery)\\s*\\.\\s*(?:${WRITES})\\b|\\bcmrRecord\\s*\\.\\s*(?:${WRITES})\\b`,
+  `\\b(?:auditEvent|cmrVersion|fileRef|blob|webhookDelivery|webhookAttempt)\\s*\\.\\s*(?:${WRITES})\\b|\\bcmrRecord\\s*\\.\\s*(?:${WRITES})\\b`,
   'g',
 );
 const STORAGE_PUT = /\bstorage\s*\.\s*put\b/;
 
-function scan(source: string): string[] {
+function scan(source: string, rel = ''): string[] {
   // strip comments first so explanatory text can neither trip nor hide the check
   const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-  return [...code.matchAll(FORBIDDEN)].map((m) => m[0].replace(/\s+/g, ' '));
+  const hits = [...code.matchAll(FORBIDDEN)].map((m) => m[0].replace(/\s+/g, ' '));
+  if (rel !== DISPATCH_FILE) return hits;
+  return hits.filter((h) => !DISPATCH_ALLOWED.test(h.replace(/\s*\.\s*/, ' . ')));
 }
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -54,7 +60,7 @@ function sources(): { rel: string; text: string }[] {
 
 describe('kernel single-writer guard', () => {
   it('no file outside the kernel creates history rows or writes CmrRecord', () => {
-    const offenders = sources().flatMap(({ rel, text }) => scan(text).map((hit) => `${rel}: ${hit}`));
+    const offenders = sources().flatMap(({ rel, text }) => scan(text, rel).map((hit) => `${rel}: ${hit}`));
     expect(offenders).toEqual([]);
   });
 
@@ -75,6 +81,12 @@ describe('kernel single-writer guard', () => {
     ]) {
       expect(scan(bad)).toHaveLength(1);
     }
+    // the dispatcher exception is narrow: updates and attempt creates only, and only in dispatch.ts
+    expect(scan('await db.webhookDelivery.updateMany(x); db.webhookAttempt.create(y); tx.webhookDelivery.update(z)', DISPATCH_FILE)).toHaveLength(0);
+    expect(scan('db.webhookDelivery.create(x)', DISPATCH_FILE)).toHaveLength(1);
+    expect(scan('db.webhookDelivery.delete(x)', DISPATCH_FILE)).toHaveLength(1);
+    expect(scan('db.webhookAttempt.update(x)', DISPATCH_FILE)).toHaveLength(1);
+    expect(scan('db.cmrRecord.update(x)', DISPATCH_FILE)).toHaveLength(1);
     expect(scan('await prisma.cmrRecord.findUnique({})')).toHaveLength(0);
     expect(scan('// tx.cmrRecord.update() is only allowed in the kernel')).toHaveLength(0);
     expect(scan('/* tx.auditEvent.create */ const a = 1;')).toHaveLength(0);
