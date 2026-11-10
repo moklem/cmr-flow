@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { iso2Schema } from '@/lib/route/schema';
 
-// Zod only (plus the zod-only route schema): no database, no env. No z.preprocess (wrong OpenAPI type).
+// Zod only (plus the zod-only route schema): no database, no env. No zod preprocess (wrong OpenAPI type).
 // POST /orders is an upsert with full-replace semantics: optional fields that are left out are
 // cleared, dangerousGoods defaults to false and consigneeAcceptsDigital to true. podStatus is never
 // an input; it is derived from the linked delivery proofs (FR-X-02).

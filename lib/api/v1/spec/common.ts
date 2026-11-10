@@ -12,7 +12,7 @@ export const errorBodySchema = z.object({
   }),
 });
 
-/** Query fragments shared by paged lists. No z.preprocess: it renders a wrong OpenAPI type. */
+/** Query fragments shared by paged lists. No zod preprocess: it renders a wrong OpenAPI type. */
 export const cursorQuerySchema = {
   limit: z.coerce.number().int().min(1).max(100).default(50),
   cursor: z.string().min(1).max(500).optional(),
