@@ -20,7 +20,9 @@ export async function createRecordInReview(
   request: APIRequestContext,
   scenario: string,
   actorName = 'Review Test Driver',
+  opts: { moment?: 'delivery_pod' | 'pickup' | 'terminal_arrival' } = {},
 ): Promise<ReviewRecord> {
+  const moment = opts.moment ?? 'delivery_pod';
   const { captureToken } = JSON.parse(readFileSync(path.resolve('tests/e2e/.state.json'), 'utf8')) as {
     captureToken: string;
   };
@@ -33,11 +35,11 @@ export async function createRecordInReview(
     multipart: {
       captureKey: randomUUID(),
       captureToken,
-      moment: 'delivery_pod',
+      moment,
       actorName,
       deviceId: 'e2e-review-device',
       locale: 'en',
-      attestation: JSON.stringify({ qualityOk: true, signed: true, moment: 'delivery_pod', at: new Date().toISOString() }),
+      attestation: JSON.stringify({ qualityOk: true, signed: true, moment, at: new Date().toISOString() }),
       mockScenario: scenario,
       pageSha256: createHash('sha256').update(bytes).digest('hex'),
       pages: { name: 'review.jpg', mimeType: 'image/jpeg', buffer: bytes },
