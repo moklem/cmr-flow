@@ -8,6 +8,7 @@ import { FlagsTab, type StoredFlag } from '@/components/office/FlagsTab';
 import { OrderPanel, type Candidate, type MatchStatusName } from '@/components/office/OrderPanel';
 import { PageImages } from '@/components/office/PageImages';
 import { RecordHeader } from '@/components/office/RecordHeader';
+import { RouteTab } from '@/components/office/RouteTab';
 import type { ReviewStatusName } from '@/components/office/StatusChip';
 import { VersionsTab } from '@/components/office/VersionsTab';
 import { requireOfficePage } from '@/lib/auth/dal';
@@ -36,6 +37,7 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
   await requireOfficePage('clerk');
   const { id } = await params;
   const t = await getTranslations('office');
+  const tr = await getTranslations('route');
   const format = await getFormatter();
 
   const record = await prisma.cmrRecord.findUnique({
@@ -64,6 +66,8 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
       matchScore: true,
       matchCandidates: true,
       orderId: true,
+      routeCheck: true,
+      routeVerdict: true,
       files: {
         where: { kind: 'ORIGINAL_PAGE' },
         orderBy: { page: 'asc' },
@@ -181,6 +185,11 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
       label: t('record.tabs.flags'),
       count: flags.length,
       panel: <FlagsTab flags={flags} />,
+    },
+    {
+      id: 'route',
+      label: tr('tab.label'),
+      panel: <RouteTab cmrId={record.id} routeCheck={record.routeCheck} linkedToOrder={record.orderId !== null} />,
     },
     { id: 'versions', label: t('record.tabs.versions'), panel: <VersionsTab versions={versions} /> },
     { id: 'audit', label: t('record.tabs.audit'), panel: <AuditTab verdict={verdict} events={history} /> },
