@@ -140,5 +140,15 @@ test.describe('route check tab', () => {
     await expect(page.getByTestId('route-advisory')).toContainText('Unverbindliche Einschätzung, keine Rechtsberatung');
     await expect(page.getByTestId('route-verdict')).toContainText('Ein Papier-CMR ist nötig');
     await page.context().addCookies([{ name: 'NEXT_LOCALE', value: 'en', url: ORIGIN }]);
+
+    // Leave the shared database clean: a non-rejected clean POD of order 100002 would make the next
+    // one (office-review, scan-pod-clean) a DUPLICATE_SUSPECTED (FR-X-04). Rejected records are no duplicates.
+    for (const rec of [recA, recB]) {
+      const res = await page.request.post(`/api/internal/office/cmrs/${rec.id}/reject`, {
+        data: { reason: 'e2e cleanup after the route tab check' },
+        headers: { origin: ORIGIN },
+      });
+      expect(res.status()).toBe(200);
+    }
   });
 });

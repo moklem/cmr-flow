@@ -144,6 +144,11 @@ test.describe('scan POD: clean, approved by a clerk', () => {
       expect(after.hooks.filter((e) => e === 'cmr.approved')).toHaveLength(1);
     } finally {
       await withDb(async (db) => {
+        // Attempt rows (Phase 2, one per delivery attempt) reference the delivery.
+        await db.query(
+          'DELETE FROM "WebhookAttempt" WHERE "deliveryId" IN (SELECT id FROM "WebhookDelivery" WHERE "subscriptionId" = $1)',
+          [subId],
+        );
         await db.query('DELETE FROM "WebhookDelivery" WHERE "subscriptionId" = $1', [subId]);
         await db.query('DELETE FROM "WebhookSubscription" WHERE id = $1', [subId]);
       });

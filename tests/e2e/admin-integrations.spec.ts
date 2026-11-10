@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createRecordInReview } from './helpers/force-review';
+import { rejectAsClerk } from './helpers/office-actions';
 import { E2E_ADMIN, E2E_CLERK } from './office-users';
 
 // The office is a desktop surface (min viewport 1024 x 768). e2e runs NODE_ENV=production, so the
@@ -98,7 +99,7 @@ test.describe('integrations admin page (D-10)', () => {
     await expect(hookRow).toContainText('cmr.captured');
 
     // --- Delivery log: a capture fires cmr.captured, the host does not resolve ----------------
-    await createRecordInReview(request, 'pod-clean-100002');
+    const captured = await createRecordInReview(request, 'pod-clean-100002');
     const deliveryRow = page
       .getByTestId('delivery-row')
       .filter({ hasText: 'cmr.captured' })
@@ -126,5 +127,9 @@ test.describe('integrations admin page (D-10)', () => {
     await hookRow.getByRole('button', { name: `Delete webhook ${hookUrl}` }).click();
     await hookRow.getByRole('button', { name: 'Yes, delete' }).click();
     await expect(page.getByTestId('webhook-row').filter({ hasText: hookUrl })).toHaveCount(0);
+
+    // Leave the shared database clean: a non-rejected clean POD of order 100002 would make the next one
+    // (office-review, scan-pod-clean) a DUPLICATE_SUSPECTED (FR-X-04). Rejected records are no duplicates.
+    await rejectAsClerk(request, captured.id, 'e2e cleanup after the delivery log check');
   });
 });

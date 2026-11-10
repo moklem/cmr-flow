@@ -22,18 +22,40 @@ type ApiError = { error: { code: string; message: string } };
 const uniqueOrderId = () => `DSV-E2E-${randomBytes(4).toString('hex')}`;
 
 /**
- * A fresh order shaped like the seeded order 100002 (the mock scenario `pod-clean-100002` matches it
- * without a data mismatch), with its own id. Nulls of the read model are dropped for the strict write schema.
+ * A fresh order with invented, deliberately different parties, places and plates. It must not resemble a
+ * seeded order: the matcher ranks every order by similarity, so a look-alike would change the suggestion
+ * that other specs expect for the seeded ones (the e2e database is shared by all specs).
  */
 async function createOrder(request: APIRequestContext, dsvOrderId: string): Promise<ApiOrder> {
-  const source = await request.get('/api/v1/orders/DSV-RD-2026-100002', { headers: AUTH });
-  expect(source.status()).toBe(200);
-  const body = (await source.json()) as Record<string, unknown>;
-  const write: Record<string, unknown> = { dsvOrderId };
-  for (const [k, v] of Object.entries(body)) {
-    if (k === 'dsvOrderId' || k === 'podStatus' || k === 'cmrIds' || v === null) continue;
-    write[k] = v;
-  }
+  const party = (name: string, city: string, countryIso2: string) => ({
+    name,
+    address: 'Probe Allee 1',
+    postcode: '00000',
+    city,
+    countryIso2,
+  });
+  const write = {
+    dsvOrderId,
+    sender: party('Zyx Contract Probe Sender BV', 'Rotterdam', 'NL'),
+    consignee: party('Qwv Contract Probe Receiver Sp. z o.o.', 'Gdansk', 'PL'),
+    carrier: party('Jkl Contract Probe Haulage GmbH', 'Bremen', 'DE'),
+    takingOverPlace: party('Zyx Contract Probe Sender BV', 'Rotterdam', 'NL'),
+    deliveryPlace: party('Qwv Contract Probe Receiver Sp. z o.o.', 'Gdansk', 'PL'),
+    plannedPickupDate: new Date().toISOString(),
+    goods: [
+      {
+        marks: 'ZQ 1-2',
+        packages: 2,
+        packing: 'pallets',
+        nature: 'Probe goods',
+        grossWeightKg: 100,
+      },
+    ],
+    tractorPlate: 'ZQ-PR 001',
+    trailerPlate: 'ZQ-PR 002',
+    dangerousGoods: false,
+    consigneeAcceptsDigital: true,
+  };
   const created = await request.post('/api/v1/orders', { headers: AUTH, data: write });
   expect(created.status(), await created.text()).toBe(201);
   const order = (await created.json()) as ApiOrder;
@@ -46,13 +68,19 @@ async function createOrder(request: APIRequestContext, dsvOrderId: string): Prom
 }
 
 /** Links a record to an order the way a clerk does (hand link overrides any automatic match). */
-async function linkAsClerk(request: APIRequestContext, rec: ReviewRecord, dsvOrderId: string): Promise<void> {
+async function linkAsClerk(
+  request: APIRequestContext,
+  rec: ReviewRecord,
+  dsvOrderId: string,
+): Promise<void> {
   const login = await request.post('/api/internal/office/login', {
     data: { username: E2E_CLERK.username, password: E2E_CLERK.password },
     headers: { origin: ORIGIN },
   });
   expect(login.status()).toBe(200);
-  const search = await request.get(`/api/internal/office/orders?q=${encodeURIComponent(dsvOrderId)}`);
+  const search = await request.get(
+    `/api/internal/office/orders?q=${encodeURIComponent(dsvOrderId)}`,
+  );
   expect(search.status()).toBe(200);
   const hits = (await search.json()) as { id: string; dsvOrderId: string }[];
   const hit = hits.find((h) => h.dsvOrderId === dsvOrderId);
@@ -62,6 +90,22 @@ async function linkAsClerk(request: APIRequestContext, rec: ReviewRecord, dsvOrd
     headers: { origin: ORIGIN },
   });
   expect(res.status(), await res.text()).toBe(200);
+}
+
+/**
+ * Leaves the shared e2e database as other specs expect it: the records created here carry the printed
+ * reference of the seeded orders (for example DSV-RD-2026-100002), and a non-rejected earlier record with
+ * the same reference and moment makes the next clean POD a DUPLICATE_SUSPECTED. A rejected record is
+ * neither a duplicate nor an open review item (inbox KPI), so every record of a test is rejected at the end.
+ */
+async function rejectAll(request: APIRequestContext, recs: readonly ReviewRecord[]): Promise<void> {
+  for (const rec of recs) {
+    const res = await request.post(`/api/v1/cmrs/${rec.id}/reject`, {
+      headers: AUTH,
+      data: { reason: 'e2e cleanup after the API contract check' },
+    });
+    expect(res.status(), await res.text()).toBe(200);
+  }
 }
 
 async function getOrder(request: APIRequestContext, dsvOrderId: string): Promise<ApiOrder> {
@@ -93,69 +137,114 @@ test.describe('API v1 with the seeded demo key', () => {
     expect(wrongKey.status()).toBe(401);
   });
 
-  test('a record in review is readable through the feed and the record endpoints, with no private keys', async ({ request }) => {
+  test('a record in review is readable through the feed and the record endpoints, with no private keys', async ({
+    request,
+  }) => {
     test.setTimeout(120_000);
     const dsvOrderId = uniqueOrderId();
     await createOrder(request, dsvOrderId);
     const first = await createRecordInReview(request, 'pod-clean-100002');
     const second = await createRecordInReview(request, 'pod-reservations-100008');
-    await linkAsClerk(request, first, dsvOrderId);
-    await linkAsClerk(request, second, dsvOrderId);
+    try {
+      await linkAsClerk(request, first, dsvOrderId);
+      await linkAsClerk(request, second, dsvOrderId);
 
-    const feed = await request.get(`/api/v1/cmrs?status=NEEDS_REVIEW&dsvOrderId=${dsvOrderId}`, { headers: AUTH });
-    expect(feed.status()).toBe(200);
-    const list = (await feed.json()) as { items: { id: string; status: string; dsvOrderId: string }[]; nextCursor: string | null };
-    expect(list.items.map((i) => i.id).sort()).toEqual([first.id, second.id].sort());
-    for (const item of list.items) {
-      expect(item.status).toBe('NEEDS_REVIEW');
-      expect(item.dsvOrderId).toBe(dsvOrderId);
+      const feed = await request.get(`/api/v1/cmrs?status=NEEDS_REVIEW&dsvOrderId=${dsvOrderId}`, {
+        headers: AUTH,
+      });
+      expect(feed.status()).toBe(200);
+      const list = (await feed.json()) as {
+        items: { id: string; status: string; dsvOrderId: string }[];
+        nextCursor: string | null;
+      };
+      expect(list.items.map((i) => i.id).sort()).toEqual([first.id, second.id].sort());
+      for (const item of list.items) {
+        expect(item.status).toBe('NEEDS_REVIEW');
+        expect(item.dsvOrderId).toBe(dsvOrderId);
+      }
+
+      // Paging with limit=1 walks two different items.
+      const page1 = await request.get(`/api/v1/cmrs?dsvOrderId=${dsvOrderId}&limit=1`, {
+        headers: AUTH,
+      });
+      const p1 = (await page1.json()) as { items: { id: string }[]; nextCursor: string | null };
+      expect(p1.items).toHaveLength(1);
+      expect(p1.nextCursor).toBeTruthy();
+      const page2 = await request.get(
+        `/api/v1/cmrs?dsvOrderId=${dsvOrderId}&limit=1&cursor=${encodeURIComponent(p1.nextCursor!)}`,
+        {
+          headers: AUTH,
+        },
+      );
+      const p2 = (await page2.json()) as { items: { id: string }[] };
+      expect(p2.items).toHaveLength(1);
+      expect(p2.items[0]!.id).not.toBe(p1.items[0]!.id);
+
+      const one = await request.get(`/api/v1/cmrs/${first.id}`, { headers: AUTH });
+      expect(one.status()).toBe(200);
+      const cmr = (await one.json()) as Record<string, unknown>;
+      expect(cmr).toMatchObject({ id: first.id, status: 'NEEDS_REVIEW', dsvOrderId });
+      expect(cmr.fields).toBeTruthy();
+      expect(Array.isArray(cmr.flags)).toBe(true);
+      expect('routeCheck' in cmr).toBe(true);
+      expect(typeof cmr.headHash).toBe('string');
+      expect(typeof cmr.headSeq).toBe('number');
+      // Allow-list: none of the private keys of the record projection leaves the API.
+      // (`fields.meta` is a legitimate CMR field group, so only the top level is compared with the allow-list.)
+      expect(Object.keys(cmr).sort()).toEqual(
+        [
+          'id',
+          'publicId',
+          'origin',
+          'stage',
+          'status',
+          'captureMoment',
+          'dsvOrderId',
+          'matchStatus',
+          'matchScore',
+          'flagCodes',
+          'routeVerdict',
+          'currentVersion',
+          'capturedAt',
+          'decidedAt',
+          'updatedAt',
+          'fields',
+          'flags',
+          'routeCheck',
+          'match',
+          'dataHash',
+          'headSeq',
+          'headHash',
+          'files',
+        ].sort(),
+      );
+      const text = JSON.stringify(cmr);
+      for (const key of [
+        'statusToken',
+        'captureLinkToken',
+        'actorName',
+        'deviceId',
+        'attestation',
+        'contact',
+      ]) {
+        expect(text, `private key ${key} must not be in the record JSON`).not.toContain(`"${key}"`);
+      }
+
+      const verify = await request.get(`/api/v1/cmrs/${first.id}/verify`, { headers: AUTH });
+      expect(verify.status()).toBe(200);
+      expect(((await verify.json()) as { valid: boolean }).valid).toBe(true);
+
+      const missing = await request.get('/api/v1/cmrs/does-not-exist', { headers: AUTH });
+      expect(missing.status()).toBe(404);
+      expect(((await missing.json()) as ApiError).error.code).toBe('NOT_FOUND');
+    } finally {
+      await rejectAll(request, [first, second]);
     }
-
-    // Paging with limit=1 walks two different items.
-    const page1 = await request.get(`/api/v1/cmrs?dsvOrderId=${dsvOrderId}&limit=1`, { headers: AUTH });
-    const p1 = (await page1.json()) as { items: { id: string }[]; nextCursor: string | null };
-    expect(p1.items).toHaveLength(1);
-    expect(p1.nextCursor).toBeTruthy();
-    const page2 = await request.get(`/api/v1/cmrs?dsvOrderId=${dsvOrderId}&limit=1&cursor=${encodeURIComponent(p1.nextCursor!)}`, {
-      headers: AUTH,
-    });
-    const p2 = (await page2.json()) as { items: { id: string }[] };
-    expect(p2.items).toHaveLength(1);
-    expect(p2.items[0]!.id).not.toBe(p1.items[0]!.id);
-
-    const one = await request.get(`/api/v1/cmrs/${first.id}`, { headers: AUTH });
-    expect(one.status()).toBe(200);
-    const cmr = (await one.json()) as Record<string, unknown>;
-    expect(cmr).toMatchObject({ id: first.id, status: 'NEEDS_REVIEW', dsvOrderId });
-    expect(cmr.fields).toBeTruthy();
-    expect(Array.isArray(cmr.flags)).toBe(true);
-    expect('routeCheck' in cmr).toBe(true);
-    expect(typeof cmr.headHash).toBe('string');
-    expect(typeof cmr.headSeq).toBe('number');
-    // Allow-list: none of the private keys of the record projection leaves the API.
-    // (`fields.meta` is a legitimate CMR field group, so only the top level is compared with the allow-list.)
-    expect(Object.keys(cmr).sort()).toEqual(
-      [
-        'id', 'publicId', 'origin', 'stage', 'status', 'captureMoment', 'dsvOrderId', 'matchStatus', 'matchScore',
-        'flagCodes', 'routeVerdict', 'currentVersion', 'capturedAt', 'decidedAt', 'updatedAt', 'fields', 'flags',
-        'routeCheck', 'match', 'dataHash', 'headSeq', 'headHash', 'files',
-      ].sort(),
-    );
-    const text = JSON.stringify(cmr);
-    for (const key of ['statusToken', 'captureLinkToken', 'actorName', 'deviceId', 'attestation', 'contact']) {
-      expect(text, `private key ${key} must not be in the record JSON`).not.toContain(`"${key}"`);
-    }
-
-    const verify = await request.get(`/api/v1/cmrs/${first.id}/verify`, { headers: AUTH });
-    expect(verify.status()).toBe(200);
-    expect(((await verify.json()) as { valid: boolean }).valid).toBe(true);
-
-    const missing = await request.get('/api/v1/cmrs/does-not-exist', { headers: AUTH });
-    expect(missing.status()).toBe(404);
-    expect(((await missing.json()) as ApiError).error.code).toBe('NOT_FOUND');
   });
 
-  test('approve: blocking flags refuse, a clean delivery proof sets podStatus APPROVED, a pickup does not', async ({ request }) => {
+  test('approve: blocking flags refuse, a clean delivery proof sets podStatus APPROVED, a pickup does not', async ({
+    request,
+  }) => {
     test.setTimeout(180_000);
     const orderA = uniqueOrderId();
     const orderB = uniqueOrderId();
@@ -164,33 +253,51 @@ test.describe('API v1 with the seeded demo key', () => {
 
     // The unsigned proof carries the blocking flag POD_INCOMPLETE.
     const blocked = await createRecordInReview(request, 'pod-unsigned-100004');
-    const refused = await request.post(`/api/v1/cmrs/${blocked.id}/approve`, { headers: AUTH, data: {} });
-    expect(refused.status()).toBe(422);
-    expect(((await refused.json()) as ApiError).error.code).toBe('BLOCKING_FLAGS');
+    const created: ReviewRecord[] = [blocked];
+    try {
+      const refused = await request.post(`/api/v1/cmrs/${blocked.id}/approve`, {
+        headers: AUTH,
+        data: {},
+      });
+      expect(refused.status()).toBe(422);
+      expect(((await refused.json()) as ApiError).error.code).toBe('BLOCKING_FLAGS');
 
-    // A clean delivery proof linked to fresh order A.
-    const pod = await createRecordInReview(request, 'pod-clean-100002');
-    await linkAsClerk(request, pod, orderA);
-    const beforeA = await getOrder(request, orderA);
-    expect(['NONE', 'CAPTURED']).toContain(beforeA.podStatus);
-    const approvedPod = await request.post(`/api/v1/cmrs/${pod.id}/approve`, { headers: AUTH, data: { note: 'e2e approve' } });
-    expect(approvedPod.status(), await approvedPod.text()).toBe(200);
-    expect(((await approvedPod.json()) as { status: string }).status).toBe('APPROVED');
-    const afterA = await getOrder(request, orderA);
-    expect(afterA.podStatus).toBe('APPROVED');
-    expect(afterA.podStatus).not.toBe(beforeA.podStatus);
-    expect(afterA.cmrIds).toContain(pod.id);
+      // A clean delivery proof linked to fresh order A.
+      const pod = await createRecordInReview(request, 'pod-clean-100002');
+      created.push(pod);
+      await linkAsClerk(request, pod, orderA);
+      const beforeA = await getOrder(request, orderA);
+      expect(['NONE', 'CAPTURED']).toContain(beforeA.podStatus);
+      const approvedPod = await request.post(`/api/v1/cmrs/${pod.id}/approve`, {
+        headers: AUTH,
+        data: { note: 'e2e approve' },
+      });
+      expect(approvedPod.status(), await approvedPod.text()).toBe(200);
+      expect(((await approvedPod.json()) as { status: string }).status).toBe('APPROVED');
+      const afterA = await getOrder(request, orderA);
+      expect(afterA.podStatus).toBe('APPROVED');
+      expect(afterA.podStatus).not.toBe(beforeA.podStatus);
+      expect(afterA.cmrIds).toContain(pod.id);
 
-    // A pickup record linked to fresh order B is approved, but never sets the proof of delivery.
-    const pickup = await createRecordInReview(request, 'pod-clean-100002', 'Review Test Driver', { moment: 'pickup' });
-    await linkAsClerk(request, pickup, orderB);
-    const beforeB = await getOrder(request, orderB);
-    const approvedPickup = await request.post(`/api/v1/cmrs/${pickup.id}/approve`, { headers: AUTH, data: {} });
-    expect(approvedPickup.status(), await approvedPickup.text()).toBe(200);
-    expect(((await approvedPickup.json()) as { status: string }).status).toBe('APPROVED');
-    const afterB = await getOrder(request, orderB);
-    expect(afterB.podStatus).toBe(beforeB.podStatus);
-    expect(afterB.podStatus).not.toBe('APPROVED');
+      // A pickup record linked to fresh order B is approved, but never sets the proof of delivery.
+      const pickup = await createRecordInReview(request, 'pod-clean-100002', 'Review Test Driver', {
+        moment: 'pickup',
+      });
+      created.push(pickup);
+      await linkAsClerk(request, pickup, orderB);
+      const beforeB = await getOrder(request, orderB);
+      const approvedPickup = await request.post(`/api/v1/cmrs/${pickup.id}/approve`, {
+        headers: AUTH,
+        data: {},
+      });
+      expect(approvedPickup.status(), await approvedPickup.text()).toBe(200);
+      expect(((await approvedPickup.json()) as { status: string }).status).toBe('APPROVED');
+      const afterB = await getOrder(request, orderB);
+      expect(afterB.podStatus).toBe(beforeB.podStatus);
+      expect(afterB.podStatus).not.toBe('APPROVED');
+    } finally {
+      await rejectAll(request, created);
+    }
   });
 
   test('reject needs a reason and records the decision', async ({ request }) => {
@@ -198,20 +305,31 @@ test.describe('API v1 with the seeded demo key', () => {
     const rec = await createRecordInReview(request, 'pod-reservations-100008');
 
     // A missing or too short reason is refused at the API boundary (400, nothing is written).
-    const noReason = await request.post(`/api/v1/cmrs/${rec.id}/reject`, { headers: AUTH, data: {} });
+    const noReason = await request.post(`/api/v1/cmrs/${rec.id}/reject`, {
+      headers: AUTH,
+      data: {},
+    });
     expect(noReason.status()).toBe(400);
     expect(((await noReason.json()) as ApiError).error.code).toBe('VALIDATION_ERROR');
-    const short = await request.post(`/api/v1/cmrs/${rec.id}/reject`, { headers: AUTH, data: { reason: ' a ' } });
+    const short = await request.post(`/api/v1/cmrs/${rec.id}/reject`, {
+      headers: AUTH,
+      data: { reason: ' a ' },
+    });
     expect(short.status()).toBe(400);
     const stillReview = await request.get(`/api/v1/cmrs/${rec.id}`, { headers: AUTH });
     expect(((await stillReview.json()) as { status: string }).status).toBe('NEEDS_REVIEW');
 
-    const rejected = await request.post(`/api/v1/cmrs/${rec.id}/reject`, { headers: AUTH, data: { reason: 'Photo shows another shipment' } });
+    const rejected = await request.post(`/api/v1/cmrs/${rec.id}/reject`, {
+      headers: AUTH,
+      data: { reason: 'Photo shows another shipment' },
+    });
     expect(rejected.status()).toBe(200);
     expect(((await rejected.json()) as { status: string }).status).toBe('REJECTED');
   });
 
-  test('stateless route check, planned endpoints and the webhook target guard', async ({ request }) => {
+  test('stateless route check, planned endpoints and the webhook target guard', async ({
+    request,
+  }) => {
     const check = await request.post('/api/v1/route-check', {
       headers: AUTH,
       data: {
@@ -249,7 +367,10 @@ test.describe('API v1 with the seeded demo key', () => {
     expect(((await unknownCountry.json()) as ApiError).error.code).toBe('UNKNOWN_COUNTRY');
 
     // Module A endpoints are planned: authenticated, then 501 in the standard error shape.
-    const create = await request.post('/api/v1/cmrs', { headers: AUTH, data: { dsvOrderId: 'DSV-RD-2026-100001' } });
+    const create = await request.post('/api/v1/cmrs', {
+      headers: AUTH,
+      data: { dsvOrderId: 'DSV-RD-2026-100001' },
+    });
     expect(create.status()).toBe(501);
     expect(((await create.json()) as ApiError).error.code).toBe('NOT_IMPLEMENTED');
     const pdf = await request.get('/api/v1/cmrs/anything/pdf', { headers: AUTH });

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createRecordInReview } from './helpers/force-review';
+import { rejectAsClerk } from './helpers/office-actions';
 import { E2E_ADMIN, E2E_CLERK } from './office-users';
 
 // The office is a desktop surface (min viewport 1024 x 768).
@@ -88,5 +89,7 @@ test.describe('capture QR codes and the printable sheet', () => {
     const dt = page.getByText('Capture point', { exact: true });
     await expect(dt).toBeVisible();
     await expect(dt.locator('xpath=following-sibling::dd[1]')).toHaveText('E2E dock');
+    // A non-rejected clean POD of order 100002 would make later clean PODs DUPLICATE_SUSPECTED (FR-X-04).
+    await rejectAsClerk(request, record.id, 'e2e cleanup after the capture point check');
   });
 });
