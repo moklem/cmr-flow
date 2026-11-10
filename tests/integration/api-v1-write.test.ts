@@ -7,6 +7,9 @@ import { createCmr, mutate } from '@/lib/cmr/service';
 import { generateApiKey } from '@/lib/api/v1/keys';
 import { POST as POST_APPROVE } from '@/app/api/v1/cmrs/[id]/approve/route';
 import { POST as POST_REJECT } from '@/app/api/v1/cmrs/[id]/reject/route';
+import { POST as POST_ORDER } from '@/app/api/v1/orders/route';
+import { POST as POST_CMRS } from '@/app/api/v1/cmrs/route';
+import { GET as GET_PDF } from '@/app/api/v1/cmrs/[id]/pdf/route';
 import { captureInput, TEST_URL } from './helpers';
 
 // FR-API-02, D-13, D-22: the write side of /api/v1 (approve, reject, order upsert, 501 stubs).
@@ -117,6 +120,11 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  const upserted = await db.order.findMany({
+    where: { dsvOrderId: { startsWith: `UP-${suffix}` } },
+    select: { id: true },
+  });
+  orderIds.push(...upserted.map((o) => o.id));
   await db.cmrRecord.updateMany({ where: { orderId: { in: orderIds } }, data: { orderId: null } });
   await db.order.deleteMany({ where: { id: { in: orderIds } } });
   await db.apiKey.deleteMany({ where: { id: keyId } });
@@ -267,5 +275,155 @@ describe('POST /api/v1/cmrs/{id}/reject', () => {
     const ev = await db.auditEvent.findFirstOrThrow({ where: { cmrId: rec.id, type: 'rejected' } });
     expect(ev.actor).toMatchObject({ kind: 'api_client' });
     expect(ev.payload).toMatchObject({ by: 'api', reason: 'Stamp missing' });
+  });
+});
+
+const party = (name: string, city: string, countryIso2: string) => ({
+  name,
+  address: 'Teststrasse 1',
+  postcode: '12345',
+  city,
+  countryIso2,
+});
+const orderBody = (id: string, extra: Record<string, unknown> = {}) => ({
+  dsvOrderId: id,
+  customerRef: 'CUST-9',
+  sender: party('Absender Test GmbH', 'Berlin', 'DE'),
+  consignee: party('Empfaenger Test BV', 'Rotterdam', 'NL'),
+  carrier: party('Fuhrmann Test Kft.', 'Budapest', 'HU'),
+  takingOverPlace: party('Absender Test GmbH', 'Berlin', 'DE'),
+  deliveryPlace: party('Empfaenger Test BV', 'Rotterdam', 'NL'),
+  plannedPickupDate: '2026-11-12T08:00:00.000Z',
+  goods: [
+    { marks: 'A', packages: 2, packing: 'pallets', nature: 'Test goods', grossWeightKg: 55.5 },
+  ],
+  tractorPlate: 'T-TEST 1',
+  ...extra,
+});
+
+describe('POST /api/v1/orders (upsert)', () => {
+  it('401 without a key', async () => {
+    const res = await call(POST_ORDER, '/api/v1/orders', {
+      body: orderBody(`UP-${suffix}-a`),
+      key: null,
+    });
+    expect(res.status).toBe(401);
+  });
+
+  it('201 for a new order, 200 for the same id with updated fields; podStatus is never changed', async () => {
+    const id = `UP-${suffix}-b`;
+    const created = await call(POST_ORDER, '/api/v1/orders', { body: orderBody(id) });
+    expect(created.status).toBe(201);
+    const c = (await created.json()) as {
+      dsvOrderId: string;
+      podStatus: string;
+      tractorPlate: string | null;
+      dangerousGoods: boolean;
+    };
+    expect(c).toMatchObject({
+      dsvOrderId: id,
+      podStatus: 'NONE',
+      tractorPlate: 'T-TEST 1',
+      dangerousGoods: false,
+    });
+
+    // a delivery proof gets approved: podStatus becomes APPROVED
+    const row = await db.order.findUniqueOrThrow({ where: { dsvOrderId: id } });
+    orderIds.push(row.id);
+    const rec = await reviewable(row.id);
+    expect(
+      (await call(POST_APPROVE, `/api/v1/cmrs/${rec.id}/approve`, { params: { id: rec.id } }))
+        .status,
+    ).toBe(200);
+    expect((await db.order.findUniqueOrThrow({ where: { id: row.id } })).podStatus).toBe(
+      'APPROVED',
+    );
+
+    const updated = await call(POST_ORDER, '/api/v1/orders', {
+      body: orderBody(id, {
+        tractorPlate: undefined,
+        trailerPlate: 'A-TEST 2',
+        dangerousGoods: true,
+      }),
+    });
+    expect(updated.status).toBe(200);
+    const u = (await updated.json()) as {
+      podStatus: string;
+      tractorPlate: string | null;
+      trailerPlate: string | null;
+      dangerousGoods: boolean;
+      cmrIds: string[];
+    };
+    expect(u).toMatchObject({
+      podStatus: 'APPROVED',
+      tractorPlate: null,
+      trailerPlate: 'A-TEST 2',
+      dangerousGoods: true,
+    });
+    expect(u.cmrIds).toEqual([rec.id]);
+    expect(await db.order.count({ where: { dsvOrderId: id } })).toBe(1);
+  });
+
+  it('refuses a podStatus input and unknown keys (strict schema, 400)', async () => {
+    for (const extra of [{ podStatus: 'APPROVED' }, { surprise: 1 }]) {
+      const res = await call(POST_ORDER, '/api/v1/orders', {
+        body: orderBody(`UP-${suffix}-c`, extra),
+      });
+      expect(res.status).toBe(400);
+      expect(((await res.json()) as ErrBody).error.code).toBe('VALIDATION_ERROR');
+    }
+    expect(await db.order.count({ where: { dsvOrderId: `UP-${suffix}-c` } })).toBe(0);
+  });
+
+  it('422 UNKNOWN_COUNTRY for a code outside the known list', async () => {
+    const res = await call(POST_ORDER, '/api/v1/orders', {
+      body: orderBody(`UP-${suffix}-d`, { carrier: party('Fuhrmann Test Kft.', 'Nowhere', 'QQ') }),
+    });
+    expect(res.status).toBe(422);
+    const err = (await res.json()) as ErrBody;
+    expect(err.error.code).toBe('UNKNOWN_COUNTRY');
+    expect(await db.order.count({ where: { dsvOrderId: `UP-${suffix}-d` } })).toBe(0);
+  });
+
+  it('validates the id pattern, the date and caps goods at 50 lines', async () => {
+    const line = { marks: 'A', packages: 1, packing: 'box', nature: 'x', grossWeightKg: 1 };
+    const cases = [
+      orderBody('x y'),
+      orderBody('ab'),
+      orderBody(`UP-${suffix}-e`, { plannedPickupDate: 'tomorrow' }),
+      orderBody(`UP-${suffix}-e`, { goods: Array.from({ length: 51 }, () => line) }),
+    ];
+    for (const b of cases) {
+      expect((await call(POST_ORDER, '/api/v1/orders', { body: b })).status).toBe(400);
+    }
+    const ok = await call(POST_ORDER, '/api/v1/orders', {
+      body: orderBody(`UP-${suffix}-f`, { goods: Array.from({ length: 50 }, () => line) }),
+    });
+    expect(ok.status).toBe(201);
+  });
+});
+
+describe('planned endpoints answer 501 (D-22)', () => {
+  it('POST /cmrs and GET /cmrs/{id}/pdf: NOT_IMPLEMENTED with plannedPhase 3; 401 without a key', async () => {
+    const created = await call(POST_CMRS, '/api/v1/cmrs', { body: { dsvOrderId: 'DSV-1' } });
+    expect(created.status).toBe(501);
+    expect(((await created.json()) as ErrBody).error).toMatchObject({
+      code: 'NOT_IMPLEMENTED',
+      details: { plannedPhase: 3 },
+    });
+    const pdf = await call(GET_PDF, '/api/v1/cmrs/x/pdf', { params: { id: 'x' }, method: 'GET' });
+    expect(pdf.status).toBe(501);
+    expect(((await pdf.json()) as ErrBody).error).toMatchObject({
+      code: 'NOT_IMPLEMENTED',
+      details: { plannedPhase: 3 },
+    });
+
+    expect(
+      (await call(POST_CMRS, '/api/v1/cmrs', { body: { dsvOrderId: 'DSV-1' }, key: null })).status,
+    ).toBe(401);
+    expect(
+      (await call(GET_PDF, '/api/v1/cmrs/x/pdf', { params: { id: 'x' }, method: 'GET', key: null }))
+        .status,
+    ).toBe(401);
   });
 });
