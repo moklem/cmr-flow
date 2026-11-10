@@ -1,6 +1,6 @@
 'use client';
 
-import { Inbox, QrCode, Webhook, type LucideIcon } from 'lucide-react';
+import { Inbox, QrCode, Truck, Webhook, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -8,13 +8,14 @@ import { LogoutButton } from '@/components/office/LogoutButton';
 
 type Item = {
   href: string;
-  labelKey: 'records' | 'captureLinks' | 'integrations';
+  labelKey: 'records' | 'arrivals' | 'captureLinks' | 'integrations';
   Icon: LucideIcon;
   adminOnly?: boolean;
 };
 
 const ITEMS: Item[] = [
   { href: '/inbox', labelKey: 'records', Icon: Inbox },
+  { href: '/arrivals', labelKey: 'arrivals', Icon: Truck },
   { href: '/capture-links', labelKey: 'captureLinks', Icon: QrCode },
   { href: '/admin/integrations', labelKey: 'integrations', Icon: Webhook, adminOnly: true },
 ];

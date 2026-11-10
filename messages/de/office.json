@@ -3,6 +3,7 @@
   "nav": {
     "label": "Hauptnavigation",
     "records": "Datensätze",
+    "arrivals": "Ankünfte",
     "captureLinks": "Erfassungs-QR-Codes",
     "integrations": "Schnittstellen",
     "signedInAs": "Angemeldet als {name}",

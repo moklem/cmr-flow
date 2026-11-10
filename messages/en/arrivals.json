@@ -1,0 +1,56 @@
+{
+  "heading": "Arrivals",
+  "intro": "One individual QR code per truck visit. The driver scans it, sees which terminal and gate to go to, and after the CMR is signed takes a picture of it with one tap. The picture arrives already linked to the order, and a clerk still checks every record. The gate system can create the same codes through the API (POST /api/v1/arrivals).",
+  "empty": "No arrivals yet.",
+  "table": {
+    "order": "Order",
+    "place": "Terminal and gate",
+    "created": "Created",
+    "state": "State",
+    "pictures": "Pictures",
+    "actions": "Actions"
+  },
+  "gateShort": "Gate {gate}",
+  "noGate": "no gate",
+  "state": {
+    "active": "Active",
+    "revoked": "Revoked",
+    "expired": "Expired"
+  },
+  "openSheet": "Show QR code",
+  "openSheetFor": "Show QR code for order {order}",
+  "create": {
+    "heading": "Create a QR code for a truck visit",
+    "order": "Order number",
+    "orderHint": "The DSV order number of this visit, for example DSV-RD-2026-100002.",
+    "terminal": "Terminal",
+    "terminalHint": "Where the driver must go. Shown at the top of the driver's screen. Up to 80 characters.",
+    "gate": "Gate (optional)",
+    "gateHint": "Up to 20 characters.",
+    "submit": "Create QR code",
+    "submitting": "Creating...",
+    "error": "Could not create the QR code. Check the order number (3 to 64 letters, digits, dots, dashes) and the terminal, then try again."
+  },
+  "revoke": {
+    "button": "Revoke",
+    "buttonFor": "Revoke the QR code for order {order}",
+    "confirm": "Revoke this QR code? It stops working at once.",
+    "confirmYes": "Yes, revoke",
+    "cancel": "Cancel",
+    "working": "Revoking...",
+    "error": "Could not revoke the QR code. Try again."
+  },
+  "sheet": {
+    "back": "Back to arrivals",
+    "print": "Print sheet",
+    "revokedNotice": "This QR code is revoked. A sheet cannot be printed for it.",
+    "expiredNotice": "This QR code has expired. A sheet cannot be printed for it.",
+    "notFound": "This arrival does not exist.",
+    "orderUnknown": "No order with this number exists in CMR Flow yet. The driver can still take the picture, and a clerk matches it to the order by hand.",
+    "heading": "Arrival at the terminal",
+    "orderLabel": "Order",
+    "terminalLabel": "Go to",
+    "gateLabel": "Gate",
+    "qrLabel": "QR code for order {order}"
+  }
+}

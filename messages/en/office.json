@@ -3,6 +3,7 @@
   "nav": {
     "label": "Main navigation",
     "records": "Records",
+    "arrivals": "Arrivals",
     "captureLinks": "Capture QR codes",
     "integrations": "Integrations",
     "signedInAs": "Signed in as {name}",

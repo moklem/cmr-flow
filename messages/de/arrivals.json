@@ -1,0 +1,56 @@
+{
+  "heading": "Ankünfte",
+  "intro": "Ein eigener QR-Code pro Fahrzeug-Besuch. Der Fahrer scannt ihn, sieht, zu welchem Terminal und Tor er muss, und fotografiert den CMR nach der Unterschrift mit einem Tipp. Das Foto kommt bereits mit dem Auftrag verknüpft an, und ein Sachbearbeiter prüft weiterhin jeden Datensatz. Das Torsystem kann dieselben Codes über die API erstellen (POST /api/v1/arrivals).",
+  "empty": "Noch keine Ankünfte.",
+  "table": {
+    "order": "Auftrag",
+    "place": "Terminal und Tor",
+    "created": "Erstellt",
+    "state": "Status",
+    "pictures": "Fotos",
+    "actions": "Aktionen"
+  },
+  "gateShort": "Tor {gate}",
+  "noGate": "kein Tor",
+  "state": {
+    "active": "Aktiv",
+    "revoked": "Widerrufen",
+    "expired": "Abgelaufen"
+  },
+  "openSheet": "QR-Code anzeigen",
+  "openSheetFor": "QR-Code für Auftrag {order} anzeigen",
+  "create": {
+    "heading": "QR-Code für einen Fahrzeug-Besuch erstellen",
+    "order": "Auftragsnummer",
+    "orderHint": "Die DSV-Auftragsnummer dieses Besuchs, zum Beispiel DSV-RD-2026-100002.",
+    "terminal": "Terminal",
+    "terminalHint": "Wohin der Fahrer fahren muss. Steht oben auf dem Bildschirm des Fahrers. Höchstens 80 Zeichen.",
+    "gate": "Tor (optional)",
+    "gateHint": "Höchstens 20 Zeichen.",
+    "submit": "QR-Code erstellen",
+    "submitting": "Wird erstellt...",
+    "error": "Der QR-Code konnte nicht erstellt werden. Prüfen Sie die Auftragsnummer (3 bis 64 Buchstaben, Ziffern, Punkte, Bindestriche) und das Terminal und versuchen Sie es erneut."
+  },
+  "revoke": {
+    "button": "Widerrufen",
+    "buttonFor": "QR-Code für Auftrag {order} widerrufen",
+    "confirm": "Diesen QR-Code widerrufen? Er funktioniert dann sofort nicht mehr.",
+    "confirmYes": "Ja, widerrufen",
+    "cancel": "Abbrechen",
+    "working": "Wird widerrufen...",
+    "error": "Der QR-Code konnte nicht widerrufen werden. Versuchen Sie es erneut."
+  },
+  "sheet": {
+    "back": "Zurück zu den Ankünften",
+    "print": "Blatt drucken",
+    "revokedNotice": "Dieser QR-Code ist widerrufen. Dafür kann kein Blatt gedruckt werden.",
+    "expiredNotice": "Dieser QR-Code ist abgelaufen. Dafür kann kein Blatt gedruckt werden.",
+    "notFound": "Diese Ankunft existiert nicht.",
+    "orderUnknown": "In CMR Flow gibt es noch keinen Auftrag mit dieser Nummer. Der Fahrer kann das Foto trotzdem aufnehmen, und ein Sachbearbeiter ordnet es dem Auftrag von Hand zu.",
+    "heading": "Ankunft am Terminal",
+    "orderLabel": "Auftrag",
+    "terminalLabel": "Fahren Sie zu",
+    "gateLabel": "Tor",
+    "qrLabel": "QR-Code für Auftrag {order}"
+  }
+}
