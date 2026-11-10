@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { FlagChip } from '@/components/office/FlagChip';
+import { RouteChip } from '@/components/office/RouteChip';
 import { Chip } from '@/components/ui/Chip';
 import { StatusChip, type ReviewStatusName } from '@/components/office/StatusChip';
 import type { InboxRow } from '@/lib/office/inbox-query';
@@ -10,6 +11,7 @@ const MAX_CHIPS = 3;
 /** Real table: scoped headers, aria-sort on Created, receipt cell is a real link (UI-SPEC O2). */
 export function InboxTable({ rows }: { rows: InboxRow[] }) {
   const t = useTranslations('office.inbox');
+  const tr = useTranslations('route');
   const to = useTranslations('office.origin');
   const tm = useTranslations('office.moment');
   const format = useFormatter();
@@ -32,6 +34,7 @@ export function InboxTable({ rows }: { rows: InboxRow[] }) {
             <th scope="col" aria-sort="descending" className={th}>{t('col.created')}</th>
             <th scope="col" className={th}>{t('col.status')}</th>
             <th scope="col" className={th}>{t('col.flags')}</th>
+            <th scope="col" className={th}>{tr('chip.column')}</th>
           </tr>
         </thead>
         <tbody>
@@ -71,6 +74,11 @@ export function InboxTable({ rows }: { rows: InboxRow[] }) {
                     <span className="text-base font-semibold">{t('moreFlags', { n: r.flagCodes.length - MAX_CHIPS })}</span>
                   )}
                 </div>
+              </td>
+              <td className={td}>
+                <span data-testid="route-chip">
+                  <RouteChip verdict={r.routeVerdict} />
+                </span>
               </td>
             </tr>
           ))}

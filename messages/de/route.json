@@ -1,0 +1,11 @@
+{
+  "verdict": {
+    "DIGITAL_OK": "Digital möglich",
+    "PRINT_RECOMMENDED": "Druck empfohlen",
+    "PRINT_REQUIRED": "Druck erforderlich"
+  },
+  "chip": {
+    "column": "Route",
+    "notChecked": "Nicht geprüft"
+  }
+}

@@ -1,10 +1,13 @@
 import { OctagonAlert } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { AutoRefresh } from '@/components/office/AutoRefresh';
 import { InboxFilters } from '@/components/office/InboxFilters';
 import { InboxTable } from '@/components/office/InboxTable';
+import { KpiStrip } from '@/components/office/KpiStrip';
 import { requireOfficePage } from '@/lib/auth/dal';
 import { log } from '@/lib/log';
+import { loadKpis, type Kpis } from '@/lib/office/kpi';
 import { DEFAULT_TAKE, hasActiveFilters, MAX_TAKE, parseInboxFilters, queryInbox } from '@/lib/office/inbox-query';
 
 export const dynamic = 'force-dynamic';
@@ -27,6 +30,14 @@ export default async function InboxPage({
     log.error({ err }, 'inbox query failed');
   }
 
+  // A KPI failure hides the strip; it never breaks the inbox.
+  let kpis: Kpis | null = null;
+  try {
+    kpis = await loadKpis();
+  } catch (err) {
+    log.error({ err }, 'kpi query failed');
+  }
+
   const values = {
     status: filters.status,
     flag: filters.flag,
@@ -45,6 +56,8 @@ export default async function InboxPage({
   return (
     <>
       <h1 className="mb-6 text-2xl font-semibold">{t('heading')}</h1>
+      <AutoRefresh />
+      {kpis && <KpiStrip kpis={kpis} />}
       <InboxFilters key={values.q ?? ""} values={values} active={active} />
       {result === null ? (
         <div role="alert" className="flex items-start gap-2 rounded-lg bg-bad-bg p-4 font-semibold text-bad">
