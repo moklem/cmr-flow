@@ -1,0 +1,50 @@
+{
+  "heading": "Erfassungs-QR-Codes",
+  "intro": "Ein wiederverwendbarer QR-Code pro Standort, zum Beispiel pro Rampe. Fahrer scannen ihn und melden einen CMR ohne Anmeldung. Öffnen Sie das Blatt zum Drucken.",
+  "empty": "Noch keine Erfassungslinks.",
+  "table": {
+    "label": "Erfassungsort",
+    "created": "Erstellt",
+    "state": "Status",
+    "captures": "Erfassungen",
+    "actions": "Aktionen"
+  },
+  "state": {
+    "active": "Aktiv",
+    "revoked": "Widerrufen",
+    "expired": "Abgelaufen"
+  },
+  "openSheet": "Blatt öffnen",
+  "openSheetFor": "Blatt für {label} öffnen",
+  "create": {
+    "heading": "Erfassungslink erstellen",
+    "label": "Standortbezeichnung",
+    "labelHint": "Steht auf dem gedruckten Blatt und bei jedem Datensatz. Höchstens 80 Zeichen.",
+    "orderHint": "Auftragshinweis (optional)",
+    "submit": "Link erstellen",
+    "submitting": "Wird erstellt...",
+    "created": "Link für {label} erstellt",
+    "urlLabel": "Erfassungs-URL",
+    "error": "Der Link konnte nicht erstellt werden. Prüfen Sie die Bezeichnung und versuchen Sie es erneut.",
+    "forbidden": "Nur Administratoren können Links erstellen."
+  },
+  "revoke": {
+    "button": "Widerrufen",
+    "buttonFor": "{label} widerrufen",
+    "confirm": "Diesen Link widerrufen? Gedruckte QR-Codes funktionieren dann nicht mehr.",
+    "confirmYes": "Ja, widerrufen",
+    "cancel": "Abbrechen",
+    "working": "Wird widerrufen...",
+    "error": "Der Link konnte nicht widerrufen werden. Versuchen Sie es erneut."
+  },
+  "adminOnly": "Nur Administratoren können Erfassungslinks erstellen und widerrufen. Sie können sie ansehen und drucken.",
+  "sheet": {
+    "back": "Zurück zu den Erfassungs-QR-Codes",
+    "print": "Blatt drucken",
+    "revokedNotice": "Dieser Link ist widerrufen. Dafür kann kein Blatt gedruckt werden.",
+    "notFound": "Dieser Erfassungslink existiert nicht.",
+    "qrLabel": "QR-Code für {label}",
+    "heading": "Scannen, um einen CMR zu melden",
+    "locationLabel": "Standort"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "heading": "Capture QR codes",
+  "intro": "One reusable QR code per physical location, for example a dock. Drivers scan it and report a CMR without logging in. Open the sheet to print it.",
+  "empty": "No capture links yet.",
+  "table": {
+    "label": "Capture point",
+    "created": "Created",
+    "state": "State",
+    "captures": "Captures",
+    "actions": "Actions"
+  },
+  "state": {
+    "active": "Active",
+    "revoked": "Revoked",
+    "expired": "Expired"
+  },
+  "openSheet": "Open sheet",
+  "openSheetFor": "Open sheet for {label}",
+  "create": {
+    "heading": "Create a capture link",
+    "label": "Location label",
+    "labelHint": "Shown on the printed sheet and on each record. Up to 80 characters.",
+    "orderHint": "Order hint (optional)",
+    "submit": "Create link",
+    "submitting": "Creating...",
+    "created": "Link created for {label}",
+    "urlLabel": "Capture URL",
+    "error": "Could not create the link. Check the label and try again.",
+    "forbidden": "Only admins can create links."
+  },
+  "revoke": {
+    "button": "Revoke",
+    "buttonFor": "Revoke {label}",
+    "confirm": "Revoke this link? Printed QR codes will stop working.",
+    "confirmYes": "Yes, revoke",
+    "cancel": "Cancel",
+    "working": "Revoking...",
+    "error": "Could not revoke the link. Try again."
+  },
+  "adminOnly": "Only admins can create and revoke capture links. You can view and print them.",
+  "sheet": {
+    "back": "Back to capture QR codes",
+    "print": "Print sheet",
+    "revokedNotice": "This link is revoked. A sheet cannot be printed for it.",
+    "notFound": "This capture link does not exist.",
+    "qrLabel": "QR code for {label}",
+    "heading": "Scan to report a CMR",
+    "locationLabel": "Location"
+  }
+}
