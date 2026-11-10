@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createPrismaClient } from '@/lib/db';
 import { getBoss } from '@/lib/jobs/boss';
 import { QUEUES } from '@/lib/jobs/queues';
@@ -47,14 +47,15 @@ describe('mutate() outbox, jobs and idempotency (T-01-19)', () => {
 
   it('inserts exactly one WebhookDelivery with the exact body for the matching active subscription', async () => {
     const { record } = await createCmr(captureInput(), { db });
-    await mutate(
+    const notify = vi.fn();
+    const res = await mutate(
       record.id,
       OFFICE,
       () => ({
         events: [{ type: 'extracted', payload: {} }],
         webhooks: [{ event: 'cmr.needs_review', data: { publicId: record.publicId, city: 'Łódź' } }],
       }),
-      { db },
+      { db, notify },
     );
     const rows = await db.webhookDelivery.findMany({ where: { cmrId: record.id } });
     expect(rows).toHaveLength(1);
@@ -66,7 +67,22 @@ describe('mutate() outbox, jobs and idempotency (T-01-19)', () => {
     expect(row.nextAttemptAt).not.toBeNull();
     const body = JSON.parse(row.body!) as { id: string; type: string; occurredAt: string; data: unknown };
     expect(body.type).toBe('cmr.needs_review');
-    expect(body.data).toEqual({ publicId: record.publicId, city: 'Łódź' });
+    expect(body.data).toMatchObject({ publicId: record.publicId, city: 'Łódź' });
+    expect(body.data).toMatchObject({
+      cmrId: record.id,
+      dsvOrderId: null,
+      orderId: null,
+      podStatus: null,
+      origin: 'PAPER',
+      captureMoment: 'DELIVERY_POD',
+      podComplete: false,
+      stage: 'CAPTURED',
+      flagCodes: [],
+      headSeq: res.headSeq,
+      headHash: res.headHash,
+    });
+    expect(res.deliveryIds).toEqual([row.id]);
+    await vi.waitFor(() => expect(notify).toHaveBeenCalledWith([row.id]));
     expect(body.id.length).toBeGreaterThan(20);
     expect(new Date(body.occurredAt).toISOString()).toBe(body.occurredAt);
     expect(row.payload).toEqual(body.data);
@@ -143,13 +159,77 @@ describe('mutate() outbox, jobs and idempotency (T-01-19)', () => {
       events: [{ type: 'extracted', payload: {} }],
       webhooks: [{ event: 'cmr.needs_review', data: { k: 1 } }],
     });
-    const first = await mutate(record.id, OFFICE, plan, { db, eventKey: 'extract:job-1:' + record.id });
+    const first = await mutate(record.id, OFFICE, plan, { db, notify: vi.fn(), eventKey: 'extract:job-1:' + record.id });
     expect(first.replayed).toBe(false);
     const afterFirst = await counts(record.id);
 
-    const second = await mutate(record.id, OFFICE, plan, { db, eventKey: 'extract:job-1:' + record.id });
+    const notify = vi.fn();
+    const second = await mutate(record.id, OFFICE, plan, { db, notify, eventKey: 'extract:job-1:' + record.id });
     expect(second).toMatchObject({ replayed: true, headSeq: first.headSeq, headHash: first.headHash });
+    expect(second.deliveryIds).toEqual([]);
+    expect(first.deliveryIds).toHaveLength(1);
+    expect(notify).not.toHaveBeenCalled();
     expect(await counts(record.id)).toEqual(afterFirst);
+  });
+
+  it('caller extras survive and computed keys win over caller data', async () => {
+    const { record } = await createCmr(captureInput(), { db });
+    await mutate(
+      record.id,
+      OFFICE,
+      () => ({
+        events: [{ type: 'extracted', payload: {} }],
+        webhooks: [{ event: 'cmr.needs_review', data: { reason: 'r1', podStatus: 'APPROVED', publicId: 'spoofed' } }],
+      }),
+      { db, notify: vi.fn() },
+    );
+    const row = await db.webhookDelivery.findFirstOrThrow({ where: { cmrId: record.id } });
+    const data = (JSON.parse(row.body!) as { data: Record<string, unknown> }).data;
+    expect(data.reason).toBe('r1');
+    expect(data.publicId).toBe(record.publicId);
+    expect(data.podStatus).toBeNull();
+  });
+
+  it('a failing notify never fails the mutation', async () => {
+    const { record } = await createCmr(captureInput(), { db });
+    const notify = vi.fn().mockRejectedValue(new Error('boss down'));
+    const res = await mutate(
+      record.id,
+      OFFICE,
+      () => ({
+        events: [{ type: 'extracted', payload: {} }],
+        webhooks: [{ event: 'cmr.needs_review', data: {} }],
+      }),
+      { db, notify },
+    );
+    expect(res.deliveryIds).toHaveLength(1);
+    await vi.waitFor(() => expect(notify).toHaveBeenCalled());
+  });
+
+  it('stores routeCheck and routeVerdict, and null clears routeCheck', async () => {
+    const { record } = await createCmr(captureInput(), { db });
+    await mutate(
+      record.id,
+      OFFICE,
+      () => ({
+        events: [{ type: 'route_checked', payload: {} }],
+        projection: { routeCheck: { x: 1 }, routeVerdict: 'DIGITAL_OK' },
+      }),
+      { db },
+    );
+    expect(await db.cmrRecord.findUniqueOrThrow({ where: { id: record.id } })).toMatchObject({
+      routeCheck: { x: 1 },
+      routeVerdict: 'DIGITAL_OK',
+    });
+    await mutate(
+      record.id,
+      OFFICE,
+      () => ({ events: [{ type: 'route_checked', payload: {} }], projection: { routeCheck: null, routeVerdict: null } }),
+      { db },
+    );
+    const cleared = await db.cmrRecord.findUniqueOrThrow({ where: { id: record.id } });
+    expect(cleared.routeCheck).toBeNull();
+    expect(cleared.routeVerdict).toBeNull();
   });
 
   it('parallel calls with the same eventKey apply exactly once', async () => {

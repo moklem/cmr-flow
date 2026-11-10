@@ -29,6 +29,9 @@ export type ProjectionPatch = {
   decidedBy?: DecidedBy | null;
   rejectReason?: string | null;
   extraction?: unknown;
+  /** Route check result (Phase 2); null clears the column. */
+  routeCheck?: unknown;
+  routeVerdict?: string | null;
 };
 
 /** The locked CmrRecord row as it was when the mutation started. */
@@ -62,4 +65,6 @@ export type MutateResult = {
   headSeq: number;
   headHash: string;
   versionNo: number;
+  /** Ids of the WebhookDelivery rows this call created; empty for replays and no-ops. */
+  deliveryIds: string[];
 };

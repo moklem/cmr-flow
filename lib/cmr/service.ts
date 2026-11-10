@@ -13,9 +13,12 @@ import type { CaptureMoment } from '@/generated/prisma/enums';
 import { Prisma, type PrismaClient } from '@/generated/prisma/client';
 import { ApiError } from '@/lib/api/errors';
 import type { MutateCtx, MutateResult, MutationPlan, ProjectionPatch } from '@/lib/cmr/kernel-types';
+import { lockOrdersTx, recomputePodStatusTx } from '@/lib/cmr/pod-recompute';
 import { getBoss } from '@/lib/jobs/boss';
 import { QUEUES } from '@/lib/jobs/queues';
 import { storage, type TxClient } from '@/lib/storage';
+import { buildEventBase } from '@/lib/webhooks/events';
+import { notifyDeliveries } from '@/lib/webhooks/enqueue';
 
 const TX_OPTIONS = { maxWait: 10_000, timeout: 20_000 } as const;
 const VIEW_LINK_DAYS = 365;
@@ -269,6 +272,8 @@ function projectionData(p: ProjectionPatch | undefined): Prisma.CmrRecordUncheck
   if (p.decidedBy !== undefined) out.decidedBy = p.decidedBy;
   if (p.rejectReason !== undefined) out.rejectReason = p.rejectReason;
   if (p.extraction !== undefined) out.extraction = nullableJson(p.extraction);
+  if (p.routeCheck !== undefined) out.routeCheck = nullableJson(p.routeCheck);
+  if (p.routeVerdict !== undefined) out.routeVerdict = p.routeVerdict;
   return out;
 }
 
@@ -286,14 +291,16 @@ export async function mutate(
   cmrId: string,
   actorInput: ActorInput,
   fn: (ctx: MutateCtx) => Promise<MutationPlan | null> | MutationPlan | null,
-  opts: { eventKey?: string; db?: PrismaClient } = {},
+  opts: { eventKey?: string; db?: PrismaClient; notify?: (ids: string[]) => void | Promise<void> } = {},
 ): Promise<MutateResult> {
   const db = opts.db ?? prisma;
 
   let lastErr: unknown;
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     try {
-      return await db.$transaction(async (tx): Promise<MutateResult> => {
+      const result = await db.$transaction(async (tx): Promise<MutateResult> => {
+        // Reset per attempt: a retried transaction must not report ids of a rolled-back attempt.
+        const deliveryIds: string[] = [];
         // Row lock first. After the lock is granted, reads below see the latest committed state.
         const locked = await tx.$queryRaw<{ id: string }[]>`
           SELECT id FROM "CmrRecord" WHERE id = ${cmrId} FOR UPDATE`;
@@ -313,6 +320,7 @@ export async function mutate(
               headSeq: record.headSeq,
               headHash: record.headHash,
               versionNo: record.currentVersion,
+              deliveryIds: [],
             };
           }
         }
@@ -336,6 +344,7 @@ export async function mutate(
             headSeq: record.headSeq,
             headHash: record.headHash,
             versionNo: record.currentVersion,
+            deliveryIds: [],
           };
         }
         // A projection-only plan (events: []) is allowed for transient operational states such as
@@ -405,8 +414,41 @@ export async function mutate(
             actor: e.asSystem && systemActor ? systemActor : undefined,
           };
         });
+        // podStatus depends on the order link, the review decision, the flags and the stage (D-14).
+        // Order rows are locked first, in id order, before the CmrRecord update takes its FK lock.
+        const proj = plan.projection;
+        const touchesPod =
+          proj !== undefined &&
+          (proj.orderId !== undefined ||
+            proj.reviewStatus !== undefined ||
+            proj.flagCodes !== undefined ||
+            proj.stage !== undefined);
+        const orderIds = touchesPod
+          ? [...new Set([record.orderId, proj.orderId].filter((v): v is string => typeof v === 'string'))]
+          : [];
+        if (orderIds.length > 0) await lockOrdersTx(tx, orderIds);
+
         // Head and projection move in one update.
         const head = await appendEventsTx(tx, record, actor, events, patch);
+        if (orderIds.length > 0) await recomputePodStatusTx(tx, orderIds);
+
+        // The post-state record, so the payload base shows the new state and the recomputed podStatus.
+        const post = {
+          ...record,
+          ...(proj?.reviewStatus !== undefined ? { reviewStatus: proj.reviewStatus } : {}),
+          ...(proj?.stage !== undefined ? { stage: proj.stage } : {}),
+          ...(proj?.orderId !== undefined ? { orderId: proj.orderId } : {}),
+          ...(proj?.flagCodes !== undefined ? { flagCodes: proj.flagCodes } : {}),
+          ...(proj?.pipelineState !== undefined ? { pipelineState: proj.pipelineState } : {}),
+          headSeq: head.headSeq,
+          headHash: head.headHash,
+        };
+        const hasWebhooks = (plan.webhooks?.length ?? 0) > 0;
+        const postOrder =
+          hasWebhooks && post.orderId
+            ? await tx.order.findUnique({ where: { id: post.orderId }, select: { dsvOrderId: true, podStatus: true } })
+            : null;
+        const eventBase = hasWebhooks ? buildEventBase({ record: post, order: postOrder }) : null;
 
         // Webhook outbox rows: one per active subscription listening to the event.
         for (const w of plan.webhooks ?? []) {
@@ -415,10 +457,11 @@ export async function mutate(
             select: { id: true },
           });
           if (subs.length === 0) continue;
-          const data = toPlainJson(w.data);
+          // Computed keys win over the caller's data; caller extras (reason, decidedBy) survive.
+          const data = { ...(toPlainJson(w.data) as Record<string, unknown>), ...eventBase };
           for (const sub of subs) {
             const body = JSON.stringify({ id: newToken(), type: w.event, occurredAt: nowIso(), data });
-            await tx.webhookDelivery.create({
+            const created = await tx.webhookDelivery.create({
               data: {
                 subscriptionId: sub.id,
                 event: w.event,
@@ -428,7 +471,9 @@ export async function mutate(
                 attempts: 0,
                 nextAttemptAt: new Date(nowIso()),
               },
+              select: { id: true },
             });
+            deliveryIds.push(created.id);
           }
         }
 
@@ -447,8 +492,18 @@ export async function mutate(
           headSeq: head.headSeq,
           headHash: head.headHash,
           versionNo: versionInfo?.versionNo ?? record.currentVersion,
+          deliveryIds,
         };
       }, TX_OPTIONS);
+      // After commit, best effort and never awaited: a slow or missing pg-boss must not delay or
+      // fail a mutation that is already stored. The outbox row stays the source of truth.
+      if (result.deliveryIds.length > 0) {
+        const notify = opts.notify ?? notifyDeliveries;
+        void Promise.resolve()
+          .then(() => notify(result.deliveryIds))
+          .catch(() => undefined);
+      }
+      return result;
     } catch (err) {
       lastErr = err;
       if (!isRetryable(err) || attempt === MAX_ATTEMPTS - 1) throw err;
