@@ -98,6 +98,11 @@ the system and there is no phone confirm step), and checks that the verify
 page says "Integrity check passed". It prints a PASS/FAIL table and exits 1 on failure. Every run
 leaves one record behind (reset below).
 
+Two Phase 2 checks run after those: `GET /api/v1/openapi.json` must answer 200 with an `openapi`
+value starting with `3.1`, and, when `SMOKE_API_KEY` is set (the demo key from `SEED_API_KEY`), an
+authenticated `GET /api/v1/orders/DSV-RD-2026-100001` must be 200 while the same call without a key
+is 401 with the standard error shape.
+
 ## 6. Reset and tamper demo against the hosted database
 
 Both scripts bypass the immutability triggers on purpose, so they refuse a non-local database unless
@@ -140,3 +145,33 @@ needs a new commit that fixes forward.
 Invented data only. Mock mode sends nothing to a model. Real photos of real CMRs must not be
 uploaded to this deployment (no backups, free database, see `docs/PRIVACY.md`). Never commit real
 passwords, API keys or database URLs.
+
+## 9. Phase 2 additions (route checker, API, webhooks)
+
+**New settings** (all in `render.yaml`; the first two are `sync: false` dashboard values):
+
+| Variable | Value |
+| --- | --- |
+| `ORS_API_KEY` | A free OpenRouteService key (Standard plan, 2000 directions per day). Set it in the Render dashboard, never in a file. Place addresses of orders are sent to OpenRouteService (see `docs/PRIVACY.md`). |
+| `SEED_API_KEY` | Plaintext of the demo API key (`cmr_...`, at least 32 random characters). The seed stores only its sha256 hash, so the key survives every reset. Choose your own value; use it for `/api-docs` and `SMOKE_API_KEY`. |
+| `EU_TRANSIT_OK` | `true` (default): rule R3 treats transit through EU members as acceptable. |
+| `RULES_STALE_DAYS` | Optional. Overrides `staleAfterDays` of `data/route-rules-meta.json`: days until the rules data is flagged as stale. |
+
+- **Without a key.** `fixtures/routes` is committed (recorded HGV routes for the ten seeded orders). It
+  is used when `ORS_API_KEY` is absent, rate limited or failing; unknown place pairs then fall back to
+  `countries_only` (start and end country). The demo works without any key.
+- **Webhook target.** Production accepts only public https webhook URLs; localhost, private ranges,
+  link-local and metadata addresses are refused by design (registration and send time). For the hosted
+  demo use a public https **request catcher** (for example a webhook.site URL) as the target and compare the
+  `X-CMR-Signature` header with the example in `docs/API.md`.
+- **Free instance and retries.** Webhook retries (60, 120, 240, 480, 960, 1920 s) and the delivery
+  sweep run in the web process, so they only run while the free instance is awake. A delivery due
+  while the instance sleeps goes out after the wake-up; keep the keep-alive pinger running (section 3)
+  during a demo.
+- **Migration and seed.** The start command runs `prisma migrate deploy` (the Phase 2 migration is
+  additive) and the seed, which also backfills `Order.podStatus` from the linked delivery proofs.
+- **Before the demo.** Re-verify the e-CMR party list (`data/ecmr-parties.json`) on the UN Treaty
+  Collection (the Protocol status changes; update `checkedOn`), and check that the rules file is not
+  flagged stale.
+- **Docs.** The integrator guide is `docs/API.md`; the contract is at `/api/v1/openapi.json` and
+  `/api-docs`.

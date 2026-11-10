@@ -73,3 +73,25 @@ explicit design decision.
 The one automatic deletion is the driver contact: a daily job removes contacts that were neither
 updated nor used for `CONTACT_RETENTION_DAYS` (default 90) days. It is the reason the contact lives
 outside the hash chain.
+
+## Phase 2: route checker, API and webhooks
+
+- **OpenRouteService (route checker).** To geocode and route an order, the place details of the
+  taking-over and delivery places (address, postcode, city, country) are sent to OpenRouteService
+  (`api.openrouteservice.org`, `driving-hgv`) when `ORS_API_KEY` is set. The demo uses invented
+  places. Results are cached (geocodes by normalised address, routes for 7 days), so a repeated check
+  does not send the same address again. Without a key, or when the call fails, recorded fixtures and
+  then the country-only fallback are used and nothing is sent. Re-check OpenRouteService's terms
+  and data location before any real addresses are processed.
+- **API keys** are shown once at creation and stored only as a sha256 hash and an 8-character prefix.
+  Webhook subscription secrets are stored in plaintext because HMAC signing needs the key (see
+  `docs/API.md`).
+- **API and webhook payloads are allow-lists.** They carry record and order identifiers, status, flag
+  codes, the extracted CMR fields (API read only) and audit hashes. They never contain the driver's
+  name, driver contact, the driver attestation, signature images, capture or status tokens. The route
+  check result in the API leaves out who overrode it and the free-text reason.
+- **Webhook URLs** are supplied by an administrator and guarded: production accepts only public https
+  targets and refuses private, loopback, link-local and metadata addresses at registration and at send
+  time. The delivery log shows host and path only, never a query string.
+- **Capture links** are one reusable link per physical location and can be revoked by an
+  administrator; a revoked link behaves like an unknown one.

@@ -6,6 +6,8 @@
  * Steps: health (retries through a cold start), upload (with a driver attestation), extraction DONE, NEEDS_REVIEW (every read
  * record waits for a clerk; there is no phone confirm step), verify page. It uses the mock
  * scenario `generic`, not `pod-clean-100002`, so repeated runs never create duplicates of the demo POD.
+ * Then GET /api/v1/openapi.json (public) and, when SMOKE_API_KEY is set, an authenticated order read (200) and the
+ * same read without a key (401, standard error shape).
  * Each run leaves one record behind (reset with db:reset-demo).
  * The instance must run EXTRACTION_MODE=mock (the scenario header is ignored in live mode).
  */
@@ -55,7 +57,9 @@ async function main(): Promise<void> {
   }
 
   const rows: Row[] = [];
-  const steps = ['health', 'upload', 'extraction DONE', 'NEEDS_REVIEW', 'verify page'];
+  const apiKey = (process.env.SMOKE_API_KEY ?? '').trim();
+  const steps = ['health', 'upload', 'extraction DONE', 'NEEDS_REVIEW', 'verify page', 'openapi.json'];
+  if (apiKey) steps.push('API read with key', 'API without key');
   let failed = false;
 
   const run = async (step: string, fn: () => Promise<string>) => {
@@ -152,6 +156,41 @@ async function main(): Promise<void> {
     }
     return viewUrl;
   });
+
+  // Phase 2: the OpenAPI document is public; the order read needs the demo key (SMOKE_API_KEY).
+  await run(steps[5]!, async () => {
+    const res = await fetch(`${base}/api/v1/openapi.json`, { cache: 'no-store', signal: AbortSignal.timeout(30_000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const doc = (await res.json()) as { openapi?: string };
+    if (typeof doc.openapi !== 'string' || !doc.openapi.startsWith('3.1')) {
+      throw new Error(`openapi is ${String(doc.openapi)}, expected 3.1.x`);
+    }
+    return `OpenAPI ${doc.openapi}`;
+  });
+
+  if (apiKey) {
+    const orderUrl = `${base}/api/v1/orders/DSV-RD-2026-100001`;
+    await run('API read with key', async () => {
+      const res = await fetch(orderUrl, {
+        headers: { Authorization: `Bearer ${apiKey}` },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (res.status !== 200) throw new Error(`HTTP ${res.status}, expected 200`);
+      const doc = (await res.json()) as { dsvOrderId?: string; podStatus?: string };
+      if (doc.dsvOrderId !== 'DSV-RD-2026-100001') throw new Error('unexpected order body');
+      return `podStatus ${doc.podStatus ?? '?'}`;
+    });
+    await run('API without key', async () => {
+      const res = await fetch(orderUrl, { cache: 'no-store', signal: AbortSignal.timeout(30_000) });
+      const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null;
+      if (res.status !== 401) throw new Error(`HTTP ${res.status}, expected 401`);
+      if (body?.error?.code !== 'UNAUTHENTICATED' || typeof body.error.message !== 'string') {
+        throw new Error('401 without the standard error shape');
+      }
+      return 'UNAUTHENTICATED';
+    });
+  }
 
   for (const s of steps) if (!rows.some((r) => r.step === s)) rows.push({ step: s, ok: null, detail: 'skipped' });
 

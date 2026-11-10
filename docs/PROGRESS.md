@@ -1,5 +1,50 @@
 # CMR Flow progress
 
+## Phase 2: Office completeness, route checker and external API
+
+- [x] 02-01 Five pinned packages, three optional env settings and the additive Phase 2 migration (WebhookAttempt, GeoCache, RouteCache, new columns and indexes)
+- [x] 02-02 Pure route rules engine (R1-R7, F1-F4, transport-date logic, fail-closed) plus single-pass 1 km sampler and per-polygon-part country segmentation
+- [x] 02-03 `Order.podStatus` derived inside the kernel transaction and a 13-key allow-listed webhook outbox base
+- [x] 02-04 Inbox KPI strip (today on the Europe/Berlin day, median minutes, open reviews per flag), 30 s auto refresh and a route verdict chip column
+- [x] 02-05 OpenRouteService client, geocode and route caches and the provider chain live ORS, recorded fixture, countries_only in `checkRoute`
+- [x] 02-06 Full webhook event catalogue (captured, extracted, needs_review, flagged, approved, rejected) with the enriched payload; issued and delivered stay reserved
+- [x] 02-07 HMAC-signed webhook dispatcher on pg-boss with the 60-1920 s retry schedule (7 attempts), attempt log and SSRF guard at send time
+- [x] 02-08 Bearer API keys (sha256 only), per-key and failed-auth rate limits and the seven read endpoints incl. the `(updatedAt, id)` changes feed
+- [x] 02-09 Route check stored on records through the kernel, queue job on order link, audited transit override endpoint
+- [x] 02-10 Recorded HGV route fixtures from the real ORS and seeded verdicts for all ten orders (live geocode behaviour verified, one fix)
+- [x] 02-11 API write side: approve and reject under clerk rules, order upsert, stateless route check, webhook subscriptions, 501 stubs for the Module A endpoints
+- [x] 02-12 Capture-link service with admin create and revoke and revoke-aware capture endpoints; seed keeps the Demo dock usable
+- [x] 02-13 OpenAPI 3.1 document from the zod schemas (14 paths, 8 events), `/api/v1/openapi.json`, bundled `/api-docs` and a route-file contract test
+- [x] 02-14 Admin-only Integrations page: API keys, webhook subscriptions and the delivery log with every attempt
+- [x] 02-15 Route check tab on the record page with the advisory text, rules date and audited transit override
+- [x] 02-16 Integrator guide `docs/API.md`, deployment and privacy notes, extended smoke script and the end-to-end API spec with a seeded demo key
+- [x] 02-17 Capture QR page and one-page four-language A4 sheet (EN, DE, NL, PL), capture point on records
+
+Decisions D-01 to D-22 (details in the phase CONTEXT):
+
+- D-01/D-03/D-04/D-21: free ORS key, live ORS first, committed recorded fixtures as fallback, fixtures recorded from a real key (no synthetic mode)
+- D-02: countries crossed from Natural Earth polygons and Turf, ORS only supplies geometry
+- D-05/D-06/D-23: the check runs on an order link and on demand, from the order, else from the CMR places
+- D-07: Route check tab plus a verdict chip per inbox row
+- D-08/D-19: transit override is an audit event plus the stored result, no new version, no reopen
+- D-09: pure `evaluateRoute`, fail-closed, date-driven
+- D-10: admin-only Integrations page, demo API key from `SEED_API_KEY`
+- D-11: six events fire, `cmr.issued` and `cmr.delivered` reserved
+- D-12: SSRF guard, public https only in production
+- D-13: API approve and reject use the clerk path, actor is the key name
+- D-14: `podStatus` is updated inside the kernel, webhooks are an outbox with a stored body
+- D-15/D-16/D-20: one reusable capture link per location, one A4 sheet, admins create and revoke
+- D-17/D-18: Europe/Berlin day, KPI strip refreshed every 30 s
+- D-22: `POST /cmrs` and `GET /cmrs/{id}/pdf` answer 501 until Phase 3, `GET /cmrs` is a changes feed
+
+Open items:
+
+- ORS live behaviour assumptions: A1 (geocode confidence and layers) was partly wrong and fixed with a free-text locality retry, A2 (`radiuses: [-1, -1]`) confirmed, A3 (geocode auth header) confirmed (all verified in 02-10).
+- A Content Security Policy for `/api-docs` is left to Phase 4.
+- `cmr.issued` and `cmr.delivered` are reserved and fire from Phase 3.
+- Webhook subscription secrets are stored in plaintext (HMAC needs the key); API keys are shown once. Retries and the delivery sweep stall while the free Render instance sleeps.
+- Visual check of the Phase 2 screens by the team is still to be done (02-16 task 3).
+
 ## Phase 1: Kernel and Module B walking skeleton (deployed)
 
 - [x] 01-01 Scaffold, tooling, local Postgres, runtime spike (Next 16 + Prisma 7 + pg-boss 12)
