@@ -34,13 +34,30 @@ async function triggerStates(): Promise<{ table: string; tgenabled: string }[]> 
   return out;
 }
 
+// seed.test.ts asserts a fresh seed (`created: true`) and the decide/webhook tests count deliveries per
+// active subscription, so what this file adds to the shared test database is removed again.
+const seedBefore = { link: false, orders: 0, key: false };
+
 beforeAll(async () => {
   await getBoss();
   client = new pg.Client(clientConfig(TEST_URL));
   await client.connect();
+  seedBefore.link = (await db.captureLink.count({ where: { label: 'Demo dock' } })) > 0;
+  seedBefore.orders = await db.order.count({ where: { dsvOrderId: { startsWith: 'DSV-RD-2026-1000' } } });
+  seedBefore.key = (await db.apiKey.count({ where: { name: 'demo' } })) > 0;
 });
 
 afterAll(async () => {
+  const subs = await db.webhookSubscription.findMany({ where: { secret: 'reset-test-secret' }, select: { id: true } });
+  const subIds = subs.map((s) => s.id);
+  await db.webhookAttempt.deleteMany({ where: { delivery: { subscriptionId: { in: subIds } } } });
+  await db.webhookDelivery.deleteMany({ where: { subscriptionId: { in: subIds } } });
+  await db.webhookSubscription.deleteMany({ where: { id: { in: subIds } } });
+  if (!seedBefore.link) await db.captureLink.deleteMany({ where: { label: 'Demo dock' } });
+  if (seedBefore.orders === 0) {
+    await db.order.deleteMany({ where: { dsvOrderId: { startsWith: 'DSV-RD-2026-1000' }, cmrs: { none: {} } } });
+  }
+  if (!seedBefore.key) await db.apiKey.deleteMany({ where: { name: 'demo' } });
   await client.end();
   await (await getBoss()).stop({ graceful: false });
   await db.$disconnect();
