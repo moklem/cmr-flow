@@ -7,5 +7,83 @@
   "chip": {
     "column": "Route",
     "notChecked": "Not checked"
+  },
+  "tab": {
+    "label": "Route check",
+    "heading": "Route check for the transport date"
+  },
+  "banner": {
+    "DIGITAL_OK": "Digital CMR alone looks possible",
+    "PRINT_RECOMMENDED": "Print a paper copy to be safe",
+    "PRINT_REQUIRED": "A paper CMR is needed"
+  },
+  "none": "No route check yet. Re-run it once the record has a linked order or readable places.",
+  "unreadable": "The stored route check could not be read. Re-run it to compute a new one.",
+  "rerun": "Re-run check",
+  "rerunning": "Checking...",
+  "inputs": {
+    "transportDate": "Transport date {date}",
+    "order": "from order",
+    "cmr": "from CMR, not order"
+  },
+  "rulesDate": "Rules data checked on {date}",
+  "stale": "Legal data last checked on {date}.",
+  "quality": {
+    "countries_only": "The route was not looked up; only the countries of the places were used.",
+    "ferryInferred": "Ferry inferred from the route geometry."
+  },
+  "distance": "{km} km, about {hours} h",
+  "countries": {
+    "heading": "Countries crossed",
+    "start": "Start",
+    "transit": "Transit",
+    "end": "End",
+    "noTransit": "No transit countries",
+    "overridden": "edited"
+  },
+  "reasonsHeading": "Reasons",
+  "noReasons": "No rule found a problem for this trip.",
+  "flagsHeading": "Notes",
+  "reasons": {
+    "R1": "{country} is not (yet) a party to the e-CMR Protocol on {date}. A paper CMR is needed.",
+    "R2": "{country} joins the e-CMR Protocol on {inForceDate}.",
+    "R3": "Transit through {country}: digital CMR accepted at roadside checks under Directive (EU) 2020/1057 (industry reading). Keep the PDF available offline.",
+    "R4": "Transit through {country}, which is not a party.",
+    "R5": "Domestic transport: the CMR Convention does not apply (Art. 1); national rules decide.",
+    "R6": "Dangerous goods: check ADR transport document requirements.",
+    "R7": "Consignee does not accept a digital box 24."
+  },
+  "flags": {
+    "F1": "Route crosses the EU external border: customs documents required.",
+    "F2": "Route includes a ferry crossing.",
+    "F3": "Legal data last checked on {date}.",
+    "F4": "From 9 July 2027 EU authorities must accept eFTI data via certified platforms."
+  },
+  "basisLabel": "Basis",
+  "sourceLink": "Open source (new tab)",
+  "override": {
+    "heading": "Edit transit countries",
+    "hint": "Add or remove countries the truck really crosses. The verdict is recomputed and the change is logged.",
+    "transitLabel": "Transit countries",
+    "empty": "No transit countries",
+    "addLabel": "Country code (2 letters)",
+    "addPlaceholder": "e.g. AT",
+    "addButton": "Add country",
+    "removeLabel": "Remove {country}",
+    "reasonLabel": "Reason for the change",
+    "reasonHint": "3 to 200 characters",
+    "save": "Save override",
+    "saving": "Saving...",
+    "reset": "Reset to computed",
+    "resetting": "Resetting...",
+    "active": "Override by {by} on {date}: {reason}",
+    "invalidCode": "Enter a known 2-letter country code.",
+    "duplicate": "This country is already in the list or is the start or end country.",
+    "errors": {
+      "UNKNOWN_COUNTRY": "One of the country codes is not known. Check the codes and try again.",
+      "REASON_REQUIRED": "Enter a reason of 3 to 200 characters.",
+      "NO_ROUTE_INPUT": "There is not enough data to check the route: the record needs places with countries.",
+      "generic": "The route check could not be updated. Try again."
+    }
   }
 }

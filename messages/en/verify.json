@@ -33,7 +33,9 @@
     "approved": "Approved",
     "rejected": "Rejected",
     "flag_added": "Flag added",
-    "reopened": "Approval withdrawn, back in review"
+    "reopened": "Approval withdrawn, back in review",
+    "route_checked": "Route checked",
+    "route_override": "Transit countries overridden"
   },
   "copy": "Copy",
   "copied": "Copied",

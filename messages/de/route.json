@@ -7,5 +7,83 @@
   "chip": {
     "column": "Route",
     "notChecked": "Nicht geprüft"
+  },
+  "tab": {
+    "label": "Routenprüfung",
+    "heading": "Routenprüfung für das Transportdatum"
+  },
+  "banner": {
+    "DIGITAL_OK": "Das digitale CMR allein scheint möglich",
+    "PRINT_RECOMMENDED": "Zur Sicherheit eine Papierkopie ausdrucken",
+    "PRINT_REQUIRED": "Ein Papier-CMR ist nötig"
+  },
+  "none": "Noch keine Routenprüfung. Starten Sie sie erneut, sobald der Datensatz einen verknüpften Auftrag oder lesbare Orte hat.",
+  "unreadable": "Die gespeicherte Routenprüfung konnte nicht gelesen werden. Starten Sie sie erneut, um eine neue zu berechnen.",
+  "rerun": "Prüfung erneut starten",
+  "rerunning": "Prüfe...",
+  "inputs": {
+    "transportDate": "Transportdatum {date}",
+    "order": "aus dem Auftrag",
+    "cmr": "aus dem CMR, nicht aus dem Auftrag"
+  },
+  "rulesDate": "Regeldaten geprüft am {date}",
+  "stale": "Rechtsdaten zuletzt geprüft am {date}.",
+  "quality": {
+    "countries_only": "Die Route wurde nicht abgefragt; nur die Länder der Orte wurden verwendet.",
+    "ferryInferred": "Fähre aus dem Routenverlauf abgeleitet."
+  },
+  "distance": "{km} km, etwa {hours} h",
+  "countries": {
+    "heading": "Durchquerte Länder",
+    "start": "Start",
+    "transit": "Transit",
+    "end": "Ziel",
+    "noTransit": "Keine Transitländer",
+    "overridden": "geändert"
+  },
+  "reasonsHeading": "Gründe",
+  "noReasons": "Keine Regel hat für diese Fahrt ein Problem gefunden.",
+  "flagsHeading": "Hinweise",
+  "reasons": {
+    "R1": "{country} ist am {date} (noch) keine Vertragspartei des e-CMR-Protokolls. Ein Papier-CMR ist nötig.",
+    "R2": "{country} tritt dem e-CMR-Protokoll am {inForceDate} bei.",
+    "R3": "Transit durch {country}: Ein digitales CMR wird bei Straßenkontrollen nach der Richtlinie (EU) 2020/1057 akzeptiert (Auslegung der Branche). Halten Sie die PDF-Datei offline bereit.",
+    "R4": "Transit durch {country}, das keine Vertragspartei ist.",
+    "R5": "Inlandstransport: Das CMR-Übereinkommen gilt nicht (Art. 1); nationale Regeln entscheiden.",
+    "R6": "Gefahrgut: Anforderungen an die ADR-Beförderungspapiere prüfen.",
+    "R7": "Der Empfänger akzeptiert kein digitales Feld 24."
+  },
+  "flags": {
+    "F1": "Die Route quert die EU-Außengrenze: Zollpapiere sind erforderlich.",
+    "F2": "Die Route enthält eine Fährüberfahrt.",
+    "F3": "Rechtsdaten zuletzt geprüft am {date}.",
+    "F4": "Ab dem 9. Juli 2027 müssen EU-Behörden eFTI-Daten über zertifizierte Plattformen akzeptieren."
+  },
+  "basisLabel": "Grundlage",
+  "sourceLink": "Quelle öffnen (neuer Tab)",
+  "override": {
+    "heading": "Transitländer bearbeiten",
+    "hint": "Fügen Sie Länder hinzu oder entfernen Sie Länder, die der Lkw tatsächlich durchquert. Das Ergebnis wird neu berechnet und die Änderung protokolliert.",
+    "transitLabel": "Transitländer",
+    "empty": "Keine Transitländer",
+    "addLabel": "Ländercode (2 Buchstaben)",
+    "addPlaceholder": "z. B. AT",
+    "addButton": "Land hinzufügen",
+    "removeLabel": "{country} entfernen",
+    "reasonLabel": "Grund der Änderung",
+    "reasonHint": "3 bis 200 Zeichen",
+    "save": "Änderung speichern",
+    "saving": "Speichere...",
+    "reset": "Auf berechnet zurücksetzen",
+    "resetting": "Setze zurück...",
+    "active": "Änderung von {by} am {date}: {reason}",
+    "invalidCode": "Geben Sie einen bekannten zweistelligen Ländercode ein.",
+    "duplicate": "Dieses Land steht schon in der Liste oder ist Start- oder Zielland.",
+    "errors": {
+      "UNKNOWN_COUNTRY": "Einer der Ländercodes ist unbekannt. Prüfen Sie die Codes und versuchen Sie es erneut.",
+      "REASON_REQUIRED": "Geben Sie einen Grund mit 3 bis 200 Zeichen ein.",
+      "NO_ROUTE_INPUT": "Für die Routenprüfung fehlen Daten: Der Datensatz braucht Orte mit Ländern.",
+      "generic": "Die Routenprüfung konnte nicht aktualisiert werden. Versuchen Sie es erneut."
+    }
   }
 }

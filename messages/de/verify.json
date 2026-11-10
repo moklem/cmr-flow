@@ -33,7 +33,9 @@
     "approved": "Freigegeben",
     "rejected": "Abgelehnt",
     "flag_added": "Hinweis hinzugefügt",
-    "reopened": "Freigabe zurückgenommen, wieder in Prüfung"
+    "reopened": "Freigabe zurückgenommen, wieder in Prüfung",
+    "route_checked": "Route geprüft",
+    "route_override": "Transitländer geändert"
   },
   "copy": "Kopieren",
   "copied": "Kopiert",
