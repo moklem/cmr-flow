@@ -26,6 +26,7 @@
     "fixtures:make": "tsx scripts/make-fixture-cmrs.ts",
     "tamper:demo": "tsx scripts/tamper-demo.ts",
     "check:model": "tsx scripts/check-model.ts",
+    "routes:record": "tsx scripts/record-routes.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write ."
