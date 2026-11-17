@@ -6,7 +6,8 @@ import { createCmr, mutate } from '@/lib/cmr/service';
 import { verifyRecord } from '@/lib/cmr/chain-loader';
 import { cmrFieldsSchema } from '@/lib/cmr/schema';
 import { createPrismaClient } from '@/lib/db';
-import type { ExtractionClient } from '@/lib/extraction/client';
+import { ExtractionTransportError, type ExtractionClient } from '@/lib/extraction/client';
+import { log } from '@/lib/log';
 import { MockExtractionClient } from '@/lib/extraction/mock';
 import { runExtraction } from '@/lib/extraction/pipeline';
 import { getBoss } from '@/lib/jobs/boss';
@@ -200,6 +201,124 @@ describe('runExtraction (mock client)', () => {
     };
     expect((await runExtraction(rec.id, { client: probing })).outcome).toBe('done');
     expect(locks).toEqual([1]);
+  });
+});
+
+describe('bounded model calls (D-03, T-03-20)', () => {
+  const throwing = (err: Error) => {
+    let calls = 0;
+    const c: ExtractionClient = {
+      mode: 'mock',
+      extract: async () => {
+        calls += 1;
+        throw err;
+      },
+    };
+    return { client: c, calls: () => calls };
+  };
+
+  it('a 429-kind error propagates after exactly one call and leaves the record PROCESSING', async () => {
+    const rec = await capture('pod-clean-100002');
+    const t = throwing(new ExtractionTransportError('limit', 429, { retryAfterSeconds: 20 }));
+    await expect(runExtraction(rec.id, { client: t.client })).rejects.toMatchObject({ kind: 'rate_limit' });
+    expect(t.calls()).toBe(1);
+    expect((await db.cmrRecord.findUniqueOrThrow({ where: { id: rec.id } })).reviewStatus).toBe('PROCESSING');
+  });
+
+  it('a 400-kind error propagates after exactly one call', async () => {
+    const rec = await capture('pod-clean-100002');
+    const t = throwing(new ExtractionTransportError('bad request', 400));
+    await expect(runExtraction(rec.id, { client: t.client })).rejects.toMatchObject({ kind: 'bad_request' });
+    expect(t.calls()).toBe(1);
+  });
+
+  it('a slow first answer with unusable output is not retried in-process', async () => {
+    const rec = await capture('bad-json');
+    let calls = 0;
+    const slow: ExtractionClient = {
+      mode: 'mock',
+      extract: async (req) => {
+        calls += 1;
+        return { ...(await client.extract(req)), latencyMs: 31_000 };
+      },
+    };
+    const out = await runExtraction(rec.id, { client: slow });
+    expect(out.outcome).toBe('failed');
+    expect(calls).toBe(1);
+    expect((await db.cmrRecord.findUniqueOrThrow({ where: { id: rec.id } })).flagCodes).toEqual(['EXTRACTION_FAILED']);
+  });
+
+  it('a first answer at the 30 s boundary is still retried once', async () => {
+    const rec = await capture('bad-json');
+    let calls = 0;
+    const edge: ExtractionClient = {
+      mode: 'mock',
+      extract: async (req) => {
+        calls += 1;
+        return { ...(await client.extract(req)), latencyMs: 30_000 };
+      },
+    };
+    expect((await runExtraction(rec.id, { client: edge })).outcome).toBe('failed');
+    expect(calls).toBe(2);
+  });
+
+  it('every model call is counted in an extraction.call log line', async () => {
+    const rec = await capture('bad-json');
+    const info = vi.spyOn(log, 'info').mockImplementation(() => undefined);
+    try {
+      await runExtraction(rec.id, { client });
+      const lines = info.mock.calls.filter((c) => c[1] === 'extraction.call').map((c) => c[0] as { cmrId: string; n: number; status: string });
+      expect(lines.map((l) => l.n)).toEqual([1, 2]);
+      expect(lines.every((l) => l.cmrId === rec.id && l.status === 'retry')).toBe(true);
+    } finally {
+      info.mockRestore();
+    }
+  });
+
+  it('the extract handler fails a 400 at once without waiting for a retry, and rethrows a 429', async () => {
+    const job = (cmrId: string, retryCount: number) =>
+      ({ id: 'j2', name: 'extract', data: { cmrId }, retryCount, signal: new AbortController().signal }) as never;
+
+    const rec400 = await capture('pod-clean-100002');
+    const spy = vi
+      .spyOn(MockExtractionClient.prototype, 'extract')
+      .mockRejectedValue(new ExtractionTransportError('bad request', 400));
+    try {
+      await expect(extractHandler([job(rec400.id, 0)])).resolves.toBeUndefined();
+      expect(spy).toHaveBeenCalledTimes(1);
+      const row = await db.cmrRecord.findUniqueOrThrow({ where: { id: rec400.id } });
+      expect(row.pipelineState).toBe('FAILED');
+      expect(row.flagCodes).toEqual(['EXTRACTION_FAILED']);
+
+      spy.mockClear();
+      spy.mockRejectedValue(new ExtractionTransportError('limit', 429));
+      const rec429 = await capture('pod-clean-100002');
+      await expect(extractHandler([job(rec429.id, 0)])).rejects.toThrow('limit');
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect((await db.cmrRecord.findUniqueOrThrow({ where: { id: rec429.id } })).reviewStatus).toBe('PROCESSING');
+    } finally {
+      spy.mockRestore();
+    }
+  });
+});
+
+describe('latency log (NFR-01, NFR-08)', () => {
+  it('the done line carries latencyMs, totalMs and captureToExtractedMs from the injected now', async () => {
+    const rec = await capture('pod-clean-100002');
+    const row = await db.cmrRecord.findUniqueOrThrow({ where: { id: rec.id } });
+    const info = vi.spyOn(log, 'info').mockImplementation(() => undefined);
+    try {
+      const out = await runExtraction(rec.id, { client, now: new Date(row.capturedAt.getTime() + 12_345) });
+      expect(out.outcome).toBe('done');
+      const done = info.mock.calls.find((c) => c[1] === 'extraction done')?.[0] as unknown as Record<string, unknown>;
+      expect(done.cmrId).toBe(rec.id);
+      expect(done.captureToExtractedMs).toBe(12_345);
+      expect(typeof done.latencyMs).toBe('number');
+      expect(typeof done.totalMs).toBe('number');
+      expect(done.totalMs as number).toBeGreaterThanOrEqual(0);
+    } finally {
+      info.mockRestore();
+    }
   });
 });
 

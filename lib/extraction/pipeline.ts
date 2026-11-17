@@ -6,7 +6,7 @@ import { SYSTEM_ACTOR } from '@/lib/cmr/actors';
 import { mutate } from '@/lib/cmr/service';
 import { toCmrFields, type Wire } from '@/lib/cmr/wire';
 import { prisma } from '@/lib/db';
-import type { ExtractionClient, ExtractionResponse } from '@/lib/extraction/client';
+import { ExtractionTransportError, type ExtractionClient, type ExtractionResponse } from '@/lib/extraction/client';
 import { getExtractionClient, scenarioFor } from '@/lib/extraction';
 import { parseCompletion, type ParseResult } from '@/lib/extraction/parse';
 import { PARTIAL_CONFIDENCE_CAP, capConfidences } from '@/lib/extraction/salvage';
@@ -14,6 +14,9 @@ import { log } from '@/lib/log';
 import { storage } from '@/lib/storage';
 import { FLAG_SEVERITY, type Flag } from '@/lib/validation/types';
 import type { PipelineState } from '@/generated/prisma/enums';
+
+/** A first model call slower than this is not retried in-process: a second one would likely time out too and costs a request (D-03). */
+export const SLOW_FIRST_CALL_MS = 30_000;
 
 export type RunExtractionOptions = {
   signal?: AbortSignal;
@@ -125,10 +128,11 @@ export async function failExtraction(cmrId: string, reason: string, onState?: (s
 export async function runExtraction(cmrId: string, opts: RunExtractionOptions = {}): Promise<RunExtractionResult> {
   const client = opts.client ?? getExtractionClient();
   const now = opts.now ?? new Date();
+  const startedAt = Date.now();
 
   const record = await prisma.cmrRecord.findUnique({
     where: { id: cmrId },
-    select: { id: true, reviewStatus: true, meta: true },
+    select: { id: true, reviewStatus: true, meta: true, capturedAt: true },
   });
   if (!record || record.reviewStatus !== 'PROCESSING') return { outcome: 'skipped' };
 
@@ -136,15 +140,26 @@ export async function runExtraction(cmrId: string, opts: RunExtractionOptions = 
   const pages = await loadPages(cmrId, (record.meta as { fileNames?: unknown } | null)?.fileNames);
   const scenario = scenarioFor(record);
 
-  // Model call(s): no transaction is open here. One retry on unusable output (FR-B-10).
+  // Model call(s): no transaction is open here. One retry on unusable output (FR-B-10), only when
+  // the first call was fast. A transport error (429, 400, timeout, ...) propagates at once: the
+  // queue spaces its retry, and every call counts against the free 50 per day (D-03, T-03-20).
   let attempts = 0;
   let response: ExtractionResponse;
   let parsed: ParseResult;
   do {
     attempts += 1;
-    response = await client.extract({ cmrId, pages, scenario, now, signal: opts.signal });
+    try {
+      response = await client.extract({ cmrId, pages, scenario, now, signal: opts.signal });
+    } catch (err) {
+      log.info(
+        { cmrId, n: attempts, status: err instanceof ExtractionTransportError ? err.kind : 'error' },
+        'extraction.call',
+      );
+      throw err;
+    }
     parsed = parseCompletion(response.raw);
-  } while (parsed.status === 'retry' && attempts < 2);
+    log.info({ cmrId, n: attempts, status: parsed.status, latencyMs: response.latencyMs }, 'extraction.call');
+  } while (parsed.status === 'retry' && attempts < 2 && response.latencyMs <= SLOW_FIRST_CALL_MS);
 
   if (parsed.status === 'retry' || !parsed.wire) {
     await failExtraction(cmrId, parsed.reason ?? 'unusable model output', opts.onState);
@@ -204,6 +219,17 @@ export async function runExtraction(cmrId: string, opts: RunExtractionOptions = 
 
   if (res.replayed || res.noop) return { outcome: 'replayed', parseStatus };
   opts.onState?.('DONE');
-  log.info({ cmrId, latencyMs: response.latencyMs, model: response.model }, 'extraction done');
+  // NFR-01 / NFR-08: model latency, time inside the pipeline, and capture to extracted.
+  const finishedAt = opts.now ?? new Date();
+  log.info(
+    {
+      cmrId,
+      latencyMs: response.latencyMs,
+      totalMs: Date.now() - startedAt,
+      captureToExtractedMs: finishedAt.getTime() - record.capturedAt.getTime(),
+      model: response.model,
+    },
+    'extraction done',
+  );
   return { outcome: 'done', parseStatus };
 }
