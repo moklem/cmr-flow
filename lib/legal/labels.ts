@@ -45,4 +45,16 @@ export const FORBIDDEN_PHRASES = [
   'rechtlich gleichwertig',
   'rechtsgültig',
   'zertifizierte eFTI',
+  // Dutch stems (machine-translated catalogue, D-10)
+  'juridisch gelijkwaardig',
+  'wettelijk geldig',
+  'rechtsgeldig',
+  'gecertificeerd efti',
+  'gecertificeerde efti',
+  // Polish stems (machine-translated catalogue, D-10)
+  'prawnie równoważn',
+  'prawnie wiążąc',
+  'prawnie ważn',
+  'certyfikowana platforma efti',
+  'certyfikowany efti',
 ] as const;
