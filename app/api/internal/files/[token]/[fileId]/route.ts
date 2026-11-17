@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ApiError } from '@/lib/api/errors';
 import { defineRoute } from '@/lib/api/define-route';
+import { enforcePublicLookupLimit } from '@/lib/api/rate-limit';
 import { resolveViewLink } from '@/lib/cmr/share-links';
 import { prisma } from '@/lib/db';
 import { storage } from '@/lib/storage';
@@ -15,7 +16,8 @@ export const GET = defineRoute(
     auth: 'none',
     params: z.object({ token: z.string().min(1).max(200), fileId: z.string().min(1).max(100) }),
   },
-  async ({ params }) => {
+  async ({ request, params }) => {
+    enforcePublicLookupLimit(request, 'file');
     const link = await resolveViewLink(params.token);
     if (!link) throw notFound();
     const file = await prisma.fileRef.findFirst({

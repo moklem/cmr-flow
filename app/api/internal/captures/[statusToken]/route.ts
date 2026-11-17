@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { defineRoute } from '@/lib/api/define-route';
+import { enforcePublicLookupLimit } from '@/lib/api/rate-limit';
 import { loadCaptureStatus } from '@/lib/cmr/capture-status';
 
 export const runtime = 'nodejs';
@@ -10,6 +11,8 @@ export const runtime = 'nodejs';
  */
 export const GET = defineRoute(
   { auth: 'none', params: z.object({ statusToken: z.string().min(1).max(200) }) },
-  async ({ params }) =>
-    Response.json(await loadCaptureStatus(params.statusToken), { headers: { 'Cache-Control': 'no-store' } }),
+  async ({ request, params }) => {
+    enforcePublicLookupLimit(request, 'status');
+    return Response.json(await loadCaptureStatus(params.statusToken), { headers: { 'Cache-Control': 'no-store' } });
+  },
 );

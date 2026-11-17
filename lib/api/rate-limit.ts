@@ -2,6 +2,9 @@
 // is enough (CLAUDE.md stack note); scale-out would need a shared store. It guards the
 // driver-contact endpoint. The client address comes from lib/api/client-ip.ts.
 
+import { ApiError } from '@/lib/api/errors';
+import { clientIp } from '@/lib/api/client-ip';
+
 export type RateLimitResult = { allowed: boolean; retryAfterSeconds: number };
 
 export type RateLimiter = {
@@ -52,4 +55,51 @@ export function createRateLimiter(opts: {
     },
     size: () => windows.size,
   };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Public GET lookups (NFR-06, T-03-14). The token in the URL is the only credential of these
+// endpoints, so each client IP gets a budget per bucket. Separate limiters keep the 2-second status
+// poll of several phones behind one venue IP from being throttled by lookups, and keep downloads
+// from being starved by either.
+
+export const PUBLIC_LOOKUP_LIMIT = 120;
+export const PUBLIC_STATUS_LIMIT = 300;
+export const PUBLIC_FILE_LIMIT = 60;
+const PUBLIC_WINDOW_MS = 60_000;
+
+export type PublicLookupBucket = 'lookup' | 'status' | 'file';
+
+export function createPublicLimiters(now?: () => number): Record<PublicLookupBucket, RateLimiter> {
+  const opts = { windowMs: PUBLIC_WINDOW_MS, ...(now ? { now } : {}) };
+  return {
+    lookup: createRateLimiter({ limit: PUBLIC_LOOKUP_LIMIT, ...opts }),
+    status: createRateLimiter({ limit: PUBLIC_STATUS_LIMIT, ...opts }),
+    file: createRateLimiter({ limit: PUBLIC_FILE_LIMIT, ...opts }),
+  };
+}
+
+const publicLimiters = createPublicLimiters();
+
+/**
+ * Counts one public lookup against the client IP's budget of this bucket and throws
+ * 429 RATE_LIMITED (with Retry-After) when it is spent. Without a trusted client address (local dev,
+ * tests) there is no IP bucket and nothing is counted, the same rule as the upload route. The error
+ * says nothing about whether a token exists. Call it before any database read.
+ */
+export function enforcePublicLookupLimit(
+  request: Request,
+  bucket: PublicLookupBucket,
+  limiters: Record<PublicLookupBucket, RateLimiter> = publicLimiters,
+  /** Trusted proxy hops; default env.TRUSTED_PROXY_HOPS. Tests pass it so no environment is needed. */
+  hops?: number,
+): void {
+  const ip = clientIp(request, hops);
+  if (!ip) return;
+  const result = limiters[bucket].hit('ip:' + ip);
+  if (!result.allowed) {
+    throw new ApiError(429, 'RATE_LIMITED', 'Too many requests', undefined, {
+      'Retry-After': String(result.retryAfterSeconds),
+    });
+  }
 }
