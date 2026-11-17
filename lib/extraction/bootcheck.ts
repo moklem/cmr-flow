@@ -8,6 +8,8 @@ type ModelsResponse = {
     architecture?: { input_modalities?: string[] };
     supported_parameters?: string[];
     expiration_date?: string | null;
+    context_length?: number | null;
+    top_provider?: { max_completion_tokens?: number | null; context_length?: number | null } | null;
   }[];
 };
 
@@ -24,6 +26,11 @@ type EndpointsResponse = {
 export type CheckResult = {
   ok: boolean;
   warnings: string[];
+  contextLength: number | null;
+  maxCompletionTokens: number | null;
+  /** true when `reasoning` is in the model's supported_parameters (EXTRACTION_REASONING can be used). */
+  supportsReasoning: boolean;
+  providers: string[];
   table: { provider: string; none: boolean; auto: boolean; required: boolean; function: boolean }[];
 };
 
@@ -35,6 +42,10 @@ export async function defaultFetchJson(url: string): Promise<unknown> {
   return res.json();
 }
 
+const EXPIRY_WARN_MS = 14 * 86_400_000;
+
+const numOrNull = (v: number | null | undefined) => (typeof v === 'number' ? v : null);
+
 /**
  * Boot-time check of the user's model choice (D-01, D-02). Throws when the slug cannot work.
  * Nothing about a specific model is hard-coded; every statement comes from OpenRouter's catalogue.
@@ -42,7 +53,7 @@ export async function defaultFetchJson(url: string): Promise<unknown> {
 export async function checkModel(
   slug: string,
   mode: 'forced' | 'auto',
-  opts: { fetchJson?: JsonFetcher; dataCollectionSetting?: 'allow' | 'deny' } = {},
+  opts: { fetchJson?: JsonFetcher; dataCollectionSetting?: 'allow' | 'deny'; now?: Date } = {},
 ): Promise<CheckResult> {
   const fetchJson = opts.fetchJson ?? defaultFetchJson;
   const warnings: string[] = [];
@@ -62,7 +73,13 @@ export async function checkModel(
   if (!model.supported_parameters?.includes('tools')) {
     throw new Error(`Model ${slug} has no tool support`);
   }
-  if (model.expiration_date) warnings.push(`Model ${slug} expires on ${model.expiration_date}`);
+  if (model.expiration_date) {
+    warnings.push(`Model ${slug} expires on ${model.expiration_date}`);
+    const left = Date.parse(model.expiration_date) - (opts.now ?? new Date()).getTime();
+    if (!Number.isNaN(left) && left <= EXPIRY_WARN_MS) {
+      warnings.push(`Model ${slug} expires within 14 days (${model.expiration_date}): pick another slug before the demo.`);
+    }
+  }
 
   const eps = (await fetchJson(`${BASE}/models/${slug}/endpoints`)) as EndpointsResponse;
   const endpoints = eps.data.endpoints ?? [];
@@ -87,5 +104,38 @@ export async function checkModel(
     );
   }
 
-  return { ok: true, warnings, table };
+  return {
+    ok: true,
+    warnings,
+    contextLength: numOrNull(model.context_length ?? model.top_provider?.context_length),
+    maxCompletionTokens: numOrNull(model.top_provider?.max_completion_tokens),
+    supportsReasoning: model.supported_parameters.includes('reasoning'),
+    providers: [...new Set(endpoints.map((e) => e.provider_name ?? e.tag ?? 'unknown'))],
+    table,
+  };
+}
+
+export type CheckArgs = { model?: string; toolChoice?: 'forced' | 'auto'; ping: boolean };
+
+/** Tiny argv parser for scripts/check-model.ts (no dependency). Throws a readable message on bad input. */
+export function parseCheckArgs(argv: string[]): CheckArgs {
+  const out: CheckArgs = { ping: false };
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--ping') out.ping = true;
+    else if (arg === '--model') {
+      i += 1;
+      const v = argv[i];
+      if (!v || v.startsWith('--')) throw new Error('--model needs a slug');
+      out.model = v;
+    } else if (arg === '--tool-choice') {
+      i += 1;
+      const v = argv[i];
+      if (v !== 'forced' && v !== 'auto') throw new Error('--tool-choice must be forced or auto');
+      out.toolChoice = v;
+    } else {
+      throw new Error(`Unknown argument ${arg}. Usage: check-model [--model <slug>] [--tool-choice forced|auto] [--ping]`);
+    }
+  }
+  return out;
 }
