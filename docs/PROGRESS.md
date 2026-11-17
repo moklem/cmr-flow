@@ -42,13 +42,13 @@ Decisions D-01 to D-22 (details in the phase CONTEXT):
 - D-14: `podStatus` is updated inside the kernel, webhooks are an outbox with a stored body
 - D-15/D-16/D-20: one reusable capture link per location, one A4 sheet, admins create and revoke
 - D-17/D-18: Europe/Berlin day, KPI strip refreshed every 30 s
-- D-22: `POST /cmrs` and `GET /cmrs/{id}/pdf` answer 501 until Phase 3, `GET /cmrs` is a changes feed
+- D-22: `POST /cmrs` and `GET /cmrs/{id}/pdf` answer 501 until Module A (now Phase 4, swapped 2026-11-17), `GET /cmrs` is a changes feed
 
 Open items:
 
 - ORS live behaviour assumptions: A1 (geocode confidence and layers) was partly wrong and fixed with a free-text locality retry, A2 (`radiuses: [-1, -1]`) confirmed, A3 (geocode auth header) confirmed (all verified in 02-10).
 - A Content Security Policy for `/api-docs` is left to Phase 4.
-- `cmr.issued` and `cmr.delivered` are reserved and fire from Phase 3.
+- `cmr.issued` and `cmr.delivered` are reserved and fire from Module A (now Phase 4).
 - Webhook subscription secrets are stored in plaintext (HMAC needs the key); API keys are shown once. Retries and the delivery sweep stall while the free Render instance sleeps.
 - Visual check of the Phase 2 screens by the team is still to be done (02-16 task 3).
 

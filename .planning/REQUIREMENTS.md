@@ -32,7 +32,7 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [x] **FR-B-03**: Capture-moment buttons (delivery default)
 - [x] **FR-B-04**: Baseline `<input capture="environment">` capture
 - [x] **FR-B-05**: 1-4 pages, reorder, delete with undo, retake a single page (the new photo replaces it)
-- [x] **FR-B-06**: Client quality check (blur, light, size) with Retake / Send anyway (two steps, logged); then a photo check per photo (the whole photo, zoomable with pinch or +/- buttons, four quality requirements as bullets, one tick) and a pages and signature screen (one signature tick) before Send. The driver is responsible for a readable, complete, signed document, not for what the extraction reads (SPEC 24.5 to 24.7). Thresholds are still uncalibrated on real photos (Phase 4)
+- [x] **FR-B-06**: Client quality check (blur, light, size) with Retake / Send anyway (two steps, logged); then a photo check per photo (the whole photo, zoomable with pinch or +/- buttons, four quality requirements as bullets, one tick) and a pages and signature screen (one signature tick) before Send. The driver is responsible for a readable, complete, signed document, not for what the extraction reads (SPEC 24.5 to 24.7). Thresholds are still uncalibrated on real photos (live tuning, now Phase 3)
 - [x] **FR-B-07**: Client preprocessing: EXIF orientation, resize ≤ 2400 px, JPEG 0.85
 - [x] **FR-B-08**: Offline queue in IndexedDB with retry on open / `online` / backoff, idempotent via `captureKey`
 - [x] **FR-B-09**: `POST /api/internal/captures` stores files, creates record, audit event `captured` (with the driver's attestation: readable photo, signed, moment, time; required, 400 otherwise), enqueues `extract`, returns receipt
@@ -77,7 +77,7 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 
 ### External API and webhooks (API)
 - [x] **FR-API-01**: `/api/v1` JSON, Bearer API keys (hashed), consistent error shape
-- [x] **FR-API-02**: Endpoints for orders, cmrs, versions, files, pdf, events, verify, approve, reject, route-check, webhooks (`POST /cmrs` and `GET /cmrs/{id}/pdf` answer 501 until Phase 3, decision D-22)
+- [x] **FR-API-02**: Endpoints for orders, cmrs, versions, files, pdf, events, verify, approve, reject, route-check, webhooks (`POST /cmrs` and `GET /cmrs/{id}/pdf` answer 501 until Phase 4 (Module A), decision D-22)
 - [x] **FR-API-03**: Signed webhooks (HMAC), app-controlled retry schedule, delivery log
 - [x] **FR-API-04**: OpenAPI 3.1 generated from zod at `/api/v1/openapi.json` with docs UI at `/api-docs`
 
@@ -91,15 +91,15 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [ ] **FR-X-07**: Final signed PDF emailed after delivery and storable on device
 
 ### Non-functional (NFR)
-- [ ] **NFR-01**: Median capture-to-extracted < 30 s, p95 < 60 s (2 pages); driver pages Lighthouse mobile ≥ 80
+- [ ] **NFR-01**: Median capture-to-extracted < 30 s, p95 < 60 s (2 pages), measured and reported; driver pages Lighthouse mobile score measured on the deployed URL and reported, target ≥ 80, not a hard gate (Phase 3 D-08, D-12, 2026-11-17)
 - [ ] **NFR-02**: Chrome Android ≥ 2021 devices and iOS Safari 16+, camera tested on both
-- [ ] **NFR-03**: Service worker caches app shell for `/s/*` and `/c/*`; token pages never cached; captures queued offline
+- [ ] **NFR-03**: Service worker caches app shell for `/s/*` and `/c/*`; token pages never cached; captures queued offline (Phase 3: `/s/*`; the `/c/*` part moves to Phase 4 with Module A, swap of 2026-11-17)
 - [ ] **NFR-04**: Touch targets ≥ 48 px, 18 px base font, WCAG AA, one primary action per screen
-- [ ] **NFR-05**: next-intl with EN and DE complete, NL and PL machine-translated and spot-checked; legal labels from one module with a forbidden-phrase test
+- [ ] **NFR-05**: next-intl with EN and DE complete everywhere; NL and PL cover the driver-facing screens only (capture flow, arrival, status, verify, QR sheet), machine-translated by Claude and not reviewed by a native speaker (Phase 3 D-09, D-10, 2026-11-17); legal labels from one module with a forbidden-phrase test
 - [ ] **NFR-06**: Security: random expiring tokens, rate limits, upload limits, CSP, hashed API keys, secrets only in env
 - [ ] **NFR-07**: Privacy: EU hosting, geo only with consent, retention config, `docs/PRIVACY.md` (OpenRouter data policy), fake data only
 - [ ] **NFR-08**: Structured logs (pino) and per-record extraction latency log
-- [ ] **NFR-09**: TypeScript strict, lint, typecheck, unit and e2e (6 scenarios of SPEC §20) in CI
+- [ ] **NFR-09**: TypeScript strict, lint, typecheck, unit and e2e (6 scenarios of SPEC §20) in CI (Phase 3: scenarios 1, 2, 5, 6; scenarios 3 and 4 need Module A and move to Phase 4)
 
 ## v2 / Stretch (build only if time allows, tagged *should* or *could* in SPEC)
 - **FR-B-04b**: Live viewfinder via `getUserMedia`; perspective crop
@@ -188,30 +188,30 @@ Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped
 | FR-API-03 | Phase 2 | Complete |
 | FR-API-04 | Phase 2 | Complete |
 | FR-X-02 | Phase 2 | Complete |
-| FR-A-01 | Phase 3 | Pending |
-| FR-A-02 | Phase 3 | Pending |
-| FR-A-03 | Phase 3 | Pending |
-| FR-A-04 | Phase 3 | Pending |
-| FR-A-05 | Phase 3 | Pending |
-| FR-A-06 | Phase 3 | Pending |
-| FR-A-08 | Phase 3 | Pending |
-| FR-P-01 | Phase 3 | Pending |
-| FR-P-02 | Phase 3 | Pending |
-| FR-O-04 | Phase 3 | Pending |
-| FR-X-01 | Phase 3 | Pending |
-| FR-X-05 | Phase 3 | Pending |
-| FR-X-07 | Phase 3 | Pending |
-| NFR-01 | Phase 4 | Pending |
-| NFR-02 | Phase 4 | Pending |
-| NFR-03 | Phase 4 | Pending |
-| NFR-04 | Phase 4 | Pending |
-| NFR-05 | Phase 4 | Pending |
-| NFR-06 | Phase 4 | Pending |
-| NFR-07 | Phase 4 | Pending |
-| NFR-08 | Phase 4 | Pending |
-| NFR-09 | Phase 4 | Pending |
+| FR-A-01 | Phase 4 | Pending |
+| FR-A-02 | Phase 4 | Pending |
+| FR-A-03 | Phase 4 | Pending |
+| FR-A-04 | Phase 4 | Pending |
+| FR-A-05 | Phase 4 | Pending |
+| FR-A-06 | Phase 4 | Pending |
+| FR-A-08 | Phase 4 | Pending |
+| FR-P-01 | Phase 4 | Pending |
+| FR-P-02 | Phase 4 | Pending |
+| FR-O-04 | Phase 4 | Pending |
+| FR-X-01 | Phase 4 | Pending |
+| FR-X-05 | Phase 4 | Pending |
+| FR-X-07 | Phase 4 | Pending |
+| NFR-01 | Phase 3 | Pending |
+| NFR-02 | Phase 3 | Pending |
+| NFR-03 | Phase 3 | Pending |
+| NFR-04 | Phase 3 | Pending |
+| NFR-05 | Phase 3 | Pending |
+| NFR-06 | Phase 3 | Pending |
+| NFR-07 | Phase 3 | Pending |
+| NFR-08 | Phase 3 | Pending |
+| NFR-09 | Phase 3 | Pending |
 
-**Coverage:** 76/76 v1 requirements mapped (Phase 1: 40, Phase 2: 14, Phase 3: 13, Phase 4: 9). No orphans, no duplicates.
+**Coverage:** 76/76 v1 requirements mapped (Phase 1: 40, Phase 2: 14, Phase 3: 9, Phase 4: 13; Phases 3 and 4 swapped 2026-11-17, Module A is not part of the pitch). No orphans, no duplicates.
 
 ---
 *Requirements defined: 2026-11-02*

@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: ready_to_discuss
-stopped_at: Phase 2 complete and verified (17 plans, visual check approved), ready to discuss Phase 3
+status: ready_to_execute
+stopped_at: Phase 3 planned (13 plans in 6 waves), ready to execute Phase 3
 last_updated: 2026-11-17T12:00:00.000Z
 last_activity: 2026-11-17
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 29
+  total_plans: 42
   completed_plans: 29
   percent: 50
 ---
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-02)
 
 **Core value:** A signed paper or digital CMR after delivery (POD, box 24) becomes a checked, order-matched digital record within a minute of DSV first touching it, with no manual typing in the back office.
-**Current focus:** Phase 3 — Module A, create and deliver a digital CMR
+**Current focus:** Phase 3 — Live extraction, hardening and demo (pitch scope, Module B)
 
 ## Current Position
 
 Phase: 3
-Plan: Not started
-Status: Phase 2 complete, ready to discuss Phase 3
+Plan: Not started (13 plans planned: 3 in wave 1, 2 in wave 2, 2 in wave 3, 2 in wave 4, 3 in wave 5, 1 in wave 6)
+Status: Phase 3 planned, ready to execute
 Last activity: 2026-11-17 - Phase 2 verified and completed (visual check approved, arrival QR workflow added as quick task 261110-q7a)
 
-Progress: [█████████░] 92%
+Progress: [███████░░░] 69% (29 of 42 plans; Phase 3 planned, none executed)
 
 ## Performance Metrics
 
@@ -72,9 +72,10 @@ Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
 - [Roadmap]: 4 coarse phases following research SUMMARY; Phases 1 and 2 intentionally not merged
-- [Roadmap]: Development runs in EXTRACTION_MODE=mock until the OpenRouter key exists; live tuning is Phase 4
+- [Roadmap]: Development runs in EXTRACTION_MODE=mock until the OpenRouter key exists; live tuning is Phase 3 (swapped 2026-11-17)
 - [Roadmap]: Webhook outbox rows are written by the Phase 1 kernel; the dispatcher, retries and API arrive in Phase 2
-- [Roadmap]: Orders page (FR-O-04) sits in Phase 3 because its create-CMR action needs Module A
+- [Roadmap]: Orders page (FR-O-04) sits with Module A (now Phase 4) because its create-CMR action needs Module A
+- [Roadmap 2026-11-17]: Phases 3 and 4 swapped because Module A is not in the pitch; Phase 3 = live extraction, hardening, demo (Module B scope), Phase 4 = Module A plus deferred `/c/*` offline shell and e2e scenarios 3 and 4 (SPEC 24.13)
 - [Roadmap]: Stretch (v2) items from REQUIREMENTS.md are not mapped to any phase
 - [Phase 01]: Plan 01-01: Spike S1 passed (pg-boss fromPrisma(tx) on Prisma 7.10.1); S2 passed (long-path build in place)
 - [Phase 01]: Plan 01-01: env and prisma are lazy Proxies; package.json type=module; pino-pretty is a runtime dependency
@@ -125,5 +126,5 @@ Items acknowledged and carried forward from previous milestone close:
 ## Session Continuity
 
 Last session: 2026-11-02T23:19:36.930Z
-Stopped at: Completed 01-11-PLAN.md
-Resume file: .planning/phases/02-office-completeness-route-checker-and-external-api/02-CONTEXT.md
+Stopped at: Phase 3 context gathered
+Resume file: .planning/phases/03-live-extraction-hardening-and-demo/03-CONTEXT.md

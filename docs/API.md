@@ -73,13 +73,13 @@ Every error has the same shape:
 | GET | `/orders/{dsvOrderId}` | Read an order with `podStatus` and linked `cmrIds` | live |
 | POST | `/orders` | Create or update an order (upsert by `dsvOrderId`, 201 new, 200 updated, full replace) | live |
 | GET | `/cmrs` | Changes feed of records (section 5) | live |
-| POST | `/cmrs` | Create a digital CMR (eCMR-ready) from an order | planned, answers 501 `NOT_IMPLEMENTED` until Phase 3 |
+| POST | `/cmrs` | Create a digital CMR (eCMR-ready) from an order | planned, answers 501 `NOT_IMPLEMENTED` until Phase 4 (Module A) |
 | GET | `/cmrs/{id}` | One record: fields, flags, `routeCheck`, hashes, files | live |
 | GET | `/cmrs/{id}/versions` | Version history, oldest first | live |
 | GET | `/cmrs/{id}/events` | Hash-chained audit events, oldest first | live |
 | GET | `/cmrs/{id}/verify` | Re-check the integrity of the record (`valid`, per-check results) | live |
 | GET | `/cmrs/{id}/files/{fileId}` | Download a stored file (original photo page, signature, ...) | live |
-| GET | `/cmrs/{id}/pdf` | PDF of a digital CMR | planned, answers 501 `NOT_IMPLEMENTED` until Phase 3 |
+| GET | `/cmrs/{id}/pdf` | PDF of a digital CMR | planned, answers 501 `NOT_IMPLEMENTED` until Phase 4 (Module A) |
 | POST | `/cmrs/{id}/approve` | Approve a record, same rules as a clerk (optional body `{note}`) | live |
 | POST | `/cmrs/{id}/reject` | Reject a record, body `{reason}` (3 to 500 characters) | live |
 | POST | `/arrivals` | Create the individual QR code of one truck visit (arrival at a terminal) for the gate system | live |
@@ -204,8 +204,8 @@ the Integrations page. The response contains the `secret` (`whsec_...`) **once**
 | `cmr.flagged` | New warning or blocking flags appeared. |
 | `cmr.approved` | A record was approved. |
 | `cmr.rejected` | A record was rejected. |
-| `cmr.issued` | **Reserved.** Module A, does not fire before Phase 3. |
-| `cmr.delivered` | **Reserved.** Module A, does not fire before Phase 3. |
+| `cmr.issued` | **Reserved.** Module A, does not fire before Phase 4. |
+| `cmr.delivered` | **Reserved.** Module A, does not fire before Phase 4. |
 
 You may subscribe to the reserved events already; nothing is sent until they are implemented.
 

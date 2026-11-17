@@ -2,7 +2,7 @@
 
 ## Overview
 
-Deliver a demo-ready CMR digitalization prototype for DSV in about two weeks. The roadmap follows demo value: first a deployed walking skeleton of the main scenario (photo of a signed paper CMR becomes a checked, order-matched, hash-chained record, reviewed in a minimal back office), then the rest of the office, the route checker and the external API on the same mutation kernel, then Module A (digital CMR creation and delivery signing), and finally live-model tuning, hardening and the demo script. Development runs in `EXTRACTION_MODE=mock` until the OpenRouter key arrives.
+Deliver a demo-ready CMR digitalization prototype for DSV in about two weeks. The roadmap follows demo value: first a deployed walking skeleton of the main scenario (photo of a signed paper CMR becomes a checked, order-matched, hash-chained record, reviewed in a minimal back office), then the rest of the office, the route checker and the external API on the same mutation kernel, then live-model tuning, hardening and the pitch demo script (Module B scope), and finally Module A (digital CMR creation and delivery signing). Module A is not part of the pitch, so Phases 3 and 4 were swapped on 2026-11-17 (no technical dependency between them). Development runs in `EXTRACTION_MODE=mock` until the OpenRouter key arrives.
 
 **Granularity:** coarse (4 phases, about 1 plan each). Phases 1 and 2 stay separate on purpose.
 **Mode:** MVP (vertical slices; each phase leaves a working, demonstrable product).
@@ -11,8 +11,8 @@ Deliver a demo-ready CMR digitalization prototype for DSV in about two weeks. Th
 
 - [x] **Phase 1: Kernel and Module B walking skeleton (deployed)** - Scaffold, mutation kernel, hash-chained audit, extraction pipeline in mock mode, field capture PWA, minimal back office, verify page, deployed to Render
 - [x] **Phase 2: Office completeness, route checker and external API** - Pure route rules engine with ORS/fixture providers, orders/QR/KPI office pages, REST API v1, API keys, signed webhooks, OpenAPI
-- [ ] **Phase 3: Module A, create and deliver a digital CMR** - Pre-fill from order, driver stepper with signatures, issue, PDF with QR, share by QR/email/print, consignee signing at delivery
-- [ ] **Phase 4: Live extraction, hardening and demo** - Live OpenRouter tuning with eval table, PWA/offline polish, i18n completion, security and privacy, Playwright suite, final deploy and demo reset
+- [ ] **Phase 3: Live extraction, hardening and demo (pitch scope, Module B)** - Live OpenRouter tuning with eval table, PWA/offline polish for `/s/*`, i18n completion, security and privacy, Playwright suite (4 scenarios), final deploy and demo reset
+- [ ] **Phase 4: Module A, create and deliver a digital CMR (after the pitch)** - Pre-fill from order, driver stepper with signatures, issue, PDF with QR, share by QR/email/print, consignee signing at delivery, plus the Module A parts deferred from Phase 3 (`/c/*` offline shell, e2e scenarios 3 and 4, demo step 4)
 
 ## Phase Details
 
@@ -130,12 +130,65 @@ Plans:
 
 **UI hint**: yes
 
-### Phase 3: Module A, create and deliver a digital CMR
+### Phase 3: Live extraction, hardening and demo (pitch scope, Module B)
+
+**Goal**: The prototype works with the real vision model on real phones, meets the performance, accessibility, security and privacy bars for the Module B flow, and the pitch demo script (SPEC §21 without the Module A step) runs reliably from a resettable deployed instance.
+**Mode:** mvp
+**Depends on**: Phase 2
+**Requirements**: NFR-01, NFR-02, NFR-03 (`/s/*` only), NFR-04, NFR-05, NFR-06, NFR-07, NFR-08, NFR-09 (4 scenarios)
+**Scope note**: Phases 3 and 4 were swapped on 2026-11-17 because Module A is not part of the pitch. Module A parts of these requirements move to Phase 4: the offline shell for `/c/*` (NFR-03) and e2e scenarios 3 (Module A full flow) and 4 (route banner on the driver link) of SPEC §20 (NFR-09).
+**Success Criteria** (what must be TRUE):
+
+  1. With a live free OpenRouter model, `pnpm eval:extract` prints a per-field accuracy and false-signature table over typed, handwritten and negative fixtures; median capture-to-extracted (target under 30 s, p95 under 60 s for a 2-page CMR) is measured and reported honestly against NFR-01, not a hard gate (D-08), and each record logs its extraction latency.
+  2. The driver pages load as a PWA on Chrome Android (2021+) and iOS Safari 16+, camera capture works on both real devices, the app shell is available offline for `/s/*` while token pages are never cached, and the Lighthouse mobile score is measured on the deployed URL and reported (target 80, not a hard gate, D-12).
+  3. All field screens meet 48 px touch targets, 18 px base font and WCAG AA with one primary action per screen; EN and DE are complete, NL and PL cover the driver-facing screens and are machine-translated without a native-speaker check (D-09, D-10), and a forbidden-phrase test fails the build if any legal over-claim appears.
+  4. Tokens expire, uploads and API calls are rate- and size-limited, CSP and security headers are on, API keys are hashed, and `docs/PRIVACY.md` states EU hosting, geo consent, retention and the OpenRouter data policy.
+  5. CI runs lint, typecheck, unit tests and four Playwright e2e scenarios (SPEC §20 nos. 1, 2, 5, 6) green, and the demo reset script restores the deployed Frankfurt instance to a clean seeded state so the pitch demo (SPEC §21 steps 1-3, 5, 6) can be run end to end.
+
+**Plans:** 0/13 plans executed
+
+Schedule: first test run 2026-12-02, final presentation 2026-12-09 (D-13). The live model comparison (50 free requests per day, at least two days), the phone photos, the real-device checks, the Render environment and the database recreation must be finished before 2026-12-02; no eval calls on 2026-12-01 and 2026-12-02. Plans marked (autonomous: false) need your phones, the OpenRouter account, the Render dashboard or a human check. Plan 03-11 (live eval) is calendar-critical and may start as soon as 03-02, 03-05, 03-07 and 03-09 are done, independent of wave order and of 03-06 and 03-08; start it early rather than waiting for wave 5. Free model cap: 50 calls per UTC day for the whole account, resetting at 00:00 UTC; the local ledger sees eval-script calls and pings only, so hosted live captures (at most 15, on 2026-12-01 and, under a ledger condition, 2026-11-30) must not share a UTC day with eval calls.
+
+Plans:
+**Wave 1**
+
+- [ ] 03-01-PLAN.md — Human-verify gate for new packages (serwist, @serwist/turbopack 9.5.13, @axe-core/playwright 4.14.0, esbuild), install, WebKit browser, env settings (timeout, reasoning, debug, link lifetimes) (autonomous: false)
+- [ ] 03-02-PLAN.md — Phone photos of printed invented CMRs from Android and iPhone, prepare script, blur and brightness calibration, DEVICES.md start (autonomous: false)
+- [ ] 03-03-PLAN.md — NL and PL driver-screen translation (machine-translated, no human check), parity and plural tests, NL and PL forbidden phrases, field-nl and field-pl specs
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 03-04-PLAN.md — Security headers and no-nonce CSP, rate limits on public GET lookups (separate status-poll bucket), non-null link expiry defaults, PRIVACY.md update, no-geolocation test
+- [ ] 03-05-PLAN.md — Free-model live client: error classes, timeout and reasoning settings, content-JSON salvage, bounded retry layers, latency logs, check:model --ping
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 03-06-PLAN.md — Scoped service worker for /s/* (token-free shell, explicit strategies), manifest and icons, offline e2e, decision point if the shell fails (autonomous: false)
+- [ ] 03-07-PLAN.md — Replay extraction client (recorded real-model responses), recordings library, EXTRACTION_MODE=replay, runtime fallback
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 03-08-PLAN.md — axe and size assertions on every driver screen, text-sm fixes, iPhone WebKit subset and named scenario step in CI
+- [ ] 03-09-PLAN.md — Eval script rework: ledger under the 50 per day cap (also counts check:model --ping), resume, record, data-driven safety gate (fixtures/eval-gate.json), per-model reports, latency report
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 03-10-PLAN.md — Admin demo reset core: shared reset library, pre-processed replay records, admin-only endpoint, office page and sidebar entry (EN and DE), tests and e2e
+- [ ] 03-11-PLAN.md — Live eval of three free models over two or more days, safety gate (false signatures on all negatives, order reference on the five typed fixtures), model lock, committed recordings and EVAL.md (autonomous: false)
+- [ ] 03-13-PLAN.md — Deployment config and documents: render.yaml and DEPLOY.md rewrite, DB recreation runbook, DEMO.md pitch script, SPEC amendments (21, 15, 24.14), CLAUDE.md fixed decisions for replay mode and free non-Anthropic model
+
+**Wave 6** *(blocked on Wave 5 completion)*
+
+- [ ] 03-12-PLAN.md (depends on 03-10, 03-11, 03-13) — Hosted deploy with the live model on a recreated database, smoke live variant, Lighthouse, real-device checklist, latency report, documents (autonomous: false)
+
+**UI hint**: yes
+
+### Phase 4: Module A, create and deliver a digital CMR (after the pitch)
 
 **Goal**: A DSV clerk can create a digital CMR (eCMR-ready) from an order, the driver completes and signs it at pickup on a phone, shares it, and the consignee signs at delivery, ending in an auto-processed proof of delivery.
 **Mode:** mvp
-**Depends on**: Phase 2
-**Requirements**: FR-A-01, FR-A-02, FR-A-03, FR-A-04, FR-A-05, FR-A-06, FR-A-08, FR-P-01, FR-P-02, FR-O-04, FR-X-01, FR-X-05, FR-X-07
+**Depends on**: Phase 3
+**Requirements**: FR-A-01, FR-A-02, FR-A-03, FR-A-04, FR-A-05, FR-A-06, FR-A-08, FR-P-01, FR-P-02, FR-O-04, FR-X-01, FR-X-05, FR-X-07, plus the deferred Module A parts of NFR-03 (`/c/*` offline shell) and NFR-09 (e2e scenarios 3 and 4)
 **Success Criteria** (what must be TRUE):
 
   1. A clerk opens the orders page, creates a pre-filled CMR draft for order 100001 or 100002 (or via API), and shares a driver link by QR, copy, email or SMS.
@@ -143,25 +196,10 @@ Plans:
   3. After issue, the CMR is shareable as QR, emailed PDF plus link, or printed/downloaded; the A4 PDF follows the IRU 2007 grid, renders Polish/German characters, and carries the hashes and verify QR in its footer.
   4. At delivery the consignee completes box 24 on the driver's phone or their own link; the record is processed automatically, the final signed PDF is emailed and storable on the device, and every post-issue change creates a new version.
   5. Scanning a re-photographed printed Module A CMR links back to the existing digital record by `publicId`, paper-origin records get a PDF cover page with the original images, and an issued CMR can be voided with an audited reason.
+  6. The app shell for `/c/*` is available offline (token pages never cached), the Playwright suite includes scenarios 3 and 4 of SPEC §20 green, and the full SPEC §21 demo including step 4 runs end to end.
 
 **Plans**: TBD
 **UI hint**: yes
-
-### Phase 4: Live extraction, hardening and demo
-
-**Goal**: The prototype works with the real vision model on real phones, meets the performance, accessibility, security and privacy bars, and the 10-minute demo script runs reliably from a resettable deployed instance.
-**Mode:** mvp
-**Depends on**: Phase 3
-**Requirements**: NFR-01, NFR-02, NFR-03, NFR-04, NFR-05, NFR-06, NFR-07, NFR-08, NFR-09
-**Success Criteria** (what must be TRUE):
-
-  1. With the live OpenRouter model, `pnpm eval:extract` prints a per-field accuracy and false-signature table over typed, handwritten and negative fixtures; median capture-to-extracted is under 30 s (p95 under 60 s) for a 2-page CMR, and each record logs its extraction latency.
-  2. The driver pages load as a PWA on Chrome Android (2021+) and iOS Safari 16+, camera capture works on both real devices, the app shell is available offline for `/s/*` and `/c/*` while token pages are never cached, and Lighthouse mobile scores at least 80.
-  3. All field screens meet 48 px touch targets, 18 px base font and WCAG AA with one primary action per screen; EN and DE are complete, NL and PL are translated and spot-checked, and a forbidden-phrase test fails the build if any legal over-claim appears.
-  4. Tokens expire, uploads and API calls are rate- and size-limited, CSP and security headers are on, API keys are hashed, and `docs/PRIVACY.md` states EU hosting, geo consent, retention and the OpenRouter data policy.
-  5. CI runs lint, typecheck, unit tests and the six Playwright e2e scenarios green, and the demo reset script restores the deployed Frankfurt instance to a clean seeded state so the SPEC §21 demo can be run end to end.
-
-**Plans**: TBD
 
 ## Progress
 
@@ -169,5 +207,5 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Kernel and Module B walking skeleton (deployed) | 12/12 | Complete | 2026-11-10 |
 | 2. Office completeness, route checker and external API | 17/17 | Complete | 2026-11-17 |
-| 3. Module A, create and deliver a digital CMR | 0/1 | Not started | - |
-| 4. Live extraction, hardening and demo | 0/1 | Not started | - |
+| 3. Live extraction, hardening and demo (pitch scope, Module B) | 0/13 | Planned | - |
+| 4. Module A, create and deliver a digital CMR (after the pitch) | 0/1 | Not started | - |
