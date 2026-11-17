@@ -54,13 +54,13 @@ key-decisions:
   - "An API reject with a missing or too short reason is a 400 VALIDATION_ERROR (the zod body schema runs first); REASON_REQUIRED stays for the office paths. The e2e spec asserts 400 and docs/API.md says so."
   - "The e2e API spec creates fresh orders with deliberately different invented parties, so they never compete with the seeded orders in the matcher"
 requirements-completed: [FR-API-01, FR-API-02, FR-API-03, FR-API-04, FR-R-06, FR-R-07]
-status: awaiting visual check (Task 3 is for the user)
+status: complete (visual check approved by the user after fixes, see below)
 completed: 2026-11-10
 ---
 
 # Phase 2 Plan 16: Integrator docs, API e2e spec and full gate Summary
 
-The integrator guide `docs/API.md`, the Phase 2 deployment and privacy notes, a smoke script that checks the OpenAPI document and the demo key, and an end-to-end API contract spec (seeded demo key, production build) are in, and the full gate is green. Status: **awaiting the user's visual check (Task 3)**; nothing in Task 3 was approved by the executor.
+The integrator guide `docs/API.md`, the Phase 2 deployment and privacy notes, a smoke script that checks the OpenAPI document and the demo key, and an end-to-end API contract spec (seeded demo key, production build) are in, and the full gate is green. Status: **complete**. The user approved the visual check on 2026-11-17; their feedback led to an optional transit-override reason, a clearer disabled Save button and the new arrival QR workflow (quick task 261110-q7a).
 
 ## Tasks
 

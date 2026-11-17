@@ -87,7 +87,7 @@ Plans:
   4. A client with a Bearer API key reads orders, CMRs, versions, files, events and verification via `/api/v1`, approves or rejects a record, and gets consistent error shapes; the OpenAPI 3.1 document is served at `/api/v1/openapi.json` with docs at `/api-docs`.
   5. A registered webhook receives HMAC-signed `cmr.approved` / `cmr.needs_review` events with order-level `podStatus`, `dsvOrderId`, `origin`, `captureMoment` and `podComplete`; failed deliveries retry on the app schedule and every attempt appears in the delivery log.
 
-**Plans:** 16/17 plans executed
+**Plans:** 17/17 plans executed
 
 Plans:
 **Wave 1**
@@ -126,7 +126,7 @@ Plans:
 
 **Wave 7** *(blocked on Wave 6 completion)*
 
-- [ ] 02-16-PLAN.md — API and ops docs, e2e API spec, full gate and visual check (autonomous: false)
+- [x] 02-16-PLAN.md — API and ops docs, e2e API spec, full gate and visual check (autonomous: false)
 
 **UI hint**: yes
 
