@@ -20,7 +20,7 @@ export default defineConfig({
   webServer: {
     command: 'pnpm build && pnpm start',
     port: PORT,
-    timeout: 240_000,
+    timeout: 600_000,
     reuseExistingServer: !process.env.CI,
     env: {
       ...(process.env as Record<string, string>),
