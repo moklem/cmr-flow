@@ -109,7 +109,7 @@ export async function sendAndGetReceipt(
   return number;
 }
 
-/** Clicks "Not now" (EN) or "Später" (DE) when the contact sheet is showing; silent when it is not. */
+/** Clicks "Not now" (EN), "Später" (DE), "Niet nu" (NL) or "Nie teraz" (PL) when the contact sheet is showing; silent when it is not. */
 export async function dismissContactSheet(page: Page): Promise<void> {
   const sheet = page.getByTestId('contact-sheet');
   try {
@@ -117,7 +117,7 @@ export async function dismissContactSheet(page: Page): Promise<void> {
   } catch {
     return;
   }
-  await sheet.getByRole('button', { name: /^(Not now|Später)$/ }).click();
+  await sheet.getByRole('button', { name: /^(Not now|Später|Niet nu|Nie teraz)$/ }).click();
   await expect(sheet).toHaveCount(0);
 }
 

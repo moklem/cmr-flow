@@ -56,7 +56,8 @@ function icuArgs(message: string): string[] {
 }
 
 /** Values that are identical to EN by nature (names, fixed tokens, pure numbers or units). */
-const SAME_AS_EN = new Set<string>(['CMR Flow', 'Email', 'CMR', 'QR', 'eCMR', 'OK']);
+// Words spelled the same in English and Dutch or Polish (Later, Status, Contact) are listed too.
+const SAME_AS_EN = new Set<string>(['CMR Flow', 'Email', 'CMR', 'QR', 'eCMR', 'OK', 'Status', 'System', 'Later', 'Contact: {value}']);
 const allowSame = (value: string): boolean => SAME_AS_EN.has(value) || /^[\d\s.,:%+-]+$/.test(value);
 
 describe.each(LOCALES)('driver catalogue parity: %s (machine-translated, unreviewed)', (locale) => {

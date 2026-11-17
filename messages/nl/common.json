@@ -1,0 +1,12 @@
+{
+  "appName": "CMR Flow",
+  "language": "Taal",
+  "loading": "Laden",
+  "retry": "Opnieuw proberen",
+  "zoomIn": "Inzoomen",
+  "zoomOut": "Uitzoomen",
+  "zoomReset": "Zoom herstellen",
+  "zoomClose": "Sluiten",
+  "zoomHint": "Scroll of knijp om in te zoomen op de aanwijzer, sleep om te verplaatsen, dubbelklik om in te zoomen of terug te gaan naar passend. Toetsen: plus, min, pijltjes, 0 om te herstellen.",
+  "close": "Sluiten"
+}

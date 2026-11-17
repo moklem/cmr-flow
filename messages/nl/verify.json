@@ -1,0 +1,63 @@
+{
+  "pageTitle": "Dossiercontrole",
+  "invalidLink": "Deze controlelink is niet geldig. Vraag om een nieuwe.",
+  "keyDetails": "Belangrijkste gegevens",
+  "fingerprints": "Vingerafdrukken",
+  "pages": "Pagina's",
+  "receiptNumber": "Bonnummer",
+  "capturedAt": "Vastgelegd op",
+  "moment": "Moment van vastleggen",
+  "orderRef": "Opdrachtreferentie",
+  "consignee": "Geadresseerde",
+  "deliveryCity": "Plaats van aflevering",
+  "status": "Status",
+  "headHash": "Vingerafdruk van het dossier (head-hash)",
+  "pageFingerprint": "Vingerafdruk pagina {n}",
+  "entriesChecked": "Gecontroleerde vermeldingen",
+  "pageAlt": "Pagina {n} zoals ontvangen",
+  "history": "Geschiedenis",
+  "nameRemoved": "Naam verwijderd",
+  "versionFingerprint": "Vingerafdruk gegevensversie {n}",
+  "roles": {
+    "field_user": "Gebruiker onderweg",
+    "office_user": "Kantoor",
+    "system": "Systeem",
+    "api_client": "API-client"
+  },
+  "eventTypes": {
+    "captured": "Foto ontvangen",
+    "extracted": "Tekst gelezen door AI",
+    "confirmed": "Bevestigd op de telefoon",
+    "office_edit": "Bewerkt op kantoor",
+    "matched": "Gekoppeld aan opdracht",
+    "approved": "Goedgekeurd",
+    "rejected": "Afgewezen",
+    "flag_added": "Melding toegevoegd",
+    "reopened": "Goedkeuring ingetrokken, weer in controle",
+    "route_checked": "Route gecontroleerd",
+    "route_override": "Doorreislanden aangepast"
+  },
+  "copy": "Kopiëren",
+  "copied": "Gekopieerd",
+  "showFull": "Volledige waarde tonen",
+  "momentValue": {
+    "DELIVERY_POD": "Aflevering (ondertekend door de ontvanger)",
+    "PICKUP": "Ophalen / eerste contact",
+    "TERMINAL_ARRIVAL": "Aankomst bij de terminal"
+  },
+  "statusValue": {
+    "NONE": "Geen",
+    "PROCESSING": "In verwerking",
+    "NEEDS_REVIEW": "Controle nodig",
+    "APPROVED": "Goedgekeurd",
+    "REJECTED": "Afgewezen"
+  },
+  "failures": {
+    "chain": "Een vermelding in de geschiedenis is gewijzigd: de keten van vermeldingen klopt niet meer.",
+    "head": "Vermeldingen in de geschiedenis ontbreken of zijn toegevoegd: de keten eindigt niet waar het dossier aangeeft.",
+    "versions": "Een opgeslagen gegevensversie komt niet overeen met zijn eigen vingerafdruk, of versienummers ontbreken.",
+    "versionAnchors": "Een opgeslagen gegevensversie komt niet overeen met de vingerafdruk in de geschiedenis, of ontbreekt.",
+    "files": "Een opgeslagen paginafoto komt niet overeen met zijn vingerafdruk.",
+    "fileAnchors": "De opgeslagen paginafoto's komen niet overeen met de pagina's die bij ontvangst van het document zijn vastgelegd."
+  }
+}

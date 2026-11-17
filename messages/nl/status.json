@@ -1,0 +1,18 @@
+{
+  "heading": "Status van uw CMR",
+  "receiptLabel": "Bonnummer",
+  "capturedLabel": "Vastgelegd",
+  "pagesLabel": "Pagina's",
+  "pagesValue": "{n, plural, one {# pagina} other {# pagina's}}",
+  "inReviewHeading": "In controle",
+  "inReview": "Uw CMR wordt door het kantoor gecontroleerd. U hoeft niets te doen.",
+  "approvedHeading": "Goedgekeurd",
+  "approved": "Goedgekeurd. Verder hoeft u niets te doen.",
+  "rejectedHeading": "Deze CMR is afgewezen",
+  "reasonLabel": "Reden",
+  "rejectedBody": "Reden: {reason}. Maak opnieuw een foto van de CMR.",
+  "scanAgain": "Opnieuw scannen",
+  "invalid": "Deze link werkt niet meer. Vraag het kantoor om een nieuwe QR-code.",
+  "loading": "Status laden...",
+  "connectionHint": "De server is niet bereikbaar. We proberen het opnieuw."
+}

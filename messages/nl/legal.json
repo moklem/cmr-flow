@@ -1,0 +1,10 @@
+{
+  "paperLabel": "Gecontroleerde digitale kopie",
+  "paperSubline": "Een gecontroleerde digitale kopie van de papieren CMR. Het is geen eCMR.",
+  "digitalLabel": "Digitale CMR (eCMR-ready)",
+  "digitalSubline": "Aangemaakt in CMR Flow en klaar voor elektronisch gebruik.",
+  "integrityPassed": "Integriteitscontrole geslaagd: dit dossier is sinds ontvangst niet gewijzigd",
+  "integrityFailed": "Integriteitscontrole mislukt: dit dossier komt niet overeen met wat is ontvangen. Neem contact op met het kantoor.",
+  "tamperNote": "Manipulatie aantoonbaar: elke latere wijziging van de geschiedenis zou worden opgemerkt.",
+  "routeAdvisory": "Vrijblijvend advies, geen juridisch advies"
+}
