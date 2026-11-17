@@ -24,14 +24,42 @@ const schema = z
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
     DATABASE_URL: z.string().min(1),
     APP_BASE_URL: z.string().url().default('http://localhost:3000'),
-    LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
 
     EXTRACTION_MODE: z.enum(['mock', 'live']).default('mock'),
     EXTRACTION_MODEL: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     EXTRACTION_TOOL_CHOICE: z.enum(['forced', 'auto']).default('auto'),
     OPENROUTER_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
-    OPENROUTER_DATA_COLLECTION: z.preprocess(emptyToUndefined, z.enum(['allow', 'deny']).optional()),
+    OPENROUTER_DATA_COLLECTION: z.preprocess(
+      emptyToUndefined,
+      z.enum(['allow', 'deny']).optional(),
+    ),
+    // Per-call timeout of the live extraction request in ms (5 s to 3 min, default 60 s = NFR-01 budget).
+    EXTRACTION_TIMEOUT_MS: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(5000).max(180000).default(60000),
+    ),
+    // Reasoning effort sent to OpenRouter. Only sent when set, because require_parameters is on and a
+    // model without reasoning support would otherwise have no eligible endpoint. Unset = not sent.
+    EXTRACTION_REASONING: z.preprocess(
+      emptyToUndefined,
+      z.enum(['off', 'low', 'medium', 'high']).optional(),
+    ),
+    // true = include the upstream error detail in the stored extraction failure (debugging only, never on the public demo).
+    EXTRACTION_DEBUG_ERRORS: bool(false),
     MOCK_LATENCY_MS: num(1500),
+
+    // Lifetime in days of the consignee arrival link and of a capture link (never unlimited by default).
+    ARRIVAL_LINK_DAYS: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(1).max(365).default(7),
+    ),
+    CAPTURE_LINK_DAYS: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(1).max(365).default(90),
+    ),
 
     DSV_ORDER_REF_REGEX: z.string().default('DSV-RD-\\d{4}-\\d{6}'),
     CONFIRM_THRESHOLD: num(0.85),
@@ -41,15 +69,24 @@ const schema = z
 
     // Number of trusted reverse proxies in front of the app. The client address is the Nth entry
     // from the right of x-forwarded-for (Render appends the real client address: 1). 0 = ignore the header.
-    TRUSTED_PROXY_HOPS: z.preprocess(emptyToUndefined, z.coerce.number().int().min(0).max(10).default(1)),
+    TRUSTED_PROXY_HOPS: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(0).max(10).default(1),
+    ),
 
     // How often the sweeper may re-enqueue one record that stays PROCESSING before it is marked
     // EXTRACTION_FAILED (caps the model spend of a record that never completes). 0 = never re-enqueue.
-    EXTRACT_MAX_SWEEPS: z.preprocess(emptyToUndefined, z.coerce.number().int().min(0).max(20).default(3)),
+    EXTRACT_MAX_SWEEPS: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(0).max(20).default(3),
+    ),
 
     RUN_WORKERS: bool(true),
     RETENTION_DAYS: num(3650),
-    CONTACT_RETENTION_DAYS: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).default(90)),
+    CONTACT_RETENTION_DAYS: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(1).default(90),
+    ),
     ALLOW_DEMO_RESET: bool(false),
 
     // Route checker. Absent ORS_API_KEY means the provider chain goes straight to recorded fixtures

@@ -61,7 +61,12 @@ describe('parseEnv', () => {
   });
 
   it('route checker settings: explicit values are parsed', () => {
-    const env = parseEnv({ ...base, ORS_API_KEY: 'k', EU_TRANSIT_OK: 'false', RULES_STALE_DAYS: '30' });
+    const env = parseEnv({
+      ...base,
+      ORS_API_KEY: 'k',
+      EU_TRANSIT_OK: 'false',
+      RULES_STALE_DAYS: '30',
+    });
     expect(env.ORS_API_KEY).toBe('k');
     expect(env.EU_TRANSIT_OK).toBe(false);
     expect(env.RULES_STALE_DAYS).toBe(30);
@@ -71,6 +76,51 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ ...base, RULES_STALE_DAYS: '0' })).toThrow();
     expect(() => parseEnv({ ...base, RULES_STALE_DAYS: '-1' })).toThrow();
     expect(() => parseEnv({ ...base, RULES_STALE_DAYS: '1.5' })).toThrow();
+  });
+
+  it('EXTRACTION_TIMEOUT_MS defaults to 60000, accepts 5000 to 180000, rejects outside', () => {
+    expect(parseEnv(base).EXTRACTION_TIMEOUT_MS).toBe(60000);
+    expect(parseEnv({ ...base, EXTRACTION_TIMEOUT_MS: '' }).EXTRACTION_TIMEOUT_MS).toBe(60000);
+    expect(parseEnv({ ...base, EXTRACTION_TIMEOUT_MS: '5000' }).EXTRACTION_TIMEOUT_MS).toBe(5000);
+    expect(parseEnv({ ...base, EXTRACTION_TIMEOUT_MS: '180000' }).EXTRACTION_TIMEOUT_MS).toBe(
+      180000,
+    );
+    expect(() => parseEnv({ ...base, EXTRACTION_TIMEOUT_MS: '1000' })).toThrow();
+    expect(() => parseEnv({ ...base, EXTRACTION_TIMEOUT_MS: '999999' })).toThrow();
+  });
+
+  it('EXTRACTION_REASONING is optional and accepts off, low, medium, high only', () => {
+    expect(parseEnv(base).EXTRACTION_REASONING).toBeUndefined();
+    expect(parseEnv({ ...base, EXTRACTION_REASONING: '' }).EXTRACTION_REASONING).toBeUndefined();
+    for (const v of ['off', 'low', 'medium', 'high'] as const) {
+      expect(parseEnv({ ...base, EXTRACTION_REASONING: v }).EXTRACTION_REASONING).toBe(v);
+    }
+    expect(() => parseEnv({ ...base, EXTRACTION_REASONING: 'max' })).toThrow();
+  });
+
+  it('EXTRACTION_DEBUG_ERRORS defaults to false', () => {
+    expect(parseEnv(base).EXTRACTION_DEBUG_ERRORS).toBe(false);
+    expect(parseEnv({ ...base, EXTRACTION_DEBUG_ERRORS: 'true' }).EXTRACTION_DEBUG_ERRORS).toBe(
+      true,
+    );
+    expect(parseEnv({ ...base, EXTRACTION_DEBUG_ERRORS: '' }).EXTRACTION_DEBUG_ERRORS).toBe(false);
+  });
+
+  it('ARRIVAL_LINK_DAYS defaults to 7 and CAPTURE_LINK_DAYS to 90, integers 1 to 365', () => {
+    expect(parseEnv(base).ARRIVAL_LINK_DAYS).toBe(7);
+    expect(parseEnv(base).CAPTURE_LINK_DAYS).toBe(90);
+    expect(
+      parseEnv({ ...base, ARRIVAL_LINK_DAYS: '', CAPTURE_LINK_DAYS: '' }).CAPTURE_LINK_DAYS,
+    ).toBe(90);
+    expect(parseEnv({ ...base, ARRIVAL_LINK_DAYS: '1', CAPTURE_LINK_DAYS: '365' })).toMatchObject({
+      ARRIVAL_LINK_DAYS: 1,
+      CAPTURE_LINK_DAYS: 365,
+    });
+    for (const key of ['ARRIVAL_LINK_DAYS', 'CAPTURE_LINK_DAYS']) {
+      expect(() => parseEnv({ ...base, [key]: '0' })).toThrow();
+      expect(() => parseEnv({ ...base, [key]: '366' })).toThrow();
+      expect(() => parseEnv({ ...base, [key]: '1.5' })).toThrow();
+    }
   });
 
   it('rejects live mode without EXTRACTION_MODEL', () => {
