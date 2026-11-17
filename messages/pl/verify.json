@@ -1,0 +1,63 @@
+{
+  "pageTitle": "Kontrola rekordu",
+  "invalidLink": "Ten link kontrolny jest nieprawidłowy. Poproś o nowy.",
+  "keyDetails": "Najważniejsze dane",
+  "fingerprints": "Odciski",
+  "pages": "Strony",
+  "receiptNumber": "Numer potwierdzenia",
+  "capturedAt": "Zarejestrowano",
+  "moment": "Moment rejestracji",
+  "orderRef": "Numer zlecenia",
+  "consignee": "Odbiorca",
+  "deliveryCity": "Miejsce dostawy",
+  "status": "Status",
+  "headHash": "Odcisk rekordu (head hash)",
+  "pageFingerprint": "Odcisk strony {n}",
+  "entriesChecked": "Sprawdzone wpisy",
+  "pageAlt": "Strona {n} w postaci otrzymanej",
+  "history": "Historia",
+  "nameRemoved": "Nazwisko usunięte",
+  "versionFingerprint": "Odcisk wersji danych {n}",
+  "roles": {
+    "field_user": "Użytkownik w terenie",
+    "office_user": "Biuro",
+    "system": "System",
+    "api_client": "Klient API"
+  },
+  "eventTypes": {
+    "captured": "Otrzymano zdjęcie",
+    "extracted": "Tekst odczytany przez AI",
+    "confirmed": "Potwierdzono na telefonie",
+    "office_edit": "Edytowano w biurze",
+    "matched": "Przypisano do zlecenia",
+    "approved": "Zatwierdzono",
+    "rejected": "Odrzucono",
+    "flag_added": "Dodano uwagę",
+    "reopened": "Zatwierdzenie wycofane, rekord znów w kontroli",
+    "route_checked": "Sprawdzono trasę",
+    "route_override": "Zmieniono kraje tranzytu"
+  },
+  "copy": "Kopiuj",
+  "copied": "Skopiowano",
+  "showFull": "Pokaż pełną wartość",
+  "momentValue": {
+    "DELIVERY_POD": "Dostawa (podpisana przez odbiorcę)",
+    "PICKUP": "Odbiór / pierwszy kontakt",
+    "TERMINAL_ARRIVAL": "Przyjazd na terminal"
+  },
+  "statusValue": {
+    "NONE": "Brak",
+    "PROCESSING": "W przetwarzaniu",
+    "NEEDS_REVIEW": "Wymaga kontroli",
+    "APPROVED": "Zatwierdzono",
+    "REJECTED": "Odrzucono"
+  },
+  "failures": {
+    "chain": "Wpis w historii został zmieniony: łańcuch wpisów już się nie zgadza.",
+    "head": "Brakuje wpisów w historii lub zostały dodane: łańcuch nie kończy się tam, gdzie wskazuje rekord.",
+    "versions": "Zapisana wersja danych nie zgadza się z własnym odciskiem lub brakuje numerów wersji.",
+    "versionAnchors": "Zapisana wersja danych nie zgadza się z odciskiem zapisanym w historii lub jej brakuje.",
+    "files": "Zapisany obraz strony nie zgadza się ze swoim odciskiem.",
+    "fileAnchors": "Zapisane obrazy stron nie zgadzają się ze stronami zarejestrowanymi przy otrzymaniu dokumentu."
+  }
+}

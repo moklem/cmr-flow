@@ -1,0 +1,10 @@
+{
+  "paperLabel": "Zweryfikowana kopia cyfrowa",
+  "paperSubline": "Zweryfikowana kopia cyfrowa papierowego CMR. To nie jest eCMR.",
+  "digitalLabel": "Cyfrowy CMR (eCMR-ready)",
+  "digitalSubline": "Utworzony w CMR Flow i gotowy do użycia w formie elektronicznej.",
+  "integrityPassed": "Kontrola integralności zakończona pomyślnie: ten rekord nie zmienił się od chwili otrzymania",
+  "integrityFailed": "Kontrola integralności nie powiodła się: ten rekord nie zgadza się z tym, co otrzymano. Skontaktuj się z biurem.",
+  "tamperNote": "Ślad manipulacji jest widoczny: każda późniejsza zmiana historii zostałaby wykryta.",
+  "routeAdvisory": "Informacja doradcza, nie porada prawna"
+}

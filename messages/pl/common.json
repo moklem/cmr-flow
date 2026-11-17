@@ -1,0 +1,12 @@
+{
+  "appName": "CMR Flow",
+  "language": "Język",
+  "loading": "Ładowanie",
+  "retry": "Spróbuj ponownie",
+  "zoomIn": "Powiększ",
+  "zoomOut": "Pomniejsz",
+  "zoomReset": "Przywróć powiększenie",
+  "zoomClose": "Zamknij",
+  "zoomHint": "Przewiń lub ściągnij palce, aby powiększyć w miejscu wskaźnika, przeciągnij, aby przesunąć, kliknij dwukrotnie, aby powiększyć lub wrócić do dopasowania. Klawisze: plus, minus, strzałki, 0 aby przywrócić.",
+  "close": "Zamknij"
+}
