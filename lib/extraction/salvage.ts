@@ -30,3 +30,60 @@ function walk(node: unknown, max: number): unknown {
 export function capConfidences(data: CmrFields, max: number): CmrFields {
   return walk(data, max) as CmrFields;
 }
+
+/** First balanced `{...}` in `text` that parses as a JSON object (string and escape aware), or null. */
+function firstJsonObject(text: string): Record<string, unknown> | null {
+  for (let start = text.indexOf('{'); start !== -1; start = text.indexOf('{', start + 1)) {
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    for (let i = start; i < text.length; i += 1) {
+      const ch = text[i];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (ch === '\\') escaped = true;
+        else if (ch === '"') inString = false;
+        continue;
+      }
+      if (ch === '"') inString = true;
+      else if (ch === '{') depth += 1;
+      else if (ch === '}') {
+        depth -= 1;
+        if (depth === 0) {
+          try {
+            const value = JSON.parse(text.slice(start, i + 1)) as unknown;
+            if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+              return value as Record<string, unknown>;
+            }
+          } catch {
+            // not JSON: try the next opening brace
+          }
+          break;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Some free models answer in message content instead of a tool call. The JSON object is taken from
+ * a fenced block when there is one, else from the whole text (prose around it is ignored). The
+ * caller validates it per key exactly like tool arguments (RESEARCH row 3, T-03-19).
+ */
+export function extractJsonFromContent(content: unknown): Record<string, unknown> | null {
+  let text = '';
+  if (typeof content === 'string') text = content;
+  else if (Array.isArray(content)) {
+    text = content
+      .map((p) => (typeof p === 'object' && p !== null && typeof (p as { text?: unknown }).text === 'string' ? (p as { text: string }).text : ''))
+      .join('\n');
+  }
+  if (text.trim() === '') return null;
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(text);
+  if (fenced?.[1]) {
+    const inFence = firstJsonObject(fenced[1]);
+    if (inFence) return inFence;
+  }
+  return firstJsonObject(text);
+}

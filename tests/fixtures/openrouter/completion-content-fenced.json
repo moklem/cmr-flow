@@ -1,0 +1,19 @@
+{
+  "id": "gen-test-2",
+  "model": "vendor/vision-free:free",
+  "provider": "ProviderB",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": "Here is the extraction you asked for:\n```json\n{\n  \"documentType\": \"cmr\",\n  \"documentTypeConfidence\": 0.97,\n  \"consigneeName\": {\n    \"v\": \"Wartha Hurtownia Test Sp. z o.o.\",\n    \"c\": 0.93\n  },\n  \"deliveryCity\": {\n    \"v\": \"Poznań\",\n    \"c\": 0.95\n  },\n  \"deliveryCountry\": {\n    \"v\": \"PL\",\n    \"c\": 0.9\n  },\n  \"dsvOrderRef\": {\n    \"v\": \"DSV-RD-2026-100002\",\n    \"c\": 0.92\n  },\n  \"consigneeSignaturePresent\": {\n    \"v\": true,\n    \"c\": 0.9\n  },\n  \"consigneeStampPresent\": {\n    \"v\": true,\n    \"c\": 0.9\n  },\n  \"consigneeReceiptDate\": {\n    \"v\": \"2026-11-01\",\n    \"c\": 0.85\n  },\n  \"goods\": [\n    {\n      \"packages\": 24,\n      \"grossWeightKg\": 12500,\n      \"grossWeightText\": \"12.500 kg\"\n    }\n  ],\n  \"goodsConfidence\": 0.9\n}\n```\nLet me know if you need anything else."
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5200,
+    "completion_tokens": 700,
+    "total_tokens": 5900
+  }
+}

@@ -79,6 +79,51 @@ describe('parseCompletion', () => {
     expect(r.wire).not.toHaveProperty('evil');
   });
 
+  describe('content-JSON salvage (free models without a tool call)', () => {
+    it.each(['completion-content-json', 'completion-content-fenced'])(
+      'reads the JSON from message content (%s) as partial with the content-json repair',
+      (name) => {
+        const r = parseCompletion(load(name));
+        expect(r.status).toBe('partial');
+        expect(r.repairs).toContain('content-json');
+        expect(r.droppedKeys).toEqual([]);
+        expect(r.wire?.dsvOrderRef?.v).toBe('DSV-RD-2026-100002');
+        expect(r.wire?.goods?.[0]?.packages).toBe(24);
+      },
+    );
+
+    it('applies the same per-key validation: a wrong-typed key is nulled and listed', () => {
+      const body = {
+        choices: [
+          {
+            finish_reason: 'stop',
+            message: { content: 'Result: {"senderName": 7, "consigneeName": {"v": "Test GmbH", "c": 0.9}}' },
+          },
+        ],
+      };
+      const r = parseCompletion(body);
+      expect(r.status).toBe('partial');
+      expect(r.droppedKeys).toEqual(['senderName']);
+      expect(r.wire?.senderName).toBeNull();
+      expect(r.repairs).toContain('content-json');
+    });
+
+    it('still asks for a retry when the content is prose or JSON without a known key', () => {
+      for (const content of ['no json here at all', '{"hello": "world"}', '{broken: json}']) {
+        const r = parseCompletion({ choices: [{ finish_reason: 'stop', message: { content } }] });
+        expect(r.status, content).toBe('retry');
+      }
+    });
+
+    it('a tool call still wins over content and is not marked content-json', () => {
+      const ok = load('completion-ok') as { choices: { message: { content: unknown } }[] };
+      ok.choices[0]!.message.content = '{"documentType":"cmr"}';
+      const r = parseCompletion(ok);
+      expect(r.status).toBe('ok');
+      expect(r.repairs).not.toContain('content-json');
+    });
+  });
+
   it('rejects a non-completion body', () => {
     expect(parseCompletion('nope').status).toBe('retry');
     expect(parseCompletion(null).status).toBe('retry');

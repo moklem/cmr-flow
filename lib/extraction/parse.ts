@@ -1,5 +1,6 @@
 import { chatCompletionSchema } from '@/lib/extraction/client';
 import { wireShape, type Wire } from '@/lib/cmr/wire';
+import { extractJsonFromContent } from '@/lib/extraction/salvage';
 
 // Pure lenient parser shared by the mock and the live client (no network, no db).
 // Order (RESEARCH Pattern 4): tool_calls[0].function.arguments -> JSON.parse -> one-level repair
@@ -35,7 +36,16 @@ export function parseCompletion(raw: unknown): ParseResult {
   if (choice.finish_reason === 'error') return retry('provider finish_reason error');
 
   const call = choice.message?.tool_calls?.[0];
-  if (!call) return retry('no tool call in the response');
+  if (!call) {
+    // Free models often answer with the JSON in the message content instead of calling the tool.
+    // Same per-key validation, but the result is always 'partial' so every confidence is capped.
+    const fromContent = extractJsonFromContent(choice.message?.content);
+    if (!fromContent) return retry('no tool call in the response');
+    const result = fromObject(fromContent);
+    if (result.status === 'retry') return result;
+    if (Object.keys(result.wire ?? {}).length === 0) return retry('no tool call and no known key in the content');
+    return { ...result, status: 'partial', repairs: [...result.repairs, 'content-json'] };
+  }
 
   let args: unknown = call.function.arguments;
   if (typeof args === 'string') {
@@ -47,7 +57,11 @@ export function parseCompletion(raw: unknown): ParseResult {
     return retry('tool call arguments are not a JSON object');
   }
 
-  const input = args as Record<string, unknown>;
+  return fromObject(args as Record<string, unknown>);
+}
+
+/** Per-top-level-key validation shared by the tool-call and the content-JSON path. */
+function fromObject(input: Record<string, unknown>): ParseResult {
   const wire: Record<string, unknown> = {};
   const droppedKeys: string[] = [];
   const repairs: string[] = [];

@@ -1,0 +1,19 @@
+{
+  "id": "gen-test-2",
+  "model": "vendor/vision-free:free",
+  "provider": "ProviderB",
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": "{\"documentType\":\"cmr\",\"documentTypeConfidence\":0.97,\"consigneeName\":{\"v\":\"Wartha Hurtownia Test Sp. z o.o.\",\"c\":0.93},\"deliveryCity\":{\"v\":\"Poznań\",\"c\":0.95},\"deliveryCountry\":{\"v\":\"PL\",\"c\":0.9},\"dsvOrderRef\":{\"v\":\"DSV-RD-2026-100002\",\"c\":0.92},\"consigneeSignaturePresent\":{\"v\":true,\"c\":0.9},\"consigneeStampPresent\":{\"v\":true,\"c\":0.9},\"consigneeReceiptDate\":{\"v\":\"2026-11-01\",\"c\":0.85},\"goods\":[{\"packages\":24,\"grossWeightKg\":12500,\"grossWeightText\":\"12.500 kg\"}],\"goodsConfidence\":0.9}"
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5200,
+    "completion_tokens": 700,
+    "total_tokens": 5900
+  }
+}

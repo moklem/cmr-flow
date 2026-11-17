@@ -72,13 +72,33 @@ export interface ExtractionClient {
   extract(req: ExtractionRequest): Promise<ExtractionResponse>;
 }
 
-/** Thrown for transport-level failures (HTTP status, timeout, missing key). pg-boss may retry. */
+export type TransportErrorKind = 'rate_limit' | 'bad_request' | 'timeout' | 'server' | 'network';
+
+/** Maps an HTTP status to the kind of failure; anything else counts as a network problem. */
+export function kindFromStatus(status?: number): TransportErrorKind {
+  if (status === 429) return 'rate_limit';
+  if (status === 400) return 'bad_request';
+  if (status !== undefined && status >= 500) return 'server';
+  return 'network';
+}
+
+/**
+ * Thrown for transport-level failures (HTTP status, timeout, missing key). pg-boss may retry.
+ * `kind` tells the caller whether a retry can help: a 400 (provider rejects schema or parameter)
+ * never can, a 429 only after a delay.
+ */
 export class ExtractionTransportError extends Error {
+  readonly kind: TransportErrorKind;
+  readonly retryAfterSeconds?: number;
+
   constructor(
     message: string,
     readonly status?: number,
+    opts: { kind?: TransportErrorKind; retryAfterSeconds?: number } = {},
   ) {
     super(message);
     this.name = 'ExtractionTransportError';
+    this.kind = opts.kind ?? kindFromStatus(status);
+    this.retryAfterSeconds = opts.retryAfterSeconds;
   }
 }
