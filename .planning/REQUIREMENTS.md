@@ -59,31 +59,31 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [ ] **FR-P-02**: Paper-origin PDF cover page plus original images
 
 ### Route checker (R)
-- [ ] **FR-R-01**: Geocode with ORS, cached; fallback to `countries_only`
-- [ ] **FR-R-02**: HGV route via ORS, cached; recorded/fixture provider as fallback
-- [ ] **FR-R-03**: Countries crossed from Natural Earth (`ISO_A2_EH`, per-part bbox, single-pass sampler)
-- [ ] **FR-R-04**: Editable transit list, audited override, recomputed verdict
-- [ ] **FR-R-06**: UI always shows "Advisory, not legal advice" and data date
-- [ ] **FR-R-07**: `POST /api/v1/route-check` stateless
-- [ ] **FR-R-08**: Pure rules engine `evaluateRoute` with rules R1-R7, F1-F4, transport-date string logic, fail-closed on unknown countries; all 10 seeded verdicts and Serbia date case as unit tests (SPEC §11.3, §19)
+- [x] **FR-R-01**: Geocode with ORS, cached; fallback to `countries_only`
+- [x] **FR-R-02**: HGV route via ORS, cached; recorded/fixture provider as fallback
+- [x] **FR-R-03**: Countries crossed from Natural Earth (`ISO_A2_EH`, per-part bbox, single-pass sampler)
+- [x] **FR-R-04**: Editable transit list, audited override, recomputed verdict
+- [x] **FR-R-06**: UI always shows "Advisory, not legal advice" and data date
+- [x] **FR-R-07**: `POST /api/v1/route-check` stateless
+- [x] **FR-R-08**: Pure rules engine `evaluateRoute` with rules R1-R7, F1-F4, transport-date string logic, fail-closed on unknown countries; all 10 seeded verdicts and Serbia date case as unit tests (SPEC §11.3, §19)
 
 ### Back office (O)
 - [x] **FR-O-01**: Login with env-defined users and roles (`clerk`, `admin`)
 - [x] **FR-O-02**: Inbox table with filters and default "Needs review"
 - [x] **FR-O-03**: Detail page: images/PDF (pan/zoom), fields with confidence colors, inline edit, order match panel, driver confirmation and driver contact (call, WhatsApp, email links), tabs, approve/reject
 - [ ] **FR-O-04**: Orders page with create-CMR action and linked CMRs
-- [ ] **FR-O-05**: Capture QR codes page with printable A4 sheet in 4 languages
-- [ ] **FR-O-06**: KPI header (records today, median minutes from capture to approval, open reviews by flag)
+- [x] **FR-O-05**: Capture QR codes page with printable A4 sheet in 4 languages
+- [x] **FR-O-06**: KPI header (records today, median minutes from capture to approval, open reviews by flag)
 
 ### External API and webhooks (API)
-- [ ] **FR-API-01**: `/api/v1` JSON, Bearer API keys (hashed), consistent error shape
-- [ ] **FR-API-02**: Endpoints for orders, cmrs, versions, files, pdf, events, verify, approve, reject, route-check, webhooks
-- [ ] **FR-API-03**: Signed webhooks (HMAC), app-controlled retry schedule, delivery log
-- [ ] **FR-API-04**: OpenAPI 3.1 generated from zod at `/api/v1/openapi.json` with docs UI at `/api-docs`
+- [x] **FR-API-01**: `/api/v1` JSON, Bearer API keys (hashed), consistent error shape
+- [x] **FR-API-02**: Endpoints for orders, cmrs, versions, files, pdf, events, verify, approve, reject, route-check, webhooks (`POST /cmrs` and `GET /cmrs/{id}/pdf` answer 501 until Phase 3, decision D-22)
+- [x] **FR-API-03**: Signed webhooks (HMAC), app-controlled retry schedule, delivery log
+- [x] **FR-API-04**: OpenAPI 3.1 generated from zod at `/api/v1/openapi.json` with docs UI at `/api-docs`
 
 ### Gap fixes from research (X)
 - [ ] **FR-X-01**: Re-scanned printed Module A CMR links to its digital record by printed `publicId`
-- [ ] **FR-X-02**: Order-level `podStatus` and richer webhook payload (`dsvOrderId`, `origin`, `captureMoment`, `podComplete`)
+- [x] **FR-X-02**: Order-level `podStatus` and richer webhook payload (`dsvOrderId`, `origin`, `captureMoment`, `podComplete`)
 - [x] **FR-X-03**: `documentType` guard and `NOT_A_CMR` flag
 - [x] **FR-X-04**: Duplicate detection (sha256, order + moment)
 - [ ] **FR-X-05**: Void of issued digital CMR
@@ -174,20 +174,20 @@ Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped
 | FR-X-03 | Phase 1 | Complete |
 | FR-X-04 | Phase 1 | Complete |
 | FR-X-06 | Phase 1 | Complete |
-| FR-R-01 | Phase 2 | Pending |
-| FR-R-02 | Phase 2 | Pending |
-| FR-R-03 | Phase 2 | Pending |
-| FR-R-04 | Phase 2 | Pending |
-| FR-R-06 | Phase 2 | Pending |
-| FR-R-07 | Phase 2 | Pending |
-| FR-R-08 | Phase 2 | Pending |
-| FR-O-05 | Phase 2 | Pending |
-| FR-O-06 | Phase 2 | Pending |
-| FR-API-01 | Phase 2 | Pending |
-| FR-API-02 | Phase 2 | Pending |
-| FR-API-03 | Phase 2 | Pending |
-| FR-API-04 | Phase 2 | Pending |
-| FR-X-02 | Phase 2 | Pending |
+| FR-R-01 | Phase 2 | Complete |
+| FR-R-02 | Phase 2 | Complete |
+| FR-R-03 | Phase 2 | Complete |
+| FR-R-04 | Phase 2 | Complete |
+| FR-R-06 | Phase 2 | Complete |
+| FR-R-07 | Phase 2 | Complete |
+| FR-R-08 | Phase 2 | Complete |
+| FR-O-05 | Phase 2 | Complete |
+| FR-O-06 | Phase 2 | Complete |
+| FR-API-01 | Phase 2 | Complete |
+| FR-API-02 | Phase 2 | Complete |
+| FR-API-03 | Phase 2 | Complete |
+| FR-API-04 | Phase 2 | Complete |
+| FR-X-02 | Phase 2 | Complete |
 | FR-A-01 | Phase 3 | Pending |
 | FR-A-02 | Phase 3 | Pending |
 | FR-A-03 | Phase 3 | Pending |
