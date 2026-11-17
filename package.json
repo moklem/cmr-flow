@@ -28,7 +28,7 @@
     "check:model": "tsx scripts/check-model.ts",
     "routes:record": "tsx scripts/record-routes.ts",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.sw.json --noEmit",
     "format": "prettier --write ."
   },
   "dependencies": {
