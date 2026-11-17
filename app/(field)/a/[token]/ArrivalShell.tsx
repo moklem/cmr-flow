@@ -2,11 +2,11 @@
 
 import { Camera } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { FieldHeader } from '@/components/field/FieldHeader';
 import { FieldScreen } from '@/components/field/FieldScreen';
 import { Chip } from '@/components/ui/Chip';
+import { useRouteToken } from '@/lib/client/capture-token';
 import { CaptureShell } from '../../s/[token]/CaptureShell';
 
 type Info = { dsvOrderId: string; terminal: string; gate: string | null };
@@ -22,13 +22,15 @@ const SHELL = 'mx-auto flex h-screen w-full max-w-[480px] flex-col overflow-hidd
  */
 export function ArrivalShell() {
   const t = useTranslations('arrival');
-  const { token } = useParams<{ token: string }>();
+  // From the browser location, not from router state: a cached shell may belong to another token (NFR-03).
+  const token = useRouteToken();
   const [state, setState] = useState<State>({ kind: 'checking' });
   const [photo, setPhoto] = useState<File | null>(null);
   const [started, setStarted] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    if (!token) return;
     let cancelled = false;
     fetch(`/api/internal/arrivals/${encodeURIComponent(token)}`)
       .then(async (res) => {

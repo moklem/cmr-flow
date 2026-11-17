@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations, useLocale } from 'next-intl';
-import { useParams, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { Breadcrumbs, type CrumbStep } from '@/components/field/Breadcrumbs';
 import { DoneStep } from '@/components/field/DoneStep';
@@ -20,6 +20,7 @@ import {
   setActorName,
   subscribeActorName,
 } from '@/lib/client/device';
+import { useRouteToken } from '@/lib/client/capture-token';
 import { getStoredContact, syncContact } from '@/lib/client/contact';
 import { discardCapture, drain, enqueueCapture, markSeen } from '@/lib/client/queue';
 import type { AttestationClaim, PageItem, StoredPage } from '@/lib/client/types';
@@ -50,7 +51,8 @@ export type ArrivalMode = { initialFile: File | null; onInitialFileUsed: () => v
 export function CaptureShell({ arrival }: { arrival?: ArrivalMode } = {}) {
   const t = useTranslations('field');
   const locale = useLocale();
-  const { token } = useParams<{ token: string }>();
+  // From the browser location, not from router state: a cached shell may belong to another token (NFR-03).
+  const token = useRouteToken();
   const search = useSearchParams();
   const queue = useQueue();
   const online = useOnline();
@@ -73,7 +75,7 @@ export function CaptureShell({ arrival }: { arrival?: ArrivalMode } = {}) {
   const mockScenario = search.get('mock')?.trim().slice(0, 80) || undefined;
 
   useEffect(() => {
-    if (arrival) return;
+    if (arrival || !token) return;
     let cancelled = false;
     fetch(`/api/internal/capture-links/${encodeURIComponent(token)}`)
       .then((res) => {
@@ -131,7 +133,7 @@ export function CaptureShell({ arrival }: { arrival?: ArrivalMode } = {}) {
   }
 
   async function submit(attestation: AttestationClaim) {
-    if (pages.length === 0 || submitting) return;
+    if (!token || pages.length === 0 || submitting) return;
     setSubmitting(true);
     setSubmitFailed(false);
     try {
@@ -171,7 +173,8 @@ export function CaptureShell({ arrival }: { arrival?: ArrivalMode } = {}) {
   // A 100dvh column (h-screen fallback for Chrome < 108): the screens fill it and never scroll (SPEC 24.6).
   const shellClass = 'mx-auto flex h-screen w-full max-w-[480px] flex-col overflow-hidden px-4 supports-[height:100dvh]:h-dvh';
 
-  if (storedName === null) {
+  // token is undefined until the location has been read (server render and hydration): nothing step-specific yet.
+  if (storedName === null || token === undefined) {
     return (
       <main className={shellClass}>
         <FieldHeader />
