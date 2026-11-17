@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 03-01-PLAN.md (package gate, pinned devDependencies, env knobs)
+stopped_at: Completed 03-04-PLAN.md (security headers, public lookup limits, link expiry, privacy)
 last_updated: 2026-11-17T23:20:00.000Z
 last_activity: 2026-11-17
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 42
-  completed_plans: 31
-  percent: 74
+  completed_plans: 32
+  percent: 76
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-11-02)
 ## Current Position
 
 Phase: 3
-Plan: 03-01 and 03-03 complete (2 of 13 plans executed; 3 in wave 1, 2 in wave 2, 2 in wave 3, 2 in wave 4, 3 in wave 5, 1 in wave 6)
+Plan: 03-01, 03-03 and 03-04 complete (3 of 13 plans executed; 03-02 paused at a human checkpoint)
 Status: Phase 3 executing
 Last activity: 2026-11-17 - Phase 2 verified and completed (visual check approved, arrival QR workflow added as quick task 261110-q7a)
 
-Progress: [███████░░░] 74% (31 of 42 plans; Phase 3: 2 of 13 executed)
+Progress: [████████░░] 76% (32 of 42 plans; Phase 3: 3 of 13 executed)
 
 ## Performance Metrics
 
@@ -98,6 +98,7 @@ Recent decisions affecting current work:
 
 - [Phase 03]: 03-01: serwist, @serwist/turbopack 9.5.13, @axe-core/playwright 4.14.0 and esbuild 0.28.2 pinned exactly after a delegated registry check; WebKit browser installed; env gained EXTRACTION_TIMEOUT_MS, EXTRACTION_REASONING, EXTRACTION_DEBUG_ERRORS, ARRIVAL_LINK_DAYS, CAPTURE_LINK_DAYS
 - [Phase 03]: 03-01: Playwright webServer timeout raised to 600 s (slow Windows production build); plan 03-08 starts from this value
+- [Phase 03]: 03-04: static unsafe-inline CSP without nonce, no unsafe-eval in production; the e2e ignores only zod's Function('') probe report; public GET lookups limited per IP in three buckets (120 lookup, 300 status, 60 file per minute); arrival links default to 7 days, capture links to 90, Demo dock renewed on every seed
 
 ### Pending Todos
 
