@@ -145,7 +145,7 @@ Plans:
   4. Tokens expire, uploads and API calls are rate- and size-limited, CSP and security headers are on, API keys are hashed, and `docs/PRIVACY.md` states EU hosting, geo consent, retention and the OpenRouter data policy.
   5. CI runs lint, typecheck, unit tests and four Playwright e2e scenarios (SPEC §20 nos. 1, 2, 5, 6) green, and the demo reset script restores the deployed Frankfurt instance to a clean seeded state so the pitch demo (SPEC §21 steps 1-3, 5, 6) can be run end to end.
 
-**Plans:** 5/13 plans executed
+**Plans:** 6/13 plans executed
 
 Schedule: first test run 2026-12-02, final presentation 2026-12-09 (D-13). The live model comparison (50 free requests per day, at least two days), the phone photos, the real-device checks, the Render environment and the database recreation must be finished before 2026-12-02; no eval calls on 2026-12-01 and 2026-12-02. Plans marked (autonomous: false) need your phones, the OpenRouter account, the Render dashboard or a human check. Plan 03-11 (live eval) is calendar-critical and may start as soon as 03-02, 03-05, 03-07 and 03-09 are done, independent of wave order and of 03-06 and 03-08; start it early rather than waiting for wave 5. Free model cap: 50 calls per UTC day for the whole account, resetting at 00:00 UTC; the local ledger sees eval-script calls and pings only, so hosted live captures (at most 15, on 2026-12-01 and, under a ledger condition, 2026-11-30) must not share a UTC day with eval calls.
 
@@ -153,7 +153,7 @@ Plans:
 **Wave 1**
 
 - [x] 03-01-PLAN.md — Human-verify gate for new packages (serwist, @serwist/turbopack 9.5.13, @axe-core/playwright 4.14.0, esbuild), install, WebKit browser, env settings (timeout, reasoning, debug, link lifetimes) (autonomous: false)
-- [ ] 03-02-PLAN.md — Phone photos of printed invented CMRs from Android and iPhone, prepare script, blur and brightness calibration, DEVICES.md start (autonomous: false)
+- [x] 03-02-PLAN.md — Phone photos of printed invented CMRs from Android and iPhone, prepare script, blur and brightness calibration, DEVICES.md start (autonomous: false)
 - [x] 03-03-PLAN.md — NL and PL driver-screen translation (machine-translated, no human check), parity and plural tests, NL and PL forbidden phrases, field-nl and field-pl specs
 
 **Wave 2** *(blocked on Wave 1 completion)*
@@ -207,5 +207,5 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Kernel and Module B walking skeleton (deployed) | 12/12 | Complete | 2026-11-10 |
 | 2. Office completeness, route checker and external API | 17/17 | Complete | 2026-11-17 |
-| 3. Live extraction, hardening and demo (pitch scope, Module B) | 5/13 | In progress | - |
+| 3. Live extraction, hardening and demo (pitch scope, Module B) | 6/13 | In progress | - |
 | 4. Module A, create and deliver a digital CMR (after the pitch) | 0/1 | Not started | - |
