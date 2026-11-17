@@ -16,6 +16,8 @@ export type SeedEnv = {
   BACKOFFICE_USERS?: string;
   SEED_API_KEY?: string;
   APP_BASE_URL?: string;
+  /** Lifetime of the Demo dock link in days, renewed on every seed (default 90, D-20). */
+  CAPTURE_LINK_DAYS?: string | number;
 };
 
 export type SeedResult = {
@@ -110,14 +112,18 @@ export async function runSeed(
 
   // 4. demo capture link
   const base = (env.APP_BASE_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
+  const parsedDays = Number(env.CAPTURE_LINK_DAYS);
+  const linkDays = Number.isInteger(parsedDays) && parsedDays >= 1 && parsedDays <= 365 ? parsedDays : 90;
+  const demoExpiry = new Date(now.getTime() + linkDays * 24 * 60 * 60 * 1000);
   let link = await db.captureLink.findFirst({ where: { label: 'Demo dock' } });
   let linkCreated = false;
   if (!link) {
-    link = await db.captureLink.create({ data: { token: newToken(), label: 'Demo dock' } });
+    link = await db.captureLink.create({ data: { token: newToken(), label: 'Demo dock', expiresAt: demoExpiry } });
     linkCreated = true;
-  } else if (link.revokedAt || link.expiresAt) {
-    // The demo works after every reset (D-15): a revoked or expired Demo dock is made usable again.
-    link = await db.captureLink.update({ where: { token: link.token }, data: { revokedAt: null, expiresAt: null } });
+  } else {
+    // The demo works after every reset (D-15, D-20): the Demo dock is made usable again and renewed to
+    // now plus CAPTURE_LINK_DAYS on every seed, so the pitch link is always valid and never unlimited.
+    link = await db.captureLink.update({ where: { token: link.token }, data: { revokedAt: null, expiresAt: demoExpiry } });
   }
 
   return {
@@ -137,6 +143,7 @@ async function main(): Promise<void> {
       BACKOFFICE_USERS: process.env.BACKOFFICE_USERS,
       SEED_API_KEY: process.env.SEED_API_KEY,
       APP_BASE_URL: process.env.APP_BASE_URL,
+      CAPTURE_LINK_DAYS: process.env.CAPTURE_LINK_DAYS,
     });
     console.log(`Seeded ${result.orders} orders.`);
     if (result.apiKey.generatedPlaintext) {

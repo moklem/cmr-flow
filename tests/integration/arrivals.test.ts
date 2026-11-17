@@ -150,7 +150,12 @@ describe('POST /api/v1/arrivals (gate system)', () => {
     expect(body.token).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(body.url).toBe(`http://localhost:3000/a/${body.token as string}`);
     expect(body.qrPngDataUrl).toMatch(/^data:image\/png;base64,/);
-    expect(body).toMatchObject({ dsvOrderId: ORDER_ID, terminal: 'Terminal Test Nord', gate: '14', expiresAt: null, orderKnown: true });
+    expect(body).toMatchObject({ dsvOrderId: ORDER_ID, terminal: 'Terminal Test Nord', gate: '14', orderKnown: true });
+    // No expiry in the body: the link gets the default lifetime (ARRIVAL_LINK_DAYS, default 7), never null (D-20).
+    const expires = new Date(String(body.expiresAt)).getTime();
+    expect(Number.isNaN(expires)).toBe(false);
+    expect(expires - Date.now()).toBeGreaterThan(6.9 * 24 * 60 * 60 * 1000);
+    expect(expires - Date.now()).toBeLessThan(7.1 * 24 * 60 * 60 * 1000);
     const row = await db.arrival.findUniqueOrThrow({ where: { token: body.token as string } });
     expect(row.createdBy).toBe(`api:${KEY_NAME}`);
   });

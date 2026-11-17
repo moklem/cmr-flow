@@ -37,6 +37,10 @@ describe('seed (FND-06)', () => {
     expect(await db.apiKey.count()).toBe(1);
     expect(await db.captureLink.count({ where: { label: 'Demo dock' } })).toBe(1);
 
+    // The Demo dock link is never unlimited: now plus CAPTURE_LINK_DAYS (90), renewed on every seed (D-20).
+    const dock = await db.captureLink.findFirstOrThrow({ where: { label: 'Demo dock' } });
+    expect(dock.expiresAt?.toISOString()).toBe(new Date(NOW.getTime() + 90 * 24 * 60 * 60 * 1000).toISOString());
+
     expect(first.captureLink.created).toBe(true);
     expect(second.captureLink.created).toBe(false);
     expect(second.captureLink.token).toBe(first.captureLink.token);

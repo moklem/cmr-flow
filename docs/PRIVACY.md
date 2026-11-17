@@ -95,3 +95,44 @@ outside the hash chain.
   time. The delivery log shows host and path only, never a query string.
 - **Capture links** are one reusable link per physical location and can be revoked by an
   administrator; a revoked link behaves like an unknown one.
+
+## Phase 3: live extraction, hardening and demo
+
+Written 2026-11-17 for the pitch prototype (NFR-06, NFR-07). Plain statements, no legal assessment.
+
+1. **Free-tier model data policy.** The prototype uses free OpenRouter endpoints with
+   `data_collection=allow` as its chosen path. A free-tier provider may log prompts and may train on
+   them. The chosen model and the upstream provider that actually served it are recorded in
+   `docs/EVAL.md` once plan 03-11 locks the model (the name is filled in there, not here).
+2. **Only invented data is ever sent.** The only images sent to a model are invented, printed CMRs
+   and their phone photos. `fixtures/phone-photos/` and `fixtures/recordings/` contain only such
+   data and model outputs on it. A real CMR, a real delivery note or a real customer name never goes
+   to a free endpoint.
+3. **OpenRouter account setting.** The OpenRouter account has a separate privacy setting for free
+   models. It must allow them, otherwise requests to free endpoints fail with 404.
+4. **No EU residency for the model call.** Render hosting and the database are in Frankfurt (EU), but
+   the call to the model is not guaranteed to be served in the EU. The provider that answered is
+   stored with each extraction.
+5. **No geolocation is collected.** The app never asks a phone for its position, and the
+   Permissions-Policy header switches the browser feature off. A unit test scans `app`, `components`
+   and `lib` for geolocation APIs. Any future use of geolocation would need consent, a screen that
+   asks for it and a change to this document first. The route checker sends only the invented place
+   details of seeded orders to OpenRouteService.
+6. **Machine translation.** The Dutch (NL) and Polish (PL) driver texts are machine-translated by
+   Claude and have not been reviewed by a native speaker. Wording errors are possible.
+7. **Demo reset.** The admin demo reset deletes all captured data on request. It exists only while
+   `ALLOW_DEMO_RESET=true` and must stay off on any instance that holds data worth keeping.
+8. **Render Free Postgres.** The free database has no backups and expires 30 days after it is
+   created. Data on the demo instance can disappear without warning.
+9. **Service worker scope.** The service worker caches only static assets and the field shell. It
+   never caches API responses, status pages or verify pages, so no record data is stored by it.
+10. **Link lifetimes and retention.** Arrival links expire after 7 days by default
+    (`ARRIVAL_LINK_DAYS`) and capture links after 90 days (`CAPTURE_LINK_DAYS`); neither is unlimited
+    by default, an administrator can revoke either earlier, and the seeded "Demo dock" link is renewed
+    on every seed. The retention settings described above (`RETENTION_DAYS`,
+    `CONTACT_RETENTION_DAYS`) are unchanged.
+
+Security headers (CSP, `frame-ancestors 'none'`, nosniff, a restrictive Permissions-Policy and HSTS
+over https) are set on every response. The CSP keeps `'unsafe-inline'` for scripts and styles
+(a nonce would force dynamic rendering of every page); this is a documented residual risk.
+The public token lookups are rate limited per client IP.

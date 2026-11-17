@@ -16,7 +16,7 @@ export const arrivalCreateSchema = z
       .string()
       .datetime({ offset: true })
       .optional()
-      .describe('Optional: after this time the QR code no longer works. Without it the code stays valid until revoked.'),
+      .describe('Optional: after this time the QR code no longer works. Without it the code expires after 7 days (the operator can change that with ARRIVAL_LINK_DAYS); it can be revoked earlier.'),
   })
   .strict();
 

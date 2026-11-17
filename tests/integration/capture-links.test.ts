@@ -127,6 +127,25 @@ describe('capture links (FR-O-05, D-15, D-20)', () => {
     const row = await db.captureLink.findUniqueOrThrow({ where: { token: body.token } });
     expect(row.orderHint).toBe('DSV-RD-2026-100001');
     expect(row.revokedAt).toBeNull();
+    // Never unlimited (D-20): CAPTURE_LINK_DAYS, default 90.
+    expect(row.expiresAt).not.toBeNull();
+    const days = (row.expiresAt!.getTime() - Date.now()) / (24 * 60 * 60 * 1000);
+    expect(days).toBeGreaterThan(89.9);
+    expect(days).toBeLessThan(90.1);
+  });
+
+  it('honours an explicit expiresInDays from 1 to 365 and refuses values outside it', async () => {
+    const res = await create({ label: 'Dock short', expiresInDays: 3 });
+    expect(res.status).toBe(201);
+    const { token } = (await res.json()) as { token: string };
+    createdTokens.push(token);
+    const row = await db.captureLink.findUniqueOrThrow({ where: { token } });
+    const days = (row.expiresAt!.getTime() - Date.now()) / (24 * 60 * 60 * 1000);
+    expect(days).toBeGreaterThan(2.9);
+    expect(days).toBeLessThan(3.1);
+    await expectError(await create({ label: 'Dock bad', expiresInDays: 0 }), 400, 'VALIDATION_ERROR');
+    await expectError(await create({ label: 'Dock bad', expiresInDays: 366 }), 400, 'VALIDATION_ERROR');
+    await expectError(await create({ label: 'Dock bad', expiresInDays: 1.5 }), 400, 'VALIDATION_ERROR');
   });
 
   it('refuses a clerk with 403, no session with 401, a wrong Origin with 403 and an empty label with 400', async () => {
@@ -236,7 +255,12 @@ describe('capture links (FR-O-05, D-15, D-20)', () => {
     expect(second.captureLink.created).toBe(false);
     const row = await db.captureLink.findUniqueOrThrow({ where: { token } });
     expect(row.revokedAt).toBeNull();
-    expect(row.expiresAt).toBeNull();
+    // Renewed to now plus CAPTURE_LINK_DAYS (90) on every seed, never null (D-20).
+    expect(row.expiresAt?.toISOString()).toBe(new Date('2027-02-08T08:00:00Z').toISOString());
+    // A later seed run moves the expiry forward again; it never duplicates the link.
+    await runSeed(db, env, { now: new Date('2026-12-01T08:00:00Z') });
+    const renewed = await db.captureLink.findUniqueOrThrow({ where: { token } });
+    expect(renewed.expiresAt?.toISOString()).toBe(new Date('2027-03-01T08:00:00Z').toISOString());
     expect(await db.captureLink.count({ where: { label: 'Demo dock' } })).toBe(1);
     expect((await lookup(token)).status).toBe(200);
   });

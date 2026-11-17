@@ -36,15 +36,25 @@ export type ArrivalData = {
   expiresAt: Date | null;
 };
 
+/** Lifetime of an arrival link when the caller gives no expiry (env ARRIVAL_LINK_DAYS overrides it, D-20). */
+export const DEFAULT_ARRIVAL_DAYS = 7;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 export type ArrivalBuild = { ok: true; value: ArrivalData } | { ok: false; code: 'EXPIRY_IN_PAST'; message: string };
 
 /**
- * Turns a validated create body into what is stored: an empty gate becomes null and an expiry that
- * is not in the future is refused (a QR code that is already dead helps nobody).
+ * Turns a validated create body into what is stored: an empty gate becomes null, an expiry that
+ * is not in the future is refused (a QR code that is already dead helps nobody) and a missing expiry
+ * becomes now plus `defaultDays`: an arrival link never lives forever (D-20).
  */
-export function buildArrival(input: ArrivalCreate, now: Date = new Date()): ArrivalBuild {
+export function buildArrival(
+  input: ArrivalCreate,
+  now: Date = new Date(),
+  defaultDays: number = DEFAULT_ARRIVAL_DAYS,
+): ArrivalBuild {
   const gate = input.gate?.trim() ? input.gate.trim() : null;
-  let expiresAt: Date | null = null;
+  let expiresAt = new Date(now.getTime() + defaultDays * DAY_MS);
   if (input.expiresAt) {
     expiresAt = new Date(input.expiresAt);
     if (Number.isNaN(expiresAt.getTime()) || expiresAt.getTime() <= now.getTime()) {

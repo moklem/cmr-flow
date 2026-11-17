@@ -109,7 +109,7 @@ Content-Type: application/json
 
 - `dsvOrderId` (3 to 64 letters, digits, `.`, `_`, `-`) and `terminal` (1 to 80 characters) are required.
   `gate` (up to 20 characters) and `expiresAt` (ISO 8601, must be in the future) are optional. Without
-  `expiresAt` the code works until a clerk revokes it in the back office (`Arrivals` page).
+  `expiresAt` the code expires after `ARRIVAL_LINK_DAYS` (default 7) days; a clerk can revoke it earlier in the back office (`Arrivals` page).
 - `201` returns `token`, `url` (the driver link, `<APP_BASE_URL>/a/<token>`), `qrPngDataUrl` (the QR code
   of `url` as a `data:image/png;base64,...` URL), the stored fields, `createdAt` and `orderKnown`.
   `orderKnown` is `false` when no order with that number exists yet (send it with `POST /orders`

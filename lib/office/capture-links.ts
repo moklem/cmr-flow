@@ -41,12 +41,32 @@ export type CaptureLinkSummary = {
   url: string;
 };
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * A capture link never lives forever (D-20): without an explicit future `expiresAt` or `expiresInDays`
+ * (1 to 365) it expires after env CAPTURE_LINK_DAYS (default 90).
+ */
 export async function createCaptureLink(
-  input: { label: string; orderHint?: string | null },
+  input: { label: string; orderHint?: string | null; expiresAt?: Date; expiresInDays?: number },
   db: PrismaClient = prisma,
+  now: Date = new Date(),
 ): Promise<{ token: string; label: string; orderHint: string | null; url: string }> {
+  let expiresAt: Date;
+  if (input.expiresAt) {
+    expiresAt = input.expiresAt;
+    if (Number.isNaN(expiresAt.getTime()) || expiresAt.getTime() <= now.getTime()) {
+      throw new ApiError(422, 'EXPIRY_IN_PAST', 'expiresAt must be in the future');
+    }
+  } else {
+    const days = input.expiresInDays ?? env.CAPTURE_LINK_DAYS;
+    if (!Number.isInteger(days) || days < 1 || days > 365) {
+      throw new ApiError(422, 'VALIDATION_ERROR', 'expiresInDays must be a whole number from 1 to 365');
+    }
+    expiresAt = new Date(now.getTime() + days * DAY_MS);
+  }
   const created = await db.captureLink.create({
-    data: { token: newToken(), label: input.label, orderHint: input.orderHint ?? null },
+    data: { token: newToken(), label: input.label, orderHint: input.orderHint ?? null, expiresAt },
   });
   return { token: created.token, label: created.label, orderHint: created.orderHint, url: captureUrl(created.token) };
 }

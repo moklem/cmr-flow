@@ -34,7 +34,7 @@ export async function createArrival(
   db: PrismaClient = prisma,
   now: Date = new Date(),
 ): Promise<ArrivalCreated> {
-  const built = buildArrival(input, now);
+  const built = buildArrival(input, now, env.ARRIVAL_LINK_DAYS);
   if (!built.ok) throw new ApiError(422, built.code, built.message);
   const row = await db.arrival.create({
     data: { token: newToken(), createdBy, ...built.value },

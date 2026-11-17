@@ -69,9 +69,17 @@ describe('arrivalCreateSchema', () => {
 });
 
 describe('buildArrival', () => {
-  it('turns an empty gate into null and keeps no expiry as null', () => {
+  it('turns an empty gate into null and gives a missing expiry the default lifetime (7 days)', () => {
     const r = buildArrival({ dsvOrderId: 'DSV-1', terminal: 'Hall 3', gate: '' }, NOW);
-    expect(r).toEqual({ ok: true, value: { dsvOrderId: 'DSV-1', terminal: 'Hall 3', gate: null, expiresAt: null } });
+    expect(r).toEqual({
+      ok: true,
+      value: { dsvOrderId: 'DSV-1', terminal: 'Hall 3', gate: null, expiresAt: new Date(NOW.getTime() + 7 * DAY) },
+    });
+  });
+
+  it('uses the configured default days when the body has no expiry and never leaves it null', () => {
+    const r = buildArrival({ dsvOrderId: 'DSV-1', terminal: 'Hall 3' }, NOW, 30);
+    expect(r).toMatchObject({ ok: true, value: { expiresAt: new Date(NOW.getTime() + 30 * DAY) } });
   });
 
   it('keeps a gate and a future expiry', () => {
