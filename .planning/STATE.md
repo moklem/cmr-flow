@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 03-03-PLAN.md (NL and PL driver translation)
-last_updated: 2026-11-17T22:30:00.000Z
+stopped_at: Completed 03-01-PLAN.md (package gate, pinned devDependencies, env knobs)
+last_updated: 2026-11-17T23:20:00.000Z
 last_activity: 2026-11-17
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 42
-  completed_plans: 30
-  percent: 71
+  completed_plans: 31
+  percent: 74
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-11-02)
 ## Current Position
 
 Phase: 3
-Plan: 03-03 complete (1 of 13 plans executed; 3 in wave 1, 2 in wave 2, 2 in wave 3, 2 in wave 4, 3 in wave 5, 1 in wave 6)
+Plan: 03-01 and 03-03 complete (2 of 13 plans executed; 3 in wave 1, 2 in wave 2, 2 in wave 3, 2 in wave 4, 3 in wave 5, 1 in wave 6)
 Status: Phase 3 executing
 Last activity: 2026-11-17 - Phase 2 verified and completed (visual check approved, arrival QR workflow added as quick task 261110-q7a)
 
-Progress: [███████░░░] 71% (30 of 42 plans; Phase 3: 1 of 13 executed)
+Progress: [███████░░░] 74% (31 of 42 plans; Phase 3: 2 of 13 executed)
 
 ## Performance Metrics
 
@@ -95,6 +95,9 @@ Recent decisions affecting current work:
 - [Phase 01]: 01-11: box-24 acknowledgement on the phone is stored as hashed assertion data, not evidence; Not signed always yields POD_INCOMPLETE; status page polls until the office decided
 - [Phase 03]: 03-03: NL and PL driver catalogues are machine-translated by Claude, no human check (D-10); parity test reads messages/ from disk so the EN fallback cannot hide gaps
 - [Phase 03]: 03-03: e2e on this machine needs a prebuilt app: playwright webServer build exceeds 240 s, so run pnpm build, start pnpm start on port 3100 with the e2e env, then run specs (reuseExistingServer)
+
+- [Phase 03]: 03-01: serwist, @serwist/turbopack 9.5.13, @axe-core/playwright 4.14.0 and esbuild 0.28.2 pinned exactly after a delegated registry check; WebKit browser installed; env gained EXTRACTION_TIMEOUT_MS, EXTRACTION_REASONING, EXTRACTION_DEBUG_ERRORS, ARRIVAL_LINK_DAYS, CAPTURE_LINK_DAYS
+- [Phase 03]: 03-01: Playwright webServer timeout raised to 600 s (slow Windows production build); plan 03-08 starts from this value
 
 ### Pending Todos
 
