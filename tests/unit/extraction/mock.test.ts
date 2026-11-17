@@ -108,3 +108,10 @@ describe('scenario is a mock-only hook (D-05, T-01-32, T-01-37)', () => {
     expect(acceptMockScenario(undefined, 'mock')).toBeUndefined();
   });
 });
+
+describe('replay mode never honours a scenario (T-03-29)', () => {
+  it('scenarioFor and acceptMockScenario return undefined for replay', () => {
+    expect(scenarioFor({ meta: { mockScenario: 'pod-clean-100002' } }, 'replay')).toBeUndefined();
+    expect(acceptMockScenario('x', 'replay')).toBeUndefined();
+  });
+});

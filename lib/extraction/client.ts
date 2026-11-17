@@ -65,10 +65,14 @@ export type ExtractionResponse = {
   usage: ExtractionUsage | null;
   latencyMs: number;
   provider: string | null;
+  /** true when the answer is a recorded model answer, not a live call (D-07). */
+  replay?: boolean;
 };
 
+export type ExtractionMode = 'mock' | 'live' | 'replay';
+
 export interface ExtractionClient {
-  readonly mode: 'mock' | 'live';
+  readonly mode: ExtractionMode;
   extract(req: ExtractionRequest): Promise<ExtractionResponse>;
 }
 

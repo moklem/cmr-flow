@@ -152,3 +152,40 @@ describe('parseEnv', () => {
     ).not.toThrow();
   });
 });
+
+describe('parseEnv replay mode (D-07)', () => {
+  it('needs neither an API key nor a model', () => {
+    const env = parseEnv({ ...base, EXTRACTION_MODE: 'replay' });
+    expect(env.EXTRACTION_MODE).toBe('replay');
+    expect(env.OPENROUTER_API_KEY).toBeUndefined();
+    expect(env.EXTRACTION_MODEL).toBeUndefined();
+  });
+
+  it('live still requires a model', () => {
+    expect(() => parseEnv({ ...base, EXTRACTION_MODE: 'live' })).toThrow(/EXTRACTION_MODEL/);
+  });
+
+  it('has defaults for the replay set, latency and fallback', () => {
+    const env = parseEnv(base);
+    expect(env.EXTRACTION_REPLAY_SET).toBeUndefined();
+    expect(env.REPLAY_LATENCY_MS).toBe(1500);
+    expect(env.EXTRACTION_FALLBACK).toBe('none');
+    expect(parseEnv({ ...base, EXTRACTION_REPLAY_SET: '', REPLAY_LATENCY_MS: '', EXTRACTION_FALLBACK: '' }).REPLAY_LATENCY_MS).toBe(1500);
+  });
+
+  it('accepts a plain set name and rejects traversal and slashes', () => {
+    expect(parseEnv({ ...base, EXTRACTION_REPLAY_SET: 'google__gemma-4.31b_it' }).EXTRACTION_REPLAY_SET).toBe('google__gemma-4.31b_it');
+    for (const bad of ['../x', 'a/b', 'a\b', '..', '.hidden', 'a b']) {
+      expect(() => parseEnv({ ...base, EXTRACTION_REPLAY_SET: bad }), bad).toThrow();
+    }
+  });
+
+  it('bounds REPLAY_LATENCY_MS to 0..30000 and EXTRACTION_FALLBACK to none|replay', () => {
+    expect(parseEnv({ ...base, REPLAY_LATENCY_MS: '0' }).REPLAY_LATENCY_MS).toBe(0);
+    expect(parseEnv({ ...base, REPLAY_LATENCY_MS: '30000' }).REPLAY_LATENCY_MS).toBe(30000);
+    expect(() => parseEnv({ ...base, REPLAY_LATENCY_MS: '30001' })).toThrow();
+    expect(() => parseEnv({ ...base, REPLAY_LATENCY_MS: '-1' })).toThrow();
+    expect(parseEnv({ ...base, EXTRACTION_FALLBACK: 'replay' }).EXTRACTION_FALLBACK).toBe('replay');
+    expect(() => parseEnv({ ...base, EXTRACTION_FALLBACK: 'mock' })).toThrow();
+  });
+});

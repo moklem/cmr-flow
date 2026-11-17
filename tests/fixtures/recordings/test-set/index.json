@@ -1,0 +1,20 @@
+{
+  "model": "test-vendor/test-model:free",
+  "toolChoice": "auto",
+  "recordedAt": "2026-11-18T00:00:00.000Z",
+  "note": "Unit-test fixture built from fixtures/cmr-images/pod-clean-100002.expected.json, NOT a real model recording.",
+  "entries": {
+    "pod-clean-100002": {
+      "file": "pod-clean-100002.json",
+      "sha256": "7e192152727c89044ed645c41e1ca466088e1c9e9f1b7a67b5c45ca43211a251",
+      "dhash": "72666ce962c6a5d1",
+      "latencyMs": 3200,
+      "provider": "test-provider",
+      "usage": {
+        "prompt_tokens": 5200,
+        "completion_tokens": 900,
+        "total_tokens": 6100
+      }
+    }
+  }
+}

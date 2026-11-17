@@ -28,7 +28,7 @@ const schema = z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .default('info'),
 
-    EXTRACTION_MODE: z.enum(['mock', 'live']).default('mock'),
+    EXTRACTION_MODE: z.enum(['mock', 'live', 'replay']).default('mock'),
     EXTRACTION_MODEL: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     EXTRACTION_TOOL_CHOICE: z.enum(['forced', 'auto']).default('auto'),
     OPENROUTER_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
@@ -50,6 +50,23 @@ const schema = z
     // true = include the upstream error detail in the stored extraction failure (debugging only, never on the public demo).
     EXTRACTION_DEBUG_ERRORS: bool(false),
     MOCK_LATENCY_MS: num(1500),
+    // Replay mode (D-07): recorded model answers from fixtures/recordings/<set>/. Set = directory name,
+    // default is the sanitised EXTRACTION_MODEL, else 'default'. Letters, digits, dot, underscore, hyphen only.
+    EXTRACTION_REPLAY_SET: z.preprocess(
+      emptyToUndefined,
+      z
+        .string()
+        .regex(/^[a-z0-9._-]+$/i)
+        .refine((v) => !v.startsWith('.'), 'must not start with a dot')
+        .optional(),
+    ),
+    // Upper bound of the simulated model latency in replay mode, ms.
+    REPLAY_LATENCY_MS: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(0).max(30000).default(1500),
+    ),
+    // replay = after a live transport error, try the recorded answer for the same image (marked as replay).
+    EXTRACTION_FALLBACK: z.preprocess(emptyToUndefined, z.enum(['none', 'replay']).default('none')),
 
     // Lifetime in days of the consignee arrival link and of a capture link (never unlimited by default).
     ARRIVAL_LINK_DAYS: z.preprocess(
