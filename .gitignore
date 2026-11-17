@@ -11,3 +11,4 @@ next-env.d.ts
 fixtures/cmr-images/*.tmp.*
 tests/e2e/.state.json
 fixtures/eval-report.json
+phone-photos-incoming/
