@@ -1,8 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-// CSP note (Phase 4, assumption A6): once a Content-Security-Policy header is added, /api-docs needs
-// script-src 'self' 'unsafe-inline', style-src 'self' 'unsafe-inline', connect-src 'self',
-// img-src 'self' data: blob: and font-src 'self'. Verify in a browser with the header on.
+// CSP (plan 03-04, lib/security/headers.ts): /api-docs runs under the app CSP; security-headers.spec.ts
+// checks that it raises no violation.
 
 test('GET /api/v1/openapi.json serves an OpenAPI 3.1 document without a key', async ({ request }) => {
   const res = await request.get('/api/v1/openapi.json');
