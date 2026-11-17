@@ -154,7 +154,7 @@ Plans:
 
 - [ ] 03-01-PLAN.md — Human-verify gate for new packages (serwist, @serwist/turbopack 9.5.13, @axe-core/playwright 4.14.0, esbuild), install, WebKit browser, env settings (timeout, reasoning, debug, link lifetimes) (autonomous: false)
 - [ ] 03-02-PLAN.md — Phone photos of printed invented CMRs from Android and iPhone, prepare script, blur and brightness calibration, DEVICES.md start (autonomous: false)
-- [ ] 03-03-PLAN.md — NL and PL driver-screen translation (machine-translated, no human check), parity and plural tests, NL and PL forbidden phrases, field-nl and field-pl specs
+- [x] 03-03-PLAN.md — NL and PL driver-screen translation (machine-translated, no human check), parity and plural tests, NL and PL forbidden phrases, field-nl and field-pl specs
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -207,5 +207,5 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Kernel and Module B walking skeleton (deployed) | 12/12 | Complete | 2026-11-10 |
 | 2. Office completeness, route checker and external API | 17/17 | Complete | 2026-11-17 |
-| 3. Live extraction, hardening and demo (pitch scope, Module B) | 0/13 | Planned | - |
+| 3. Live extraction, hardening and demo (pitch scope, Module B) | 1/13 | In progress | - |
 | 4. Module A, create and deliver a digital CMR (after the pitch) | 0/1 | Not started | - |

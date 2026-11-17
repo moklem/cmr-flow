@@ -95,7 +95,7 @@ Requirement IDs are the stable IDs from `docs/SPEC.md` (referenced in commits an
 - [ ] **NFR-02**: Chrome Android ≥ 2021 devices and iOS Safari 16+, camera tested on both
 - [ ] **NFR-03**: Service worker caches app shell for `/s/*` and `/c/*`; token pages never cached; captures queued offline (Phase 3: `/s/*`; the `/c/*` part moves to Phase 4 with Module A, swap of 2026-11-17)
 - [ ] **NFR-04**: Touch targets ≥ 48 px, 18 px base font, WCAG AA, one primary action per screen
-- [ ] **NFR-05**: next-intl with EN and DE complete everywhere; NL and PL cover the driver-facing screens only (capture flow, arrival, status, verify, QR sheet), machine-translated by Claude and not reviewed by a native speaker (Phase 3 D-09, D-10, 2026-11-17); legal labels from one module with a forbidden-phrase test
+- [x] **NFR-05**: next-intl with EN and DE complete everywhere; NL and PL cover the driver-facing screens only (capture flow, arrival, status, verify, QR sheet), machine-translated by Claude and not reviewed by a native speaker (Phase 3 D-09, D-10, 2026-11-17); legal labels from one module with a forbidden-phrase test
 - [ ] **NFR-06**: Security: random expiring tokens, rate limits, upload limits, CSP, hashed API keys, secrets only in env
 - [ ] **NFR-07**: Privacy: EU hosting, geo only with consent, retention config, `docs/PRIVACY.md` (OpenRouter data policy), fake data only
 - [ ] **NFR-08**: Structured logs (pino) and per-record extraction latency log
@@ -205,7 +205,7 @@ Each v1 requirement maps to exactly one phase. Stretch (v2) items are not mapped
 | NFR-02 | Phase 3 | Pending |
 | NFR-03 | Phase 3 | Pending |
 | NFR-04 | Phase 3 | Pending |
-| NFR-05 | Phase 3 | Pending |
+| NFR-05 | Phase 3 | Complete |
 | NFR-06 | Phase 3 | Pending |
 | NFR-07 | Phase 3 | Pending |
 | NFR-08 | Phase 3 | Pending |

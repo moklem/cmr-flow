@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: ready_to_execute
-stopped_at: Phase 3 planned (13 plans in 6 waves), ready to execute Phase 3
-last_updated: 2026-11-17T12:00:00.000Z
+status: executing
+stopped_at: Completed 03-03-PLAN.md (NL and PL driver translation)
+last_updated: 2026-11-17T22:30:00.000Z
 last_activity: 2026-11-17
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 42
-  completed_plans: 29
-  percent: 50
+  completed_plans: 30
+  percent: 71
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-11-02)
 ## Current Position
 
 Phase: 3
-Plan: Not started (13 plans planned: 3 in wave 1, 2 in wave 2, 2 in wave 3, 2 in wave 4, 3 in wave 5, 1 in wave 6)
-Status: Phase 3 planned, ready to execute
+Plan: 03-03 complete (1 of 13 plans executed; 3 in wave 1, 2 in wave 2, 2 in wave 3, 2 in wave 4, 3 in wave 5, 1 in wave 6)
+Status: Phase 3 executing
 Last activity: 2026-11-17 - Phase 2 verified and completed (visual check approved, arrival QR workflow added as quick task 261110-q7a)
 
-Progress: [███████░░░] 69% (29 of 42 plans; Phase 3 planned, none executed)
+Progress: [███████░░░] 71% (30 of 42 plans; Phase 3: 1 of 13 executed)
 
 ## Performance Metrics
 
@@ -93,6 +93,8 @@ Recent decisions affecting current work:
 - [Phase 01]: 01-10: a clerk edit or hand-linked order never promotes a record to APPROVED; approval stays an explicit clerk action (T-01-55)
 - [Phase 01]: 01-10: hand-linked order survives later edits via the last matched event (by office) passed as manualOrderId
 - [Phase 01]: 01-11: box-24 acknowledgement on the phone is stored as hashed assertion data, not evidence; Not signed always yields POD_INCOMPLETE; status page polls until the office decided
+- [Phase 03]: 03-03: NL and PL driver catalogues are machine-translated by Claude, no human check (D-10); parity test reads messages/ from disk so the EN fallback cannot hide gaps
+- [Phase 03]: 03-03: e2e on this machine needs a prebuilt app: playwright webServer build exceeds 240 s, so run pnpm build, start pnpm start on port 3100 with the e2e env, then run specs (reuseExistingServer)
 
 ### Pending Todos
 
