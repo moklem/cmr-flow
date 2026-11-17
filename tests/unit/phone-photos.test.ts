@@ -83,6 +83,16 @@ describe('deriveExpected', () => {
   });
 });
 
+describe('deriveExpected screen marker', () => {
+  it('marks a screen photo as a non-gate fixture and leaves print photos unmarked', () => {
+    const src = { referenceDate: '2026-11-02', documentType: 'cmr', handwritten: [], wire: {} };
+    const screen = deriveExpected(src, { sourceStem: 'pod-legacy-100003', device: 'android', variant: 'screen' });
+    expect(screen).toMatchObject({ captureMedium: 'screen', safetyGate: false });
+    const print = deriveExpected(src, { sourceStem: 'pod-legacy-100003', device: 'android', variant: 'sun' });
+    expect(print).not.toHaveProperty('captureMedium');
+  });
+});
+
 describe('targetSize', () => {
   it('caps the long side at 2400 and never enlarges', () => {
     expect(targetSize(3000, 4000)).toEqual({ width: 1800, height: 2400 });

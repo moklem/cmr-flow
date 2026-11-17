@@ -63,6 +63,9 @@ type SourceExpected = {
 
 /** Keeps the ground truth of the printed source and records where the photo came from. */
 export function deriveExpected(sourceExpected: SourceExpected, meta: PhotoMeta) {
+  // A variant starting with `screen` is a photo of a monitor, not of printed paper (user decision
+  // 2026-11-18): it is marked so downstream plans never treat it as a safety-gate fixture.
+  const isScreen = /^screen/i.test(meta.variant);
   return {
     referenceDate: sourceExpected.referenceDate,
     documentType: sourceExpected.documentType,
@@ -72,6 +75,7 @@ export function deriveExpected(sourceExpected: SourceExpected, meta: PhotoMeta) 
     device: meta.device,
     variant: meta.variant,
     sourceStem: meta.sourceStem,
+    ...(isScreen ? { captureMedium: 'screen' as const, safetyGate: false } : {}),
   };
 }
 
