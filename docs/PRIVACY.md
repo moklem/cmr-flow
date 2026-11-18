@@ -132,6 +132,21 @@ Written 2026-11-17 for the pitch prototype (NFR-06, NFR-07). Plain statements, n
     on every seed. The retention settings described above (`RETENTION_DAYS`,
     `CONTACT_RETENTION_DAYS`) are unchanged.
 
+11. **Risk note: token in the cached offline shell (accepted).** To open `/s/<token>` and
+    `/a/<token>` offline, the service worker stores one token-free copy of the page shell per prefix
+    (`/s/_shell`, `/a/_shell`). The page reads its token from the browser location, but the stored
+    HTML body is the response to the first visit on that device and can still contain the token
+    of that visit (for example in serialized page data). The risk is limited: the copy stays on the
+    same device (browser Cache Storage), there is one entry per prefix, it is kept for one day, it
+    holds no record data, and the token only opens a capture screen or an arrival page that
+    anyone holding the link could open anyway. It is accepted for the prototype; the e2e test checks
+    that no cache key contains a token and that no API, status or verify response is cached. A
+    shared or lost device could still expose the token of its last visit for up to a day.
+12. **Demo reset and audit history.** The admin demo reset (item 7) also deletes the whole audit
+    history of the instance, including the hash chain, because the immutability triggers are
+    switched off for the reset. That is by design for a demo instance. The flag is on only on the
+    hosted pitch instance, with a strong admin password, and is switched off again after 2026-12-09.
+
 Security headers (CSP, `frame-ancestors 'none'`, nosniff, a restrictive Permissions-Policy and HSTS
 over https) are set on every response. The CSP keeps `'unsafe-inline'` for scripts and styles
 (a nonce would force dynamic rendering of every page); this is a documented residual risk.

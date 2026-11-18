@@ -1,5 +1,13 @@
 # CMR Flow progress
 
+## Phase 3: Live extraction, hardening and demo (pitch scope, Module B), in progress
+
+Status as of 2026-11-18: plans 03-01 to 03-10 and 03-13 are done; 03-11 (model lock, `docs/EVAL.md`, recordings) and 03-12 (hosted deploy, Lighthouse, real-device checks, milestone note) are open. Dates: first test run 2026-12-02, final presentation 2026-12-09.
+
+- [x] 03-13 Documents and configuration: `render.yaml` and `docs/DEPLOY.md` (reset flag true on the pitch instance with a strong admin password and off again after 2026-12-09, Free model limits, Database recreation runbook), `docs/DEMO.md` (arrival-led pitch script, honest claims, checklist, four-stage fallback chain), SPEC sections 15, 21, 24.3 and new 24.14, CLAUDE.md fixed decisions (free non-Anthropic model, `EXTRACTION_MODE=replay`), PRIVACY.md risk notes (cached offline shell, reset deletes audit history). The extraction model in these documents is a marked placeholder until plan 03-11 locks it (the model of the committed eval run is provisional).
+- Postgres dates: created 2026-11-03, expires 2026-12-03 (recorded in Phase 1). Recreate by the evening of 2026-12-02 (`docs/DEPLOY.md`). Plan 03-12 replaces these with the real dashboard values.
+- **Open issue (found in plan 03-10, not fixed in 03-13):** a full Pixel 7 Playwright run on a loaded machine (lint, typecheck and unit tests ran at the same time) had 13 failures: a11y-driver in de and pl (receipt not visible within 15 s), api-v1 "a record in review is readable" (not DONE within 30 s), offline-shell, and office clerk logins that stayed on `/login` because the form hydrated after the fill. Most look like timing under load. **A clean full run on an idle machine is required before plan 03-12**, and any failure that remains must be fixed or documented first.
+
 ## Quick task 261110-q7a: Arrival at terminal, an individual QR code per truck visit (SPEC 24.12)
 
 - [x] `Arrival` model, `CmrRecord.arrivalToken` and migration `20261110150000_arrival`; pure arrival logic and `applyArrivalHint` (unit tested)
