@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { readFile } from 'node:fs/promises';
 import { env } from '@/lib/env';
+import { DAILY_LIMIT, pingAllowed, readLedger, recordCall } from '@/lib/eval/ledger';
 import { checkModel, parseCheckArgs } from '@/lib/extraction/bootcheck';
 import { ExtractionTransportError } from '@/lib/extraction/client';
 import { OpenRouterClient, resolveDataCollection } from '@/lib/extraction/openrouter';
@@ -10,10 +11,17 @@ const PING_IMAGE = 'fixtures/cmr-images/pod-clean-100002.jpg';
 
 /**
  * The single model request of `--ping`. This function is the one place a call to OpenRouter is made
- * by this script; plan 03-09 inserts the local daily ledger here (`recordCall`, refusing at the
- * daily limit). It never prints the key or the response content.
+ * by this script. It is counted in the local daily ledger (`recordCall`) immediately before the request, and
+ * refused (exit 1, no call) when the ledger margin would be passed unless `--force`. The ping is a real
+ * request whatever EXTRACTION_MODE says, so it is always counted. It never prints the key or the response content.
  */
-async function sendPing(model: string, toolChoice: 'forced' | 'auto'): Promise<void> {
+async function sendPing(model: string, toolChoice: 'forced' | 'auto', force: boolean): Promise<void> {
+  const before = readLedger().count;
+  if (!pingAllowed(process.cwd(), new Date(), force)) {
+    console.error(`ledger today: ${before} of ${DAILY_LIMIT}. Refusing the ping: it would pass the safety margin of the free daily cap. Use --force to send it anyway.`);
+    process.exitCode = 1;
+    return;
+  }
   const bytes = new Uint8Array(await readFile(PING_IMAGE));
   const client = new OpenRouterClient({
     config: {
@@ -24,6 +32,7 @@ async function sendPing(model: string, toolChoice: 'forced' | 'auto'): Promise<v
       reasoning: env.EXTRACTION_REASONING,
     },
   });
+  console.log(`ledger today: ${recordCall()} of ${DAILY_LIMIT} (this ping included)`);
   console.log(`Ping: one request with ${PING_IMAGE} (uses 1 of the 50 free requests per day)`);
   try {
     const res = await client.extract({
@@ -76,7 +85,7 @@ async function main(): Promise<void> {
       process.exitCode = 1;
       return;
     }
-    await sendPing(slug, toolChoice);
+    await sendPing(slug, toolChoice, args.force === true);
   }
 }
 

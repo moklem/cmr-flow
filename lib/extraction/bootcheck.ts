@@ -115,7 +115,7 @@ export async function checkModel(
   };
 }
 
-export type CheckArgs = { model?: string; toolChoice?: 'forced' | 'auto'; ping: boolean };
+export type CheckArgs = { model?: string; toolChoice?: 'forced' | 'auto'; ping: boolean; /** Ignore the daily ledger margin for the ping (plan 03-09). */ force?: boolean };
 
 /** Tiny argv parser for scripts/check-model.ts (no dependency). Throws a readable message on bad input. */
 export function parseCheckArgs(argv: string[]): CheckArgs {
@@ -123,6 +123,7 @@ export function parseCheckArgs(argv: string[]): CheckArgs {
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--ping') out.ping = true;
+    else if (arg === '--force') out.force = true;
     else if (arg === '--model') {
       i += 1;
       const v = argv[i];
@@ -134,7 +135,7 @@ export function parseCheckArgs(argv: string[]): CheckArgs {
       if (v !== 'forced' && v !== 'auto') throw new Error('--tool-choice must be forced or auto');
       out.toolChoice = v;
     } else {
-      throw new Error(`Unknown argument ${arg}. Usage: check-model [--model <slug>] [--tool-choice forced|auto] [--ping]`);
+      throw new Error(`Unknown argument ${arg}. Usage: check-model [--model <slug>] [--tool-choice forced|auto] [--ping [--force]]`);
     }
   }
   return out;
