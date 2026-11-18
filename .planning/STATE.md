@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 03-08-PLAN.md (axe, 48 px, 18 px base and 16 px floor on every driver screen in four languages, iPhone SE WebKit subset, four tagged scenarios as a named CI step)
+stopped_at: Completed 03-10-PLAN.md (admin demo reset: shared core, replay-seeded demo records, admin-only endpoint, /admin/demo page, EN and DE)
 last_updated: 2026-11-18T01:30:00.000Z
 last_activity: 2026-11-18
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 42
-  completed_plans: 38
-  percent: 90
+  completed_plans: 39
+  percent: 93
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-11-02)
 ## Current Position
 
 Phase: 3
-Plan: 03-01 to 03-09 complete (9 of 13 plans executed)
+Plan: 03-01 to 03-10 complete (10 of 13 plans executed)
 Status: Phase 3 executing
 Last activity: 2026-11-17 - Phase 2 verified and completed (visual check approved, arrival QR workflow added as quick task 261110-q7a)
 
-Progress: [█████████░] 90% (38 of 42 plans; Phase 3: 9 of 13 executed)
+Progress: [█████████░] 93% (39 of 42 plans; Phase 3: 10 of 13 executed)
 
 ## Performance Metrics
 
@@ -104,6 +104,8 @@ Recent decisions affecting current work:
 - [Phase 03]: 03-02: user waived the 6-photo target (2026-11-18); one Android photo of a monitor (variant screen, safetyGate false) is committed; quality thresholds unchanged and still uncalibrated (n=1, size 821 px copy fails only the short-side rule); real-device checks and calibration move to 03-12
 - [Phase 03]: 03-08: the a11y spec measures every driver screen (axe WCAG 2.0/2.1 A and AA, 48 px targets, 18 px body, 16 px text floor, one primary per screen state) in EN and the long screens in DE, NL, PL at 360x640; page actions are a 2 x 2 grid at 16 px; iPhone SE WebKit project runs a driver-flow subset (29 tests) with five Chromium-only tests excluded by grepInvert; exactly four tests carry @scenario1, 2, 5, 6
 - [Phase 03]: 03-09: eval gate part two (printed order ref) covers only the five typed stems in fixtures/eval-gate.json; the one screen phone photo (safetyGate false) is read and reported, never gated or a negative; local ledger .eval-ledger.json counts every eval call and every check:model --ping (margin 2 under 50 per UTC day); replay reports are saved as replay-<set>.json; the ping is counted in every mode because it always sends a real request
+
+- [Phase 03]: 03-10: reset contract fixed (POST /api/internal/office/demo-reset, page /admin/demo, typed word RESET, response {ok, seeded[], missing[], orders}, 404 unless ALLOW_DEMO_RESET); the button seeds demo records from fixtures/demo-records.json through createCmr and the replay client from EXTRACTION_REPLAY_SET, default set nvidia__nemotron-3.5-super-vl__free (DEFAULT_DEMO_REPLAY_SET in lib/demo/seed-records.ts, provisional until plan 03-11 locks the model); a stem without a usable recording is skipped and reported as missing; pnpm db:reset-demo leaves the inbox empty (no web process)
 
 ### Pending Todos
 

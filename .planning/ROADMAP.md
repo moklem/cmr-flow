@@ -173,7 +173,7 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
-- [ ] 03-10-PLAN.md — Admin demo reset core: shared reset library, pre-processed replay records, admin-only endpoint, office page and sidebar entry (EN and DE), tests and e2e
+- [x] 03-10-PLAN.md — Admin demo reset core: shared reset library, pre-processed replay records, admin-only endpoint, office page and sidebar entry (EN and DE), tests and e2e
 - [ ] 03-11-PLAN.md — Live eval of three free models over two or more days, safety gate (false signatures on all negatives, order reference on the five typed fixtures), model lock, committed recordings and EVAL.md (autonomous: false)
 - [ ] 03-13-PLAN.md — Deployment config and documents: render.yaml and DEPLOY.md rewrite, DB recreation runbook, DEMO.md pitch script, SPEC amendments (21, 15, 24.14), CLAUDE.md fixed decisions for replay mode and free non-Anthropic model
 
@@ -207,5 +207,5 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Kernel and Module B walking skeleton (deployed) | 12/12 | Complete | 2026-11-10 |
 | 2. Office completeness, route checker and external API | 17/17 | Complete | 2026-11-17 |
-| 3. Live extraction, hardening and demo (pitch scope, Module B) | 9/13 | In progress | - |
+| 3. Live extraction, hardening and demo (pitch scope, Module B) | 10/13 | In progress | - |
 | 4. Module A, create and deliver a digital CMR (after the pitch) | 0/1 | Not started | - |
