@@ -1,0 +1,65 @@
+{
+  "id": "gen-1794963232-upuQaLtCNpW58QH9uVWm",
+  "object": "chat.completion",
+  "created": 1794963232,
+  "model": "particle-ai/particle-1:free",
+  "provider": "Particle AI",
+  "system_fingerprint": null,
+  "service_tier": "free",
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_calls",
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "refusal": null,
+        "reasoning": "Let me extract the fields from this CMR document.\n\nSender: Rhodanie Cuir Test SAS, Rue du Port 8, 69007 Lyon, FR\nConsignee: Costa Calzado Test S.L., Calle Almacen 22, 08040 Barcelona, ES\nCarrier: Noordwind Wegtransport Test BV, Kadeweg 12, 3198 Europoort, NL\nPlace of delivery: Calle Almacen 22, 08040 Barcelona, ES\nPlace and date of taking over: 69007 Lyon, FR, 2026-10-30\nDocuments attached: delivery note\nMarks: RC 1-20\nPackages: 20\nPacking: cartons\nNature: Leather goods\nGross weight: 5.200 kg\nVolume: 30\nCarrier reservations: \"Cartons wet on loading, 3 cartons torn\"\nOther indications: Plates: LY-TS 1005 / LY-TR 2005\nDSV ref: DSV-RD-2026-100005\nPayment: sender: Carriage paid\nEstablished in: Lyon 2026-10-30\nSender signature: present (handwritten)\nCarrier signature: present (handwritten)\nConsignee: blank\n\nLet me fill in.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "call_508430cefc3f4ba188e56d59",
+            "function": {
+              "name": "submit_cmr_extraction",
+              "arguments": "{\"senderName\": \"Rhodanie Cuir Test SAS\", \"senderAddress\": \"Rue du Port 8\", \"senderPostcode\": \"69007\", \"senderCity\": \"Lyon\", \"senderCountry\": \"FR\", \"consigneeName\": {\"v\": \"Costa Calzado Test S.L.\", \"c\": 0.95}, \"consigneeAddress\": \"Calle Almacen 22\", \"consigneePostcode\": \"08040\", \"consigneeCity\": \"Barcelona\", \"consigneeCountry\": \"ES\", \"carrierName\": \"Noordwind Wegtransport Test BV\", \"carrierAddress\": \"Kadeweg 12\", \"carrierPostcode\": \"3198\", \"carrierCity\": \"Europoort\", \"carrierCountry\": \"NL\", \"takingOverAddress\": \"69007 Lyon\", \"takingOverPostcode\": \"69007\", \"takingOverCity\": \"Lyon\", \"takingOverCountry\": \"FR\", \"takingOverDate\": \"2026-10-30\", \"deliveryAddress\": \"Calle Almacen 22\", \"deliveryPostcode\": \"08040\", \"deliveryCity\": {\"v\": \"Barcelona\", \"c\": 0.95}, \"deliveryCountry\": {\"v\": \"ES\", \"c\": 0.95}, \"establishedPlace\": \"Lyon\", \"establishedDate\": \"2026-10-30\", \"documentsHandedOver\": [\"delivery note\"], \"paymentsPayer\": \"sender\", \"paymentsText\": \"sender: Carriage paid\", \"dsvOrderRef\": {\"v\": \"DSV-RD-2026-100005\", \"c\": 0.95}, \"carrierReservationsPresent\": {\"v\": true, \"c\": 0.95}, \"carrierReservationsText\": \"Cartons wet on loading, 3 cartons torn\", \"consigneeReservationsPresent\": {\"v\": false, \"c\": 0.9}, \"senderSignaturePresent\": {\"v\": true, \"c\": 0.95}, \"carrierSignaturePresent\": {\"v\": true, \"c\": 0.95}, \"consigneeSignaturePresent\": {\"v\": false, \"c\": 0.9}, \"consigneeStampPresent\": {\"v\": false, \"c\": 0.9}, \"consigneeReceiptDate\": {\"v\": null, \"c\": 0.1}, \"documentType\": \"cmr\", \"formLayout\": \"IRU2007\", \"cmrPrintedNumber\": \"T-0005\", \"languageDetected\": \"en\", \"documentTypeConfidence\": 0.98, \"goods\": [{\"marks\": \"RC 1-20\", \"packages\": 20, \"packing\": \"cartons\", \"nature\": \"Leather goods\", \"grossWeightText\": \"5.200 kg\", \"grossWeightKg\": 5200, \"volumeM3\": 30}], \"goodsConfidence\": 0.9, \"tractorPlate\": \"LY-TS 1005\", \"trailerPlate\": \"LY-TR 2005\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me extract the fields from this CMR document.\n\nSender: Rhodanie Cuir Test SAS, Rue du Port 8, 69007 Lyon, FR\nConsignee: Costa Calzado Test S.L., Calle Almacen 22, 08040 Barcelona, ES\nCarrier: Noordwind Wegtransport Test BV, Kadeweg 12, 3198 Europoort, NL\nPlace of delivery: Calle Almacen 22, 08040 Barcelona, ES\nPlace and date of taking over: 69007 Lyon, FR, 2026-10-30\nDocuments attached: delivery note\nMarks: RC 1-20\nPackages: 20\nPacking: cartons\nNature: Leather goods\nGross weight: 5.200 kg\nVolume: 30\nCarrier reservations: \"Cartons wet on loading, 3 cartons torn\"\nOther indications: Plates: LY-TS 1005 / LY-TR 2005\nDSV ref: DSV-RD-2026-100005\nPayment: sender: Carriage paid\nEstablished in: Lyon 2026-10-30\nSender signature: present (handwritten)\nCarrier signature: present (handwritten)\nConsignee: blank\n\nLet me fill in.",
+            "format": "unknown",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4576,
+    "completion_tokens": 1469,
+    "total_tokens": 6045,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 3328,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0,
+      "upstream_inference_prompt_cost": 0,
+      "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 274,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

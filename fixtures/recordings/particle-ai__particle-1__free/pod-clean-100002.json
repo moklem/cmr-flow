@@ -1,0 +1,65 @@
+{
+  "id": "gen-1794963283-gJVKP5SlHNWVxaqrTkyI",
+  "object": "chat.completion",
+  "created": 1794963283,
+  "model": "particle-ai/particle-1:free",
+  "provider": "Particle AI",
+  "system_fingerprint": null,
+  "service_tier": "free",
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_calls",
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "refusal": null,
+        "reasoning": "Let me extract the fields from this CMR document.\n\nSender: Elbstrom Handelskontor Test GmbH, Speicherstrasse 9, 20457 Hamburg, DE\nConsignee: Wartha Hurtownia Test Sp. z o.o., ulica Magazynowa 4, 61-001 Poznań, PL\nCarrier: Rheinbogen Frachtkontor Test GmbH, Zollhofstrasse 7, 47119 Duisburg, DE\nPlace of delivery: ulica Magazynowa 4, 61-001 Poznań, PL\nPlace and date of taking over: 20457 Hamburg, DE, 2026-10-30\nDocuments attached: delivery note\nMarks: EH 1-24\nPackages: 24\nPacking: pallets\nNature: Household goods\nGross weight: 12.500 kg → 12500 kg\nVolume: 48 m3\nPayment: sender: Carriage paid\nEstablished in: Hamburg 2026-10-30\nPlates: HH-TS 1002 / HH-TR 2002\nDSV ref: DSV-RD-2026-100002\nConsignee receipt: Poznań 2026-11-01 09:30, stamp present, signature present\n\nSignatures: sender signature present (scribble), carrier signature present (scribble), consignee signature present (scribble), consignee stamp present.\n\nLet me fill in.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "call_c5acc1b0cb104c57b049c42c",
+            "function": {
+              "name": "submit_cmr_extraction",
+              "arguments": "{\"senderName\": \"Elbstrom Handelskontor Test GmbH\", \"senderAddress\": \"Speicherstrasse 9\", \"senderPostcode\": \"20457\", \"senderCity\": \"Hamburg\", \"senderCountry\": \"DE\", \"consigneeName\": {\"v\": \"Wartha Hurtownia Test Sp. z o.o.\", \"c\": 0.95}, \"consigneeAddress\": \"ulica Magazynowa 4\", \"consigneePostcode\": \"61-001\", \"consigneeCity\": \"Poznań\", \"consigneeCountry\": \"PL\", \"carrierName\": \"Rheinbogen Frachtkontor Test GmbH\", \"carrierAddress\": \"Zollhofstrasse 7\", \"carrierPostcode\": \"47119\", \"carrierCity\": \"Duisburg\", \"carrierCountry\": \"DE\", \"takingOverAddress\": \"20457 Hamburg\", \"takingOverPostcode\": \"20457\", \"takingOverCity\": \"Hamburg\", \"takingOverCountry\": \"DE\", \"takingOverDate\": \"2026-10-30\", \"deliveryAddress\": \"ulica Magazynowa 4\", \"deliveryPostcode\": \"61-001\", \"deliveryCity\": {\"v\": \"Poznań\", \"c\": 0.95}, \"deliveryCountry\": {\"v\": \"PL\", \"c\": 0.95}, \"establishedPlace\": \"Hamburg\", \"establishedDate\": \"2026-10-30\", \"documentsHandedOver\": [\"delivery note\"], \"paymentsPayer\": \"sender\", \"paymentsText\": \"sender: Carriage paid\", \"tractorPlate\": \"HH-TS 1002\", \"trailerPlate\": \"HH-TR 2002\", \"dsvOrderRef\": {\"v\": \"DSV-RD-2026-100002\", \"c\": 0.95}, \"carrierReservationsPresent\": {\"v\": false, \"c\": 0.9}, \"consigneeReservationsPresent\": {\"v\": false, \"c\": 0.85}, \"senderSignaturePresent\": {\"v\": true, \"c\": 0.9}, \"senderStampPresent\": false, \"carrierSignaturePresent\": {\"v\": true, \"c\": 0.9}, \"carrierStampPresent\": false, \"consigneeSignaturePresent\": {\"v\": true, \"c\": 0.9}, \"consigneeStampPresent\": {\"v\": true, \"c\": 0.95}, \"consigneeReceiptPlace\": \"Poznań\", \"consigneeReceiptDate\": {\"v\": \"2026-11-01\", \"c\": 0.9}, \"consigneeArrivalTime\": \"09:30\", \"documentType\": \"cmr\", \"formLayout\": \"IRU2007\", \"cmrPrintedNumber\": \"T-0002\", \"languageDetected\": \"en\", \"documentTypeConfidence\": 0.98, \"goods\": [{\"marks\": \"EH 1-24\", \"packages\": 24, \"packing\": \"pallets\", \"nature\": \"Household goods\", \"grossWeightText\": \"12.500 kg\", \"grossWeightKg\": 12500, \"volumeM3\": 48}], \"goodsConfidence\": 0.9}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me extract the fields from this CMR document.\n\nSender: Elbstrom Handelskontor Test GmbH, Speicherstrasse 9, 20457 Hamburg, DE\nConsignee: Wartha Hurtownia Test Sp. z o.o., ulica Magazynowa 4, 61-001 Poznań, PL\nCarrier: Rheinbogen Frachtkontor Test GmbH, Zollhofstrasse 7, 47119 Duisburg, DE\nPlace of delivery: ulica Magazynowa 4, 61-001 Poznań, PL\nPlace and date of taking over: 20457 Hamburg, DE, 2026-10-30\nDocuments attached: delivery note\nMarks: EH 1-24\nPackages: 24\nPacking: pallets\nNature: Household goods\nGross weight: 12.500 kg → 12500 kg\nVolume: 48 m3\nPayment: sender: Carriage paid\nEstablished in: Hamburg 2026-10-30\nPlates: HH-TS 1002 / HH-TR 2002\nDSV ref: DSV-RD-2026-100002\nConsignee receipt: Poznań 2026-11-01 09:30, stamp present, signature present\n\nSignatures: sender signature present (scribble), carrier signature present (scribble), consignee signature present (scribble), consignee stamp present.\n\nLet me fill in.",
+            "format": "unknown",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4576,
+    "completion_tokens": 1592,
+    "total_tokens": 6168,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 256,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0,
+      "upstream_inference_prompt_cost": 0,
+      "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 317,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

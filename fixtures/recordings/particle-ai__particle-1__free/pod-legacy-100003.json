@@ -1,0 +1,65 @@
+{
+  "id": "gen-1794963303-cJAn2LjZbaofBU2NCaUU",
+  "object": "chat.completion",
+  "created": 1794963303,
+  "model": "particle-ai/particle-1:free",
+  "provider": "Particle AI",
+  "system_fingerprint": null,
+  "service_tier": "free",
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_calls",
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "refusal": null,
+        "reasoning": "Let me extract the fields from this CMR document.\n\nLayout: \"Form 24 (older layout)\" - so formLayout = LEGACY24. Carrier's reservations in box 18.\n\nSender: Maasdelta Fresh Test BV, Waalhaven 18, 3089 Rotterdam, NL\nConsignee: Pennine Provisions Test Ltd, Dock Lane 5, LS10 1AA Leeds, GB\nPlace of delivery: Dock Lane 5, LS10 1AA Leeds, GB\nPlace and date of taking over: 3089 Rotterdam, NL, 2026-10-30\nDocuments attached: delivery note\nCarrier: Noordwind Wegtransport Test BV, Kadeweg 12, 3198 Europoort, NL\nBox 18 carrier's reservations: empty\nBox 8 other indications: Plates: NL-TS 1003 / NL-TR 2003\nDSV ref: DSV-RD-2026-10003\nGoods: marks MF 1-14, packages 14, packing pallets, nature Chilled food products, gross weight 7.800 kg, volume 28\nPayment: sender: Carriage paid\nEstablished in: Rotterdam 2026-10-30\nSignatures: sender signature present (scribble), carrier signature present (scribble), consignee signature present (scribble), consignee stamp present (PENNINE PROVISIONS TEST LTD LEEDS)\nConsignee receipt: Leeds 2026-11-01 09:30\n\nTractor plate: NL-TS 1003, trailer NL-TR 2003.\n\nLet me fill in.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "call_13f2bbf12e4d4b64bff8c325",
+            "function": {
+              "name": "submit_cmr_extraction",
+              "arguments": "{\"senderName\": \"Maasdelta Fresh Test BV\", \"senderAddress\": \"Waalhaven 18\", \"senderPostcode\": \"3089\", \"senderCity\": \"Rotterdam\", \"senderCountry\": \"NL\", \"consigneeName\": {\"v\": \"Pennine Provisions Test Ltd\", \"c\": 0.95}, \"consigneeAddress\": \"Dock Lane 5\", \"consigneePostcode\": \"LS10 1AA\", \"consigneeCity\": \"Leeds\", \"consigneeCountry\": \"GB\", \"carrierName\": \"Noordwind Wegtransport Test BV\", \"carrierAddress\": \"Kadeweg 12\", \"carrierPostcode\": \"3198\", \"carrierCity\": \"Europoort\", \"carrierCountry\": \"NL\", \"takingOverAddress\": \"3089 Rotterdam\", \"takingOverPostcode\": \"3089\", \"takingOverCity\": \"Rotterdam\", \"takingOverCountry\": \"NL\", \"takingOverDate\": \"2026-10-30\", \"deliveryAddress\": \"Dock Lane 5\", \"deliveryPostcode\": \"LS10 1AA\", \"deliveryCity\": {\"v\": \"Leeds\", \"c\": 0.95}, \"deliveryCountry\": {\"v\": \"GB\", \"c\": 0.95}, \"establishedPlace\": \"Rotterdam\", \"establishedDate\": \"2026-10-30\", \"documentsHandedOver\": [\"delivery note\"], \"paymentsPayer\": \"sender\", \"paymentsText\": \"sender: Carriage paid\", \"tractorPlate\": \"NL-TS 1003\", \"trailerPlate\": \"NL-TR 2003\", \"dsvOrderRef\": {\"v\": \"DSV-RD-2026-10003\", \"c\": 0.95}, \"carrierReservationsPresent\": {\"v\": false, \"c\": 0.9}, \"consigneeReservationsPresent\": {\"v\": false, \"c\": 0.85}, \"senderSignaturePresent\": {\"v\": true, \"c\": 0.9}, \"senderStampPresent\": false, \"carrierSignaturePresent\": {\"v\": true, \"c\": 0.9}, \"carrierStampPresent\": false, \"consigneeSignaturePresent\": {\"v\": true, \"c\": 0.9}, \"consigneeStampPresent\": {\"v\": true, \"c\": 0.9}, \"consigneeReceiptPlace\": \"Leeds\", \"consigneeReceiptDate\": {\"v\": \"2026-11-01\", \"c\": 0.9}, \"consigneeArrivalTime\": \"09:30\", \"documentType\": \"cmr\", \"formLayout\": \"LEGACY24\", \"cmrPrintedNumber\": \"T-0003\", \"languageDetected\": \"en\", \"documentTypeConfidence\": 0.95, \"goods\": [{\"marks\": \"MF 1-14\", \"packages\": 14, \"packing\": \"pallets\", \"nature\": \"Chilled food products\", \"grossWeightText\": \"7.800 kg\", \"grossWeightKg\": 7800, \"volumeM3\": 28}], \"goodsConfidence\": 0.9}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me extract the fields from this CMR document.\n\nLayout: \"Form 24 (older layout)\" - so formLayout = LEGACY24. Carrier's reservations in box 18.\n\nSender: Maasdelta Fresh Test BV, Waalhaven 18, 3089 Rotterdam, NL\nConsignee: Pennine Provisions Test Ltd, Dock Lane 5, LS10 1AA Leeds, GB\nPlace of delivery: Dock Lane 5, LS10 1AA Leeds, GB\nPlace and date of taking over: 3089 Rotterdam, NL, 2026-10-30\nDocuments attached: delivery note\nCarrier: Noordwind Wegtransport Test BV, Kadeweg 12, 3198 Europoort, NL\nBox 18 carrier's reservations: empty\nBox 8 other indications: Plates: NL-TS 1003 / NL-TR 2003\nDSV ref: DSV-RD-2026-10003\nGoods: marks MF 1-14, packages 14, packing pallets, nature Chilled food products, gross weight 7.800 kg, volume 28\nPayment: sender: Carriage paid\nEstablished in: Rotterdam 2026-10-30\nSignatures: sender signature present (scribble), carrier signature present (scribble), consignee signature present (scribble), consignee stamp present (PENNINE PROVISIONS TEST LTD LEEDS)\nConsignee receipt: Leeds 2026-11-01 09:30\n\nTractor plate: NL-TS 1003, trailer NL-TR 2003.\n\nLet me fill in.",
+            "format": "unknown",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4576,
+    "completion_tokens": 1596,
+    "total_tokens": 6172,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0,
+      "upstream_inference_prompt_cost": 0,
+      "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 346,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

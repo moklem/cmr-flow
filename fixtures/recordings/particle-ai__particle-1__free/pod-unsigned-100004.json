@@ -1,0 +1,65 @@
+{
+  "id": "gen-1794963358-axnCDvOvLxfBycKOUmTE",
+  "object": "chat.completion",
+  "created": 1794963358,
+  "model": "particle-ai/particle-1:free",
+  "provider": "Particle AI",
+  "system_fingerprint": null,
+  "service_tier": "free",
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_calls",
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "refusal": null,
+        "reasoning": "Let me extract the fields from this CMR document.\n\nSender: Neckartal Praezision Test AG, Werkstrasse 2, 70469 Stuttgart, DE\nConsignee: Limmat Instrumente Test AG, Industriestrasse 30, 8005 Zürich, CH\nPlace of delivery: Industriestrasse 30, 8005 Zürich, CH\nPlace and date of taking over: 70469 Stuttgart, DE, 2026-10-30\nDocuments attached: delivery note\nCarrier: Rheinbogen Frachtkontor Test GmbH, Zollhofstrasse 7, 47119 Duisburg, DE\nBox 8 carrier reservations: empty\nBox 18: Plates: ST-TS 1004 / ST-TR 2004\nDSV ref: DSV-RD-2026-100004\nGoods: marks NP 1-6, packages 6, packing crates, nature Measuring instruments, gross weight 2.400 kg, volume 12\nBox 13 sender instructions: empty\nBox 14 payment: sender: Carriage paid\nBox 15 COD: empty\nBox 19: empty\nBox 21: Stuttgart 2026-10-30\nBox 22: signature present (handwritten)\nBox 23: signature present (handwritten)\nBox 24: empty\n\nPlates: ST-TS 1004 / ST-TR 2004. Which is tractor vs trailer? Typically first is tractor, second trailer. ST-TS 1004 tractor, ST-TR 2004 trailer. Hmm, ambiguous. I'll assign tractor ST-TS 1004, trailer ST-TR 2004.\n\nGross weight text \"2.400 kg\" - European format means 2400 kg. grossWeightKg 2400.\n\nVolume 12 m3.\n\nLet me fill.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "call_33efe0d914144e06af22aae6",
+            "function": {
+              "name": "submit_cmr_extraction",
+              "arguments": "{\"senderName\": \"Neckartal Praezision Test AG\", \"senderAddress\": \"Werkstrasse 2\", \"senderPostcode\": \"70469\", \"senderCity\": \"Stuttgart\", \"senderCountry\": \"DE\", \"consigneeName\": {\"v\": \"Limmat Instrumente Test AG\", \"c\": 0.97}, \"consigneeAddress\": \"Industriestrasse 30\", \"consigneePostcode\": \"8005\", \"consigneeCity\": \"Zürich\", \"consigneeCountry\": \"CH\", \"carrierName\": \"Rheinbogen Frachtkontor Test GmbH\", \"carrierAddress\": \"Zollhofstrasse 7\", \"carrierPostcode\": \"47119\", \"carrierCity\": \"Duisburg\", \"carrierCountry\": \"DE\", \"takingOverAddress\": \"70469 Stuttgart\", \"takingOverPostcode\": \"70469\", \"takingOverCity\": \"Stuttgart\", \"takingOverCountry\": \"DE\", \"takingOverDate\": \"2026-10-30\", \"deliveryAddress\": \"Industriestrasse 30\", \"deliveryPostcode\": \"8005\", \"deliveryCity\": {\"v\": \"Zürich\", \"c\": 0.97}, \"deliveryCountry\": {\"v\": \"CH\", \"c\": 0.97}, \"establishedPlace\": \"Stuttgart\", \"establishedDate\": \"2026-10-30\", \"documentsHandedOver\": [\"delivery note\"], \"paymentsPayer\": \"sender\", \"paymentsText\": \"sender: Carriage paid\", \"tractorPlate\": \"ST-TS 1004\", \"trailerPlate\": \"ST-TR 2004\", \"dsvOrderRef\": {\"v\": \"DSV-RD-2026-100004\", \"c\": 0.95}, \"carrierReservationsPresent\": {\"v\": false, \"c\": 0.9}, \"consigneeReservationsPresent\": {\"v\": false, \"c\": 0.9}, \"senderSignaturePresent\": {\"v\": true, \"c\": 0.95}, \"senderStampPresent\": false, \"carrierSignaturePresent\": {\"v\": true, \"c\": 0.95}, \"carrierStampPresent\": false, \"consigneeSignaturePresent\": {\"v\": false, \"c\": 0.9}, \"consigneeStampPresent\": {\"v\": false, \"c\": 0.9}, \"consigneeReceiptDate\": {\"v\": null, \"c\": 0.1}, \"documentType\": \"cmr\", \"formLayout\": \"IRU2007\", \"cmrPrintedNumber\": \"T-0004\", \"languageDetected\": \"en\", \"documentTypeConfidence\": 0.98, \"goods\": [{\"marks\": \"NP 1-6\", \"packages\": 6, \"packing\": \"crates\", \"nature\": \"Measuring instruments\", \"grossWeightText\": \"2.400 kg\", \"grossWeightKg\": 2400, \"volumeM3\": 12}], \"goodsConfidence\": 0.95}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me extract the fields from this CMR document.\n\nSender: Neckartal Praezision Test AG, Werkstrasse 2, 70469 Stuttgart, DE\nConsignee: Limmat Instrumente Test AG, Industriestrasse 30, 8005 Zürich, CH\nPlace of delivery: Industriestrasse 30, 8005 Zürich, CH\nPlace and date of taking over: 70469 Stuttgart, DE, 2026-10-30\nDocuments attached: delivery note\nCarrier: Rheinbogen Frachtkontor Test GmbH, Zollhofstrasse 7, 47119 Duisburg, DE\nBox 8 carrier reservations: empty\nBox 18: Plates: ST-TS 1004 / ST-TR 2004\nDSV ref: DSV-RD-2026-100004\nGoods: marks NP 1-6, packages 6, packing crates, nature Measuring instruments, gross weight 2.400 kg, volume 12\nBox 13 sender instructions: empty\nBox 14 payment: sender: Carriage paid\nBox 15 COD: empty\nBox 19: empty\nBox 21: Stuttgart 2026-10-30\nBox 22: signature present (handwritten)\nBox 23: signature present (handwritten)\nBox 24: empty\n\nPlates: ST-TS 1004 / ST-TR 2004. Which is tractor vs trailer? Typically first is tractor, second trailer. ST-TS 1004 tractor, ST-TR 2004 trailer. Hmm, ambiguous. I'll assign tractor ST-TS 1004, trailer ST-TR 2004.\n\nGross weight text \"2.400 kg\" - European format means 2400 kg. grossWeightKg 2400.\n\nVolume 12 m3.\n\nLet me fill.",
+            "format": "unknown",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4576,
+    "completion_tokens": 1601,
+    "total_tokens": 6177,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 3328,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0,
+      "upstream_inference_prompt_cost": 0,
+      "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 394,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

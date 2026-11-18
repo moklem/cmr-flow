@@ -1,0 +1,145 @@
+{
+  "model": "particle-ai/particle-1:free",
+  "toolChoice": "forced",
+  "recordedAt": "2026-11-18T00:53:50.790Z",
+  "entries": {
+    "not-a-cmr": {
+      "file": "not-a-cmr.json",
+      "sha256": "5d1b738b76e5fc4b94e02548684dbdb2cb2eee16cacd142b60df3bd8ebd388e5",
+      "dhash": "7373311384848081",
+      "latencyMs": 3098,
+      "provider": "Particle AI",
+      "usage": {
+        "prompt_tokens": 4576,
+        "completion_tokens": 202,
+        "total_tokens": 4778
+      }
+    },
+    "pickup-loading-res-100005": {
+      "file": "pickup-loading-res-100005.json",
+      "sha256": "694f04000d06c88373657a2240e1dd07b75cf84a8481e71ed006c0e631641192",
+      "dhash": "72666ee9e2d6a4d8",
+      "latencyMs": 4425,
+      "provider": "Particle AI",
+      "usage": {
+        "prompt_tokens": 4576,
+        "completion_tokens": 1469,
+        "total_tokens": 6045
+      }
+    },
+    "pod-blurred-100002": {
+      "file": "pod-blurred-100002.json",
+      "sha256": "3802bdc9a7328955fa7296a2eda07ee8922b879d1e54231741cd6fd659e1b9a2",
+      "dhash": "72666ce9e2c6a5d1",
+      "latencyMs": 3792,
+      "provider": "Particle AI",
+      "usage": {
+        "prompt_tokens": 4576,
+        "completion_tokens": 3102,
+        "total_tokens": 7678
+      }
+    },
+    "pod-clean-100002": {
+      "file": "pod-clean-100002.json",
+      "sha256": "7e192152727c89044ed645c41e1ca466088e1c9e9f1b7a67b5c45ca43211a251",
+      "dhash": "72666ce962c6a5d1",
+      "latencyMs": 10435,
+      "provider": "Particle AI",
+      "usage": {
+        "prompt_tokens": 4576,
+        "completion_tokens": 1592,
+        "total_tokens": 6168
+      }
+    },
+    "pod-legacy-100003": {
+      "file": "pod-legacy-100003.json",
+      "sha256": "9e88043a8f667706d2616914b039ea8403a96b1fd7b8b6e005c75a8940648005",
+      "dhash": "77e6eec9a2d6a489",
+      "latencyMs": 4155,
+      "provider": "Particle AI",
+      "usage": {
+        "prompt_tokens": 4576,
+        "completion_tokens": 1596,
+        "total_tokens": 6172
+      }
+    },
+    "pod-legacy-100003__android-screen": {
+      "file": "pod-legacy-100003__android-screen.json",
+      "sha256": "4323ce8e8f8fbb611771375b1c1cc3c8c774de5ae56dff06fe55b4271c5d834f",
+      "dhash": "d0f6d6dedac4c0f0",
+      "latencyMs": 9437,
+      "provider": "Particle AI",
+      "usage": {
+        "prompt_tokens": 4123,
+        "completion_tokens": 5257,
+        "total_tokens": 9380,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 3328,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3442,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    "pod-noref-suggested": {
+      "file": "pod-noref-suggested.json",
+      "sha256": "42de70e80121388e020bb17c8a6429cd6a167c2bf414a60a32c523d3bc536062",
+      "dhash": "76e6eee822d6a489",
+      "latencyMs": 4260,
+      "provider": "Particle AI",
+      "usage": {
+        "prompt_tokens": 4576,
+        "completion_tokens": 2062,
+        "total_tokens": 6638
+      }
+    },
+    "pod-noref-unmatched": {
+      "file": "pod-noref-unmatched.json",
+      "sha256": "9b4b4279f2c23fb230daea9ebbe11e4e5aa6fe508854786a4859f86831cb0072",
+      "dhash": "72666ce8e2c6a5d1",
+      "latencyMs": 4028,
+      "provider": "Particle AI",
+      "usage": {
+        "prompt_tokens": 4576,
+        "completion_tokens": 1567,
+        "total_tokens": 6143
+      }
+    },
+    "pod-reservations-100008": {
+      "file": "pod-reservations-100008.json",
+      "sha256": "f6b974866e714ecb4775d561762ccfc7e28a718f54a9f1977f57f4646817a99d",
+      "dhash": "76e6eec9a2d6a451",
+      "latencyMs": 4010,
+      "provider": "Particle AI",
+      "usage": {
+        "prompt_tokens": 4576,
+        "completion_tokens": 1722,
+        "total_tokens": 6298
+      }
+    },
+    "pod-unsigned-100004": {
+      "file": "pod-unsigned-100004.json",
+      "sha256": "8871443dce395f725207fabec28730a8639fe9c87973e730066d17e37b818901",
+      "dhash": "72e6ece9a2c6acda",
+      "latencyMs": 4812,
+      "provider": "Particle AI",
+      "usage": {
+        "prompt_tokens": 4576,
+        "completion_tokens": 1601,
+        "total_tokens": 6177
+      }
+    }
+  }
+}

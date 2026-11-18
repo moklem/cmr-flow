@@ -1,0 +1,65 @@
+{
+  "id": "gen-1794963334-qxt5Zv20nsM3vUXchEGa",
+  "object": "chat.completion",
+  "created": 1794963334,
+  "model": "particle-ai/particle-1:free",
+  "provider": "Particle AI",
+  "system_fingerprint": null,
+  "service_tier": "free",
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_calls",
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "refusal": null,
+        "reasoning": "Let me extract the fields from this CMR document.\n\nSender (box 1): Domblick Moebel Test GmbH, Ehrenfeldgürtel 3, 50823 Cologne, DE\nConsignee (box 2): Quellbach Haushaltswaren Test GmbH, Lagerstrasse 31, 28217 Bremen, DE\nPlace of delivery (box 3): Lagerallee 12, 80939 Munich, DE\nPlace and date of taking over (box 4): 50823 Cologne, DE, 2026-10-30\nDocuments attached (box 5): delivery note\nMarks and Nos (box 6): QH 1-5\nNumber of packages (box 7): 5\nMethod of packing (box 9): cartons\nNature of goods (box 10): Household goods\nGross weight (box 11): 1.800 kg\nVolume (box 12): 9\nSender's instructions (box 13): empty\nPayment (box 14): sender: Carriage paid\nCash on delivery (box 15): empty\nCarrier (box 16): Rheinbogen Frachtkontor Test GmbH, Zollhofstrasse 7, 47119 Duisburg, DE\nSuccessive carriers (box 17): empty\nCarrier's reservations (box 8): empty\nOther indications (box 18): empty\nSpecial agreements (box 19): empty\nEstablished in (box 21): Cologne 2026-10-30\nBox 22: signature present (handwritten mark)\nBox 23: signature present\nBox 24: Munich 2026-11-01 09:30, signature present, stamp present (Quellbach Haushaltswaren Test GmbH München)\n\nDSV order ref: none visible → null\n\nLet me fill in the fields.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "call_d51c3059132340d4afc74f94",
+            "function": {
+              "name": "submit_cmr_extraction",
+              "arguments": "{\"senderName\": \"Domblick Moebel Test GmbH\", \"senderAddress\": \"Ehrenfeldgürtel 3\", \"senderPostcode\": \"50823\", \"senderCity\": \"Cologne\", \"senderCountry\": \"DE\", \"consigneeName\": {\"v\": \"Quellbach Haushaltswaren Test GmbH\", \"c\": 0.95}, \"consigneeAddress\": \"Lagerstrasse 31\", \"consigneePostcode\": \"28217\", \"consigneeCity\": \"Bremen\", \"consigneeCountry\": \"DE\", \"carrierName\": \"Rheinbogen Frachtkontor Test GmbH\", \"carrierAddress\": \"Zollhofstrasse 7\", \"carrierPostcode\": \"47119\", \"carrierCity\": \"Duisburg\", \"carrierCountry\": \"DE\", \"takingOverAddress\": \"50823 Cologne\", \"takingOverPostcode\": \"50823\", \"takingOverCity\": \"Cologne\", \"takingOverCountry\": \"DE\", \"takingOverDate\": \"2026-10-30\", \"deliveryAddress\": \"Lagerallee 12\", \"deliveryPostcode\": \"80939\", \"deliveryCity\": {\"v\": \"Munich\", \"c\": 0.95}, \"deliveryCountry\": {\"v\": \"DE\", \"c\": 0.95}, \"establishedPlace\": \"Cologne\", \"establishedDate\": \"2026-10-30\", \"documentsHandedOver\": [\"delivery note\"], \"paymentsPayer\": \"sender\", \"paymentsText\": \"sender: Carriage paid\", \"dsvOrderRef\": null, \"carrierReservationsPresent\": {\"v\": false, \"c\": 0.9}, \"consigneeReservationsPresent\": {\"v\": false, \"c\": 0.9}, \"senderSignaturePresent\": {\"v\": true, \"c\": 0.9}, \"senderStampPresent\": false, \"carrierSignaturePresent\": {\"v\": true, \"c\": 0.9}, \"carrierStampPresent\": false, \"consigneeSignaturePresent\": {\"v\": true, \"c\": 0.9}, \"consigneeStampPresent\": {\"v\": true, \"c\": 0.9}, \"consigneeReceiptPlace\": \"Munich\", \"consigneeReceiptDate\": {\"v\": \"2026-11-01\", \"c\": 0.9}, \"consigneeArrivalTime\": \"09:30\", \"documentType\": \"cmr\", \"formLayout\": \"IRU2007\", \"languageDetected\": \"en\", \"documentTypeConfidence\": 0.98, \"goods\": [{\"marks\": \"QH 1-5\", \"packages\": 5, \"packing\": \"cartons\", \"nature\": \"Household goods\", \"grossWeightText\": \"1.800 kg\", \"grossWeightKg\": 1800, \"volumeM3\": 9}], \"goodsConfidence\": 0.9}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me extract the fields from this CMR document.\n\nSender (box 1): Domblick Moebel Test GmbH, Ehrenfeldgürtel 3, 50823 Cologne, DE\nConsignee (box 2): Quellbach Haushaltswaren Test GmbH, Lagerstrasse 31, 28217 Bremen, DE\nPlace of delivery (box 3): Lagerallee 12, 80939 Munich, DE\nPlace and date of taking over (box 4): 50823 Cologne, DE, 2026-10-30\nDocuments attached (box 5): delivery note\nMarks and Nos (box 6): QH 1-5\nNumber of packages (box 7): 5\nMethod of packing (box 9): cartons\nNature of goods (box 10): Household goods\nGross weight (box 11): 1.800 kg\nVolume (box 12): 9\nSender's instructions (box 13): empty\nPayment (box 14): sender: Carriage paid\nCash on delivery (box 15): empty\nCarrier (box 16): Rheinbogen Frachtkontor Test GmbH, Zollhofstrasse 7, 47119 Duisburg, DE\nSuccessive carriers (box 17): empty\nCarrier's reservations (box 8): empty\nOther indications (box 18): empty\nSpecial agreements (box 19): empty\nEstablished in (box 21): Cologne 2026-10-30\nBox 22: signature present (handwritten mark)\nBox 23: signature present\nBox 24: Munich 2026-11-01 09:30, signature present, stamp present (Quellbach Haushaltswaren Test GmbH München)\n\nDSV order ref: none visible → null\n\nLet me fill in the fields.",
+            "format": "unknown",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4576,
+    "completion_tokens": 1567,
+    "total_tokens": 6143,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 3328,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0,
+      "upstream_inference_prompt_cost": 0,
+      "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 394,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

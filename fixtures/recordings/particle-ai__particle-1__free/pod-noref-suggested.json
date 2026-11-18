@@ -1,0 +1,65 @@
+{
+  "id": "gen-1794963314-QrNeZqPdSb4dPFwIUykN",
+  "object": "chat.completion",
+  "created": 1794963314,
+  "model": "particle-ai/particle-1:free",
+  "provider": "Particle AI",
+  "system_fingerprint": null,
+  "service_tier": "free",
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_calls",
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "refusal": null,
+        "reasoning": "Let me extract the fields from this CMR document.\n\nSender: Elbström Handelskontor Test GmbH, Speicherstrasse 9, 20457 Hamburg, DE\nConsignee: Warta Hurtownie Sp. z o.o., ulica Magazynowa 4, 61-001 Poznań, PL\nCarrier: Rheinbogen Frachtkontor Test GmbH, Zollhofstrasse 7, 47119 Duisburg, DE\nPlace of delivery: ulica Magazynowa 4, 61-001 Poznań, PL\nPlace and date of taking over: 20457 Hamburg, DE, 2026-10-30\nDocuments attached: delivery note\nMarks: EH 1-24\nPackages: 24\nPacking: pallets\nNature: Household goods\nGross weight: 12.500 kg → 12500 kg\nVolume: 48 m3\nPayment: sender: Carriage paid\nEstablished in: Hamburg 2026-10-30\nBox 24: Poznań 2026-11-01 09:30, stamp Warta Hurtownie, signature present\n\nDSV order ref: none visible → null\n\nSignatures: sender signature present (scribble), carrier signature present (scribble), consignee signature present (scribble), consignee stamp present (Warta stamp).\n\nForm layout: IRU2007 (printed \"IRU 2007\").\n\nCMR printed number: T-0002\n\nLanguage: English/German bilingual.\n\nLet me build the tool call.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "call_2576863de9c04f4394d29388",
+            "function": {
+              "name": "submit_cmr_extraction",
+              "arguments": "{\"senderName\": \"Elbström Handelskontor Test GmbH\", \"senderAddress\": \"Speicherstrasse 9\", \"senderPostcode\": \"20457\", \"senderCity\": \"Hamburg\", \"senderCountry\": \"DE\", \"consigneeName\": {\"v\": \"Warta Hurtownie Sp. z o.o.\", \"c\": 0.95}, \"consigneeAddress\": \"ulica Magazynowa 4\", \"consigneePostcode\": \"61-001\", \"consigneeCity\": \"Poznań\", \"consigneeCountry\": \"PL\", \"carrierName\": \"Rheinbogen Frachtkontor Test GmbH\", \"carrierAddress\": \"Zollhofstrasse 7\", \"carrierPostcode\": \"47119\", \"carrierCity\": \"Duisburg\", \"carrierCountry\": \"DE\", \"takingOverAddress\": \"20457 Hamburg\", \"takingOverPostcode\": \"20457\", \"takingOverCity\": \"Hamburg\", \"takingOverCountry\": \"DE\", \"takingOverDate\": \"2026-10-30\", \"takingOverArrivalTime\": null, \"takingOverDepartureTime\": null, \"deliveryAddress\": \"ulica Magazynowa 4\", \"deliveryPostcode\": \"61-001\", \"deliveryCity\": {\"v\": \"Poznań\", \"c\": 0.95}, \"deliveryCountry\": {\"v\": \"PL\", \"c\": 0.95}, \"deliveryOpeningHours\": null, \"establishedPlace\": \"Hamburg\", \"establishedDate\": \"2026-10-30\", \"senderInstructions\": null, \"documentsHandedOver\": [\"delivery note\"], \"agreements\": null, \"paymentsPayer\": \"sender\", \"paymentsText\": \"sender: Carriage paid\", \"codAmount\": null, \"codCurrency\": null, \"tractorPlate\": null, \"trailerPlate\": null, \"customsDocNo\": null, \"dsvOrderRef\": {\"v\": null, \"c\": 0.1}, \"carrierReservationsPresent\": {\"v\": false, \"c\": 0.9}, \"carrierReservationsText\": null, \"carrierReservationsCountersigned\": null, \"consigneeReservationsPresent\": {\"v\": false, \"c\": 0.85}, \"consigneeReservationsText\": null, \"consigneeReservationsTextEn\": null, \"senderSignaturePresent\": {\"v\": true, \"c\": 0.9}, \"senderStampPresent\": false, \"senderSignerName\": null, \"senderSignedAt\": null, \"carrierSignaturePresent\": {\"v\": true, \"c\": 0.9}, \"carrierStampPresent\": false, \"carrierSignerName\": null, \"carrierSignedAt\": null, \"consigneeSignaturePresent\": {\"v\": true, \"c\": 0.9}, \"consigneeStampPresent\": {\"v\": true, \"c\": 0.95}, \"consigneeSignerName\": null, \"consigneeSignedAt\": null, \"consigneeReceiptPlace\": \"Poznań\", \"consigneeReceiptDate\": {\"v\": \"2026-11-01\", \"c\": 0.9}, \"consigneeArrivalTime\": \"09:30\", \"consigneeDepartureTime\": null, \"documentType\": \"cmr\", \"formLayout\": \"IRU2007\", \"cmrPrintedNumber\": \"T-0002\", \"languageDetected\": \"en/de\", \"documentTypeConfidence\": 0.98, \"goods\": [{\"marks\": \"EH 1-24\", \"packages\": 24, \"packing\": \"pallets\", \"nature\": \"Household goods\", \"grossWeightText\": \"12.500 kg\", \"grossWeightKg\": 12500, \"volumeM3\": 48, \"unNumber\": null, \"adrClass\": null}], \"goodsConfidence\": 0.95, \"pageNotes\": [\"Box 24 contains handwritten place/date/time 'Poznań 2026-11-01 09:30' and a purple stamp 'WARTA HURTOWNIE SP. Z O.O. POZNAŃ' with a handwritten signature.\", \"No DSV order reference visible on the page.\"]}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me extract the fields from this CMR document.\n\nSender: Elbström Handelskontor Test GmbH, Speicherstrasse 9, 20457 Hamburg, DE\nConsignee: Warta Hurtownie Sp. z o.o., ulica Magazynowa 4, 61-001 Poznań, PL\nCarrier: Rheinbogen Frachtkontor Test GmbH, Zollhofstrasse 7, 47119 Duisburg, DE\nPlace of delivery: ulica Magazynowa 4, 61-001 Poznań, PL\nPlace and date of taking over: 20457 Hamburg, DE, 2026-10-30\nDocuments attached: delivery note\nMarks: EH 1-24\nPackages: 24\nPacking: pallets\nNature: Household goods\nGross weight: 12.500 kg → 12500 kg\nVolume: 48 m3\nPayment: sender: Carriage paid\nEstablished in: Hamburg 2026-10-30\nBox 24: Poznań 2026-11-01 09:30, stamp Warta Hurtownie, signature present\n\nDSV order ref: none visible → null\n\nSignatures: sender signature present (scribble), carrier signature present (scribble), consignee signature present (scribble), consignee stamp present (Warta stamp).\n\nForm layout: IRU2007 (printed \"IRU 2007\").\n\nCMR printed number: T-0002\n\nLanguage: English/German bilingual.\n\nLet me build the tool call.",
+            "format": "unknown",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4576,
+    "completion_tokens": 2062,
+    "total_tokens": 6638,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 3328,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0,
+      "upstream_inference_prompt_cost": 0,
+      "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 336,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

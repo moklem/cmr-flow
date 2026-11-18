@@ -1,0 +1,65 @@
+{
+  "id": "gen-1794963346-w3c4DK2BKKJ8fj92otMp",
+  "object": "chat.completion",
+  "created": 1794963346,
+  "model": "particle-ai/particle-1:free",
+  "provider": "Particle AI",
+  "system_fingerprint": null,
+  "service_tier": "free",
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_calls",
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "refusal": null,
+        "reasoning": "Let me extract the fields from this CMR document.\n\nSender (box 1): Ruhstahl Zulieferer Test GmbH, Hafenstrasse 40, 47119 Duisburg, DE\n\nConsignee (box 2): Flandre Metaux Test SARL, Rue de l Usine 17, 59000 Lille, FR\n\nPlace of delivery (box 3): Rue de l Usine 17, 59000 Lille, FR\n\nPlace and date of taking over (box 4): 47119 Duisburg, DE, 2026-10-30\n\nDocuments attached (box 5): delivery note\n\nCarrier (box 16): Rheinbogen Frachtkontor Test GmbH, Zollhofstrasse 7, 47119 Duisburg, DE\n\nBox 18: Plates: DU-TS 1008 / DU-TR 2008. DSV-RD-2026-100008\n\nGoods: Marks RZ 1-10, packages 9, packing bundles, nature Steel profiles, gross weight 19.800 kg, volume 20\n\nBox 14: sender: Carriage paid\n\nBox 21: Established in Duisburg 2026-10-30\n\nBox 24: Lille 2026-11-01 09:30, Reservations: 2 pallets damaged on arrival. Stamp Flandre Metaux Test SARL Lille. Signature present.\n\nSignatures: sender signature present (box 22), carrier signature present (box 23), consignee signature present (box 24), consignee stamp present.\n\nLet me fill in.\n\nTractor plate: DU-TS 1008, trailer plate: DU-TR 2008.\n\nGross weight text: \"19.800 kg\" -> 19800 kg.\n\nVolume 20 m3.\n\nLet me build the tool call.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "call_1fc23b7f75bb4b5a84bd67d5",
+            "function": {
+              "name": "submit_cmr_extraction",
+              "arguments": "{\"senderName\": \"Ruhstahl Zulieferer Test GmbH\", \"senderAddress\": \"Hafenstrasse 40\", \"senderPostcode\": \"47119\", \"senderCity\": \"Duisburg\", \"senderCountry\": \"DE\", \"consigneeName\": {\"v\": \"Flandre Metaux Test SARL\", \"c\": 0.95}, \"consigneeAddress\": \"Rue de l Usine 17\", \"consigneePostcode\": \"59000\", \"consigneeCity\": \"Lille\", \"consigneeCountry\": \"FR\", \"carrierName\": \"Rheinbogen Frachtkontor Test GmbH\", \"carrierAddress\": \"Zollhofstrasse 7\", \"carrierPostcode\": \"47119\", \"carrierCity\": \"Duisburg\", \"carrierCountry\": \"DE\", \"takingOverAddress\": \"47119 Duisburg\", \"takingOverPostcode\": \"47119\", \"takingOverCity\": \"Duisburg\", \"takingOverCountry\": \"DE\", \"takingOverDate\": \"2026-10-30\", \"deliveryAddress\": \"Rue de l Usine 17\", \"deliveryPostcode\": \"59000\", \"deliveryCity\": {\"v\": \"Lille\", \"c\": 0.95}, \"deliveryCountry\": {\"v\": \"FR\", \"c\": 0.95}, \"establishedPlace\": \"Duisburg\", \"establishedDate\": \"2026-10-30\", \"documentsHandedOver\": [\"delivery note\"], \"paymentsPayer\": \"sender\", \"paymentsText\": \"sender: Carriage paid\", \"tractorPlate\": \"DU-TS 1008\", \"trailerPlate\": \"DU-TR 2008\", \"dsvOrderRef\": {\"v\": \"DSV-RD-2026-100008\", \"c\": 0.95}, \"carrierReservationsPresent\": {\"v\": false, \"c\": 0.9}, \"consigneeReservationsPresent\": {\"v\": true, \"c\": 0.9}, \"consigneeReservationsText\": \"2 pallets damaged on arrival\", \"consigneeReservationsTextEn\": \"2 pallets damaged on arrival\", \"senderSignaturePresent\": {\"v\": true, \"c\": 0.9}, \"senderStampPresent\": false, \"carrierSignaturePresent\": {\"v\": true, \"c\": 0.9}, \"carrierStampPresent\": false, \"consigneeSignaturePresent\": {\"v\": true, \"c\": 0.9}, \"consigneeStampPresent\": {\"v\": true, \"c\": 0.9}, \"consigneeReceiptPlace\": \"Lille\", \"consigneeReceiptDate\": {\"v\": \"2026-11-01\", \"c\": 0.9}, \"consigneeArrivalTime\": \"09:30\", \"documentType\": \"cmr\", \"formLayout\": \"IRU2007\", \"cmrPrintedNumber\": \"T-0008\", \"languageDetected\": \"en\", \"documentTypeConfidence\": 0.98, \"goods\": [{\"marks\": \"RZ 1-10\", \"packages\": 9, \"packing\": \"bundles\", \"nature\": \"Steel profiles\", \"grossWeightText\": \"19.800 kg\", \"grossWeightKg\": 19800, \"volumeM3\": 20}], \"goodsConfidence\": 0.9}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me extract the fields from this CMR document.\n\nSender (box 1): Ruhstahl Zulieferer Test GmbH, Hafenstrasse 40, 47119 Duisburg, DE\n\nConsignee (box 2): Flandre Metaux Test SARL, Rue de l Usine 17, 59000 Lille, FR\n\nPlace of delivery (box 3): Rue de l Usine 17, 59000 Lille, FR\n\nPlace and date of taking over (box 4): 47119 Duisburg, DE, 2026-10-30\n\nDocuments attached (box 5): delivery note\n\nCarrier (box 16): Rheinbogen Frachtkontor Test GmbH, Zollhofstrasse 7, 47119 Duisburg, DE\n\nBox 18: Plates: DU-TS 1008 / DU-TR 2008. DSV-RD-2026-100008\n\nGoods: Marks RZ 1-10, packages 9, packing bundles, nature Steel profiles, gross weight 19.800 kg, volume 20\n\nBox 14: sender: Carriage paid\n\nBox 21: Established in Duisburg 2026-10-30\n\nBox 24: Lille 2026-11-01 09:30, Reservations: 2 pallets damaged on arrival. Stamp Flandre Metaux Test SARL Lille. Signature present.\n\nSignatures: sender signature present (box 22), carrier signature present (box 23), consignee signature present (box 24), consignee stamp present.\n\nLet me fill in.\n\nTractor plate: DU-TS 1008, trailer plate: DU-TR 2008.\n\nGross weight text: \"19.800 kg\" -> 19800 kg.\n\nVolume 20 m3.\n\nLet me build the tool call.",
+            "format": "unknown",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4576,
+    "completion_tokens": 1722,
+    "total_tokens": 6298,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 3328,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0,
+      "upstream_inference_prompt_cost": 0,
+      "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 398,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

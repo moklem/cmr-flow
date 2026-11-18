@@ -22,4 +22,13 @@ pnpm report:latency --since 2026-11-18                                     # med
 
 ## Results
 
-There is no live run recorded yet. Mock and replay reports are never listed here, because their answers come from the ground truth or from a recording.
+| Model | Tool choice | Reasoning | Images | Safety gate | Overall | Typed | Handwritten | Order ref, all fixtures with a printed ref (reported only) | Call median / p95 (s) | NFR-01 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `nvidia/nemotron-3.5-super-vl:free` | forced | default | 10 | PASS: false signatures 0 of 3 negatives, gated typed order refs 5 of 5 | 89.1 % (98/110) | 83.3 % | 96.0 % | 5 of 7 | 4.2 / 18.2 | median under 30 s: yes, p95 under 60 s: yes |
+| `particle-ai/particle-1:free` | forced | low | 10 | FAIL: false signatures 0 of 3 negatives, gated typed order refs 4 of 5 | 89.1 % (98/110) | 81.7 % | 98.0 % | 4 of 7 | 4.2 / 10.4 | median under 30 s: yes, p95 under 60 s: yes |
+
+Notes
+
+- Free models may miss NFR-01 (median under 30 s, p95 under 60 s). The numbers are reported as measured and are not tuned (D-08).
+- Safety gate, part one: no false box 24 signature on any negative (not-a-cmr, unsigned and loading-only fixtures). Part two: the printed order reference is right on the typed generated fixtures listed in `fixtures/eval-gate.json`. Degraded variants and phone photos are reported only.
+- Overall, typed and handwritten accuracy count an image without a usable answer as a miss on every field.

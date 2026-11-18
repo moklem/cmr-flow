@@ -1,0 +1,65 @@
+{
+  "id": "gen-1794963228-dcIIMjzEEcYAef7N0Pa6",
+  "object": "chat.completion",
+  "created": 1794963228,
+  "model": "particle-ai/particle-1:free",
+  "provider": "Particle AI",
+  "system_fingerprint": null,
+  "service_tier": "free",
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_calls",
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "refusal": null,
+        "reasoning": "This is a delivery note, not a CMR. Set documentType \"other\", rest null.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "call_27347bd55a1a4c0dab8f9238",
+            "function": {
+              "name": "submit_cmr_extraction",
+              "arguments": "{\"documentType\": \"other\", \"documentTypeConfidence\": 0.97, \"formLayout\": \"OTHER\", \"languageDetected\": \"en\", \"pageNotes\": [\"Document is a DELIVERY NOTE / LIEFERSCHEIN (delivery note no. LS-2026-0815, dated 2026-10-30), explicitly stating 'This is a delivery note and not a transport document.' Not a CMR consignment note; no CMR fields extracted.\"]}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "This is a delivery note, not a CMR. Set documentType \"other\", rest null.",
+            "format": "unknown",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4576,
+    "completion_tokens": 202,
+    "total_tokens": 4778,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 3328,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0,
+      "upstream_inference_prompt_cost": 0,
+      "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 21,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

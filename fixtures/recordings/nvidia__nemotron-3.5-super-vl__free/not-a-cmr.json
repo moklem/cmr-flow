@@ -1,0 +1,65 @@
+{
+  "id": "gen-1794962779-cMo8r7D1c0VgqVxODmS3",
+  "object": "chat.completion",
+  "created": 1794962779,
+  "model": "nvidia/nemotron-3.5-super-vl:free",
+  "provider": "Nvidia",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_calls",
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "refusal": null,
+        "reasoning": "The user wants me to extract fields from the image using the submit_cmr_extraction tool.\n\nLooking at the image, it's a \"DELIVERY NOTE / LIEFERSCHEIN\" document. It explicitly states: \"This is a delivery note and not a transport document.\"\n\nAccording to rule 8: \"If the image is not a CMR (for example an invoice or a delivery slip), set documentType to \"other\" and leave the rest null.\"\n\nSo I should set documentType to \"other\" and leave the rest null. I don't need to extract any CMR fields since this is not a CMR document.\n\nLet me verify: The document says \"DELIVERY NOTE / LIEFERSCHEIN\" and \"This is a delivery note and not a transport document.\" It's clearly not a CMR consignment note.\n\nSo I'll call submit_cmr_extraction with documentType: \"other\" and everything else null (or just not provided, which defaults to null).\n\nActually, looking at the schema, I should provide documentType as \"other\". I can leave other fields out or set them to null. Since the instruction says \"leave the rest null\", I'll just set documentType and maybe documentTypeConfidence.\n\nLet me call the tool.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "call-65195402-48e8-47aa-abbc-711b138c3a23",
+            "function": {
+              "name": "submit_cmr_extraction",
+              "arguments": "{\"documentType\":\"other\",\"documentTypeConfidence\":0.99}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The user wants me to extract fields from the image using the submit_cmr_extraction tool.\n\nLooking at the image, it's a \"DELIVERY NOTE / LIEFERSCHEIN\" document. It explicitly states: \"This is a delivery note and not a transport document.\"\n\nAccording to rule 8: \"If the image is not a CMR (for example an invoice or a delivery slip), set documentType to \"other\" and leave the rest null.\"\n\nSo I should set documentType to \"other\" and leave the rest null. I don't need to extract any CMR fields since this is not a CMR document.\n\nLet me verify: The document says \"DELIVERY NOTE / LIEFERSCHEIN\" and \"This is a delivery note and not a transport document.\" It's clearly not a CMR consignment note.\n\nSo I'll call submit_cmr_extraction with documentType: \"other\" and everything else null (or just not provided, which defaults to null).\n\nActually, looking at the schema, I should provide documentType as \"other\". I can leave other fields out or set them to null. Since the instruction says \"leave the rest null\", I'll just set documentType and maybe documentTypeConfidence.\n\nLet me call the tool.",
+            "format": "unknown",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 6524,
+    "completion_tokens": 306,
+    "total_tokens": 6830,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0,
+      "upstream_inference_prompt_cost": 0,
+      "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 265,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}
