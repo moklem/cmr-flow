@@ -169,7 +169,7 @@ Plans:
 **Wave 4** *(blocked on Wave 3 completion)*
 
 - [ ] 03-08-PLAN.md — axe and size assertions on every driver screen, text-sm fixes, iPhone WebKit subset and named scenario step in CI
-- [ ] 03-09-PLAN.md — Eval script rework: ledger under the 50 per day cap (also counts check:model --ping), resume, record, data-driven safety gate (fixtures/eval-gate.json), per-model reports, latency report
+- [x] 03-09-PLAN.md — Eval script rework: ledger under the 50 per day cap (also counts check:model --ping), resume, record, data-driven safety gate (fixtures/eval-gate.json), per-model reports, latency report
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
@@ -207,5 +207,5 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Kernel and Module B walking skeleton (deployed) | 12/12 | Complete | 2026-11-10 |
 | 2. Office completeness, route checker and external API | 17/17 | Complete | 2026-11-17 |
-| 3. Live extraction, hardening and demo (pitch scope, Module B) | 7/13 | In progress | - |
+| 3. Live extraction, hardening and demo (pitch scope, Module B) | 8/13 | In progress | - |
 | 4. Module A, create and deliver a digital CMR (after the pitch) | 0/1 | Not started | - |

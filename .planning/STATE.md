@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 03-06-PLAN.md (scoped service worker, token-free offline shell for /s/* and /a/*, manifest and icons; strict design passed its two-token offline e2e, no user decision needed)
+stopped_at: Completed 03-09-PLAN.md (capped, resumable, recorded eval CLI, data-driven safety gate, per-UTC-day ledger, latency report; no live call made)
 last_updated: 2026-11-18T00:30:00.000Z
 last_activity: 2026-11-18
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 42
-  completed_plans: 36
+  completed_plans: 37
   percent: 86
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-11-02)
 ## Current Position
 
 Phase: 3
-Plan: 03-01, 03-02, 03-03, 03-04, 03-05, 03-06 and 03-07 complete (7 of 13 plans executed)
+Plan: 03-01 to 03-07 and 03-09 complete (8 of 13 plans executed)
 Status: Phase 3 executing
 Last activity: 2026-11-17 - Phase 2 verified and completed (visual check approved, arrival QR workflow added as quick task 261110-q7a)
 
-Progress: [█████████░] 86% (36 of 42 plans; Phase 3: 7 of 13 executed)
+Progress: [█████████░] 88% (37 of 42 plans; Phase 3: 8 of 13 executed)
 
 ## Performance Metrics
 
@@ -102,6 +102,7 @@ Recent decisions affecting current work:
 - [Phase 03]: 03-05: a provider 400 fails the record at once and a 429 is left to the queue retryDelay (45 s, backoff); extract queue expiry is 2 x EXTRACTION_TIMEOUT_MS + 30 s; content-JSON answers are always partial (confidence cap 0.5); sendPing in scripts/check-model.ts is the seam for the 03-09 ledger
 - [Phase 03]: 03-07: replay misses are non-retryable transport errors (kind bad_request) so the handler fails the record at once; recordings are keyed by sanitised model slug directory with stem, sha256 and 64-bit dHash (Hamming <= 10) resolution; replay answers carry provider replay:<recorded> and replay: true; EXTRACTION_FALLBACK=replay is a decorator (FallbackExtractionClient) that rethrows the original live error on a miss
 - [Phase 03]: 03-02: user waived the 6-photo target (2026-11-18); one Android photo of a monitor (variant screen, safetyGate false) is committed; quality thresholds unchanged and still uncalibrated (n=1, size 821 px copy fails only the short-side rule); real-device checks and calibration move to 03-12
+- [Phase 03]: 03-09: eval gate part two (printed order ref) covers only the five typed stems in fixtures/eval-gate.json; the one screen phone photo (safetyGate false) is read and reported, never gated or a negative; local ledger .eval-ledger.json counts every eval call and every check:model --ping (margin 2 under 50 per UTC day); replay reports are saved as replay-<set>.json; the ping is counted in every mode because it always sends a real request
 
 ### Pending Todos
 
