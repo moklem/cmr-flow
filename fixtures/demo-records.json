@@ -1,0 +1,6 @@
+[
+  { "stem": "pod-clean-100002", "label": "Clean signed proof of delivery for order 100002" },
+  { "stem": "pod-reservations-100008", "label": "Proof of delivery with consignee reservations for order 100008" },
+  { "stem": "pod-legacy-100003", "label": "Proof of delivery on the older 24-box layout for order 100003" },
+  { "stem": "pod-unsigned-100004", "label": "Delivery copy without the consignee signature for order 100004" }
+]
