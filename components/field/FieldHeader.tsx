@@ -35,7 +35,7 @@ export function FieldHeader({ onChangeName, crumbs }: Props) {
   }, [open]);
 
   return (
-    <header className="flex min-h-14 shrink-0 items-center justify-between gap-2 py-1">
+    <header className="flex min-h-12 shrink-0 items-center justify-between gap-2">
       {crumbs ?? (
         <div className="flex min-w-0 flex-col">
           <p className="truncate text-xl leading-tight font-semibold">{tc('appName')}</p>

@@ -165,12 +165,12 @@ test.describe('driver screens: accessibility and size rules (EN)', () => {
     await expect(page.getByTestId('capture-sheet')).toBeVisible();
     // The office navigation is desktop chrome (40 px items, min viewport 1024) and not a driver
     // screen; the size rules apply to the printable sheet, axe to the whole page.
-    await checkScreen(page, 'capture link QR sheet', { primaries: 0, within: '[data-testid="capture-sheet"]' });
+    await checkScreen(page, 'capture link QR sheet', { primaries: 1, within: '[data-testid="capture-sheet"]' });
 
     const arrival = await insertArrival();
     await page.goto(`/arrivals/${arrival}/print`);
     await expect(page.getByTestId('arrival-sheet')).toBeVisible();
-    await checkScreen(page, 'arrival QR sheet', { primaries: 0, within: '[data-testid="arrival-sheet"]' });
+    await checkScreen(page, 'arrival QR sheet', { primaries: 1, within: '[data-testid="arrival-sheet"]' });
   });
 });
 
@@ -202,7 +202,11 @@ for (const locale of ['de', 'nl', 'pl'] as const satisfies readonly Locale[]) {
       const sheet = page.getByTestId('contact-sheet');
       await expect(sheet).toBeVisible();
       await checkScreen(page, `contact sheet (${locale})`);
-      await expectNoVerticalScroll(page, `contact sheet (${locale})`);
+      // The receipt body sits first in the DOM behind the sheet, so measure the sheet's own body.
+      const own = await sheet.locator('[data-screen-body]').evaluate((el) => ({ s: el.scrollHeight, c: el.clientHeight }));
+      expect(own.s, `contact sheet (${locale}): body scrollHeight ${own.s} vs clientHeight ${own.c}`).toBeLessThanOrEqual(
+        own.c + 1,
+      );
       await sheet.getByRole('button', { name: /^(Not now|Später|Niet nu|Nie teraz)$/ }).click();
       await expect(sheet).toHaveCount(0);
       await checkScreen(page, `receipt (${locale})`);

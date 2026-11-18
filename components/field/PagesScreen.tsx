@@ -35,7 +35,9 @@ type Props = {
   sendable: boolean;
 };
 
-const ACTION = 'min-h-14 flex-col gap-0! px-1! text-sm! leading-tight';
+// 16 px labels (UI-SPEC floor): the four actions sit in a 2 x 2 grid, icon next to the label, because
+// "Verwijderen" does not fit a quarter of 360 px at 16 px.
+const ACTION = 'px-2! text-base! leading-tight';
 
 /**
  * Screen B: the selected page large (zoomable), thumbnails (up to 4), earlier, later, retake and
@@ -128,7 +130,7 @@ export function PagesScreen({
               onClick={() => onSelect(item.id)}
               aria-label={t('previewPage', { n: i + 1 })}
               aria-pressed={item.id === selected?.id}
-              className={`relative block h-14 min-h-12 w-full overflow-hidden rounded-lg bg-surface ${
+              className={`relative block h-12 w-full overflow-hidden rounded-lg bg-surface ${
                 item.id === selected?.id ? 'border-4 border-ink' : 'border-2 border-line'
               }`}
             >
@@ -153,7 +155,7 @@ export function PagesScreen({
         ))}
       </ul>
 
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 gap-2">
         <Button
           variant="secondary"
           block={false}

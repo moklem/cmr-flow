@@ -147,7 +147,7 @@ export function ContactSheet({ mode, initial, onDone, onLater }: Props) {
           </h1>
           <p className="text-base leading-snug">{t('contactWhy')}</p>
           <p className="text-base leading-snug">{t('contactWhich')}</p>
-          <p className="text-sm leading-snug text-ink-muted">{t('contactWho')}</p>
+          <p className="text-base leading-snug text-ink-muted">{t('contactWho')}</p>
           <div role="radiogroup" aria-label={t('contactType')} className="grid grid-cols-2 gap-2">
             {radio('PHONE', t('contactPhone'), radioRef)}
             {radio('EMAIL', t('contactEmail'))}
