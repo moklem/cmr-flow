@@ -165,20 +165,21 @@ export async function primaryBottom(page: Page, name: string | RegExp): Promise<
   return box.y + box.height;
 }
 
-/** Touch targets under 48 px (checkboxes are measured through their label row, SPEC 24.5). */
-export async function smallTargets(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
+/** Touch targets under 48 px (checkboxes are measured through their label row, SPEC 24.5); `within` limits the check to one subtree. */
+export async function smallTargets(page: Page, within?: string): Promise<string[]> {
+  return page.evaluate((rootSelector) => {
     const out: string[] = [];
+    const root: ParentNode = (rootSelector ? document.querySelector(rootSelector) : null) ?? document;
     const targets =
       'button, a[href], input:not([type=file]):not([type=checkbox]), [role=radio], label:has(input[type=checkbox])';
-    for (const el of document.querySelectorAll<HTMLElement>(targets)) {
+    for (const el of root.querySelectorAll<HTMLElement>(targets)) {
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
       if (r.height < 47.5 || r.width < 47.5)
         out.push(`${el.tagName} ${el.textContent?.trim()} ${r.width}x${r.height}`);
     }
     return out;
-  });
+  }, within);
 }
 
 /** Polls the database until the extraction pipeline finished and the record has the review status. */
