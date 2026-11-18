@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { captureToken } from './helpers';
+import { truncateCaptured } from '../../lib/demo/reset';
+import { captureToken, withDb } from './helpers';
 import { expectAxeClean, expectOnePrimary, expectTargets48, expectTextFloor } from './helpers/a11y';
 import { E2E_ADMIN, E2E_CLERK } from './office-users';
 
@@ -16,13 +17,26 @@ const LIST_LENGTH = (JSON.parse(readFileSync(path.resolve('fixtures/demo-records
 
 async function login(page: Page, user: { username: string; password: string }) {
   await page.goto('/login');
-  await page.getByLabel('Username').fill(user.username);
-  await page.getByLabel('Password', { exact: true }).fill(user.password);
-  await page.getByRole('button', { name: 'Log in', exact: true }).click();
+  const button = page.getByRole('button', { name: 'Log in', exact: true });
+  // The form can hydrate after the first fill: the fill is then lost and the button stays disabled
+  // (it is disabled while a field is empty), so fill again until the button is enabled.
+  await expect(async () => {
+    await page.getByLabel('Username').fill(user.username);
+    await page.getByLabel('Password', { exact: true }).fill(user.password);
+    await expect(button).toBeEnabled({ timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+  await button.click();
   await expect(page).toHaveURL(/\/inbox$/);
 }
 
 test.describe('demo reset (D-16)', () => {
+  // The seeded demo records are real records of order 100002 and others. Later specs create mock records
+  // for the same orders and would see DUPLICATE_SUSPECTED, so this spec leaves the database as it found it:
+  // no captured data (the same truncate the reset itself uses; the triggers are re-enabled in its finally).
+  test.afterAll(async () => {
+    await withDb((db) => truncateCaptured(db));
+  });
+
   test('a clerk cannot open the page, sees no entry and is refused by the endpoint', async ({ page, request }) => {
     await login(page, E2E_CLERK);
     await expect(page.getByRole('link', { name: 'Demo reset' })).toHaveCount(0);
