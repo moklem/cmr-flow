@@ -1,0 +1,10 @@
+{
+  "refGated": [
+    "pod-clean-100002",
+    "pod-legacy-100003",
+    "pod-reservations-100008",
+    "pod-unsigned-100004",
+    "pickup-loading-res-100005"
+  ],
+  "note": "D-06: the printed order reference is hard-gated on these typed generated fixtures only. pod-blurred-100002 (confidence 0.51 by design), the fixtures without a printed reference and every phone photo (including the one screen photo, safetyGate false) are reported but never fail the gate. The false-signature gate is separate and covers every negative."
+}
