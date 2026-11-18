@@ -6,6 +6,7 @@
     "arrivals": "Arrivals",
     "captureLinks": "Capture QR codes",
     "integrations": "Integrations",
+    "demoReset": "Demo reset",
     "signedInAs": "Signed in as {name}",
     "logout": "Log out"
   },

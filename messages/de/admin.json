@@ -114,5 +114,37 @@
       "ok": "kein Fehler"
     },
     "lastError": "Letzter Fehler: {error}"
+  },
+  "demo": {
+    "heading": "Demo-Reset",
+    "intro": "Setzt diese Instanz auf einen sauberen Demo-Stand zurück. Dabei werden alle erfassten Daten gelöscht, die Funktion gibt es nur für die Pitch-Demo. Nie auf einem System mit echten Datensätzen verwenden.",
+    "deletedTitle": "Gelöscht",
+    "deleted": {
+      "records": "Erfasste Datensätze mit Versionen und Verlauf",
+      "files": "Seitenbilder und Freigabelinks",
+      "webhooks": "Webhook-Zustellungen und Zustellversuche",
+      "people": "Fahrerkontakte und Akteursprofile",
+      "jobs": "Wartende Jobs"
+    },
+    "keptTitle": "Bleibt erhalten",
+    "kept": {
+      "orders": "Aufträge (ihr Status für den Ablieferbeleg wird zurückgesetzt)",
+      "links": "QR-Codes für die Erfassung und Anlieferungen",
+      "access": "Büronutzer, API-Schlüssel und Webhook-Abonnements",
+      "caches": "Adress- und Routen-Zwischenspeicher"
+    },
+    "refill": "Danach wird der Posteingang mit Demo-Datensätzen aus aufgezeichneter Modellausgabe gefüllt. Sie warten in der Prüfwarteschlange und werden nie automatisch freigegeben.",
+    "confirmLabel": "Zur Bestätigung RESET eingeben",
+    "confirmHint": "Großbuchstaben, genau RESET.",
+    "button": "Demo-Daten zurücksetzen",
+    "working": "Wird zurückgesetzt...",
+    "doneTitle": "Demo-Reset abgeschlossen",
+    "summary": "{seeded} Demo-Datensätze angelegt, {missing} übersprungen, weil keine Aufzeichnung vorliegt, {orders} Aufträge verfügbar.",
+    "seededList": "Angelegt: {names}",
+    "missingList": "Keine Aufzeichnung, übersprungen: {names}",
+    "openInbox": "Posteingang öffnen",
+    "error": "Der Reset ist fehlgeschlagen ({code}). Laden Sie die Seite neu und versuchen Sie es erneut.",
+    "errorRunning": "Ein anderer Reset läuft noch. Warten Sie einen Moment und versuchen Sie es erneut.",
+    "errorForbidden": "Nur Administratoren können die Demo zurücksetzen."
   }
 }

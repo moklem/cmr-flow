@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { Sidebar } from '@/components/office/Sidebar';
 import { getOfficeUser } from '@/lib/auth/dal';
+import { env } from '@/lib/env';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +26,7 @@ export default async function OfficeLayout({ children }: { children: React.React
       >
         {t('skipLink')}
       </a>
-      <Sidebar username={user.username} role={user.role} />
+      <Sidebar username={user.username} role={user.role} demoResetEnabled={env.ALLOW_DEMO_RESET} />
       <main id="main" className="min-w-0 flex-1 px-8 py-8 text-base print:p-0">
         <div className="mx-auto max-w-[1280px] print:max-w-none">{children}</div>
       </main>

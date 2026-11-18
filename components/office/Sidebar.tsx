@@ -1,6 +1,6 @@
 'use client';
 
-import { Inbox, QrCode, Truck, Webhook, type LucideIcon } from 'lucide-react';
+import { Inbox, QrCode, RotateCcw, Truck, Webhook, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -8,9 +8,11 @@ import { LogoutButton } from '@/components/office/LogoutButton';
 
 type Item = {
   href: string;
-  labelKey: 'records' | 'arrivals' | 'captureLinks' | 'integrations';
+  labelKey: 'records' | 'arrivals' | 'captureLinks' | 'integrations' | 'demoReset';
   Icon: LucideIcon;
   adminOnly?: boolean;
+  /** Shown only while ALLOW_DEMO_RESET=true (the layout passes the flag). */
+  requiresDemoReset?: boolean;
 };
 
 const ITEMS: Item[] = [
@@ -18,10 +20,19 @@ const ITEMS: Item[] = [
   { href: '/arrivals', labelKey: 'arrivals', Icon: Truck },
   { href: '/capture-links', labelKey: 'captureLinks', Icon: QrCode },
   { href: '/admin/integrations', labelKey: 'integrations', Icon: Webhook, adminOnly: true },
+  { href: '/admin/demo', labelKey: 'demoReset', Icon: RotateCcw, adminOnly: true, requiresDemoReset: true },
 ];
 
 /** Office sidebar (UI-SPEC O2): app name, nav, signed-in user and Log out at the bottom. */
-export function Sidebar({ username, role }: { username: string; role: 'clerk' | 'admin' }) {
+export function Sidebar({
+  username,
+  role,
+  demoResetEnabled = false,
+}: {
+  username: string;
+  role: 'clerk' | 'admin';
+  demoResetEnabled?: boolean;
+}) {
   const t = useTranslations();
   const pathname = usePathname();
   // A record page belongs to the Records section.
@@ -32,7 +43,7 @@ export function Sidebar({ username, role }: { username: string; role: 'clerk' | 
       <div>
         <p className="mb-6 text-2xl font-semibold">{t('common.appName')}</p>
         <nav aria-label={t('office.nav.label')} className="flex flex-col gap-1">
-          {ITEMS.filter((item) => !item.adminOnly || role === 'admin').map(({ href, labelKey, Icon }) => {
+          {ITEMS.filter((item) => (!item.adminOnly || role === 'admin') && (!item.requiresDemoReset || demoResetEnabled)).map(({ href, labelKey, Icon }) => {
             const current = isCurrent(href);
             return (
               <Link

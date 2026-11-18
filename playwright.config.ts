@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import 'dotenv/config';
+import { E2E_API_KEY, E2E_BACKOFFICE_USERS } from './tests/e2e/office-users';
 
 const PORT = 3100;
 const E2E_DATABASE_URL =
@@ -63,6 +64,10 @@ export default defineConfig({
       // Only the demo-reset spec (plan 03-10) uses this. It is safe here because this same web server
       // env pins DATABASE_URL to the `_e2e` database above; the hosted service gets the flag by hand.
       ALLOW_DEMO_RESET: 'true',
+      // The reset re-runs the seed inside the web server: pin it to the e2e accounts and key, never the
+      // developer's .env values (which this env would otherwise inherit).
+      BACKOFFICE_USERS: E2E_BACKOFFICE_USERS,
+      SEED_API_KEY: E2E_API_KEY,
       MOCK_LATENCY_MS: '300',
       // Offline guard (D-21): e2e never calls OpenRouteService with the developer's real key from .env;
       // an empty value makes the route provider chain use the recorded fixtures only.

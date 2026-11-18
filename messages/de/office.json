@@ -6,6 +6,7 @@
     "arrivals": "Ankünfte",
     "captureLinks": "Erfassungs-QR-Codes",
     "integrations": "Schnittstellen",
+    "demoReset": "Demo-Reset",
     "signedInAs": "Angemeldet als {name}",
     "logout": "Abmelden"
   },

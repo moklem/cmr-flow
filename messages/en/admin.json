@@ -114,5 +114,37 @@
       "ok": "no error"
     },
     "lastError": "Last error: {error}"
+  },
+  "demo": {
+    "heading": "Demo reset",
+    "intro": "Restores this instance to a clean demo state. It deletes all captured data and exists only for the pitch demo. Never use it on a system that holds real records.",
+    "deletedTitle": "Deleted",
+    "deleted": {
+      "records": "Captured records with their versions and history",
+      "files": "Page images and share links",
+      "webhooks": "Webhook deliveries and delivery attempts",
+      "people": "Driver contacts and actor profiles",
+      "jobs": "Queued jobs"
+    },
+    "keptTitle": "Kept",
+    "kept": {
+      "orders": "Orders (their proof-of-delivery status is reset)",
+      "links": "Capture QR codes and arrivals",
+      "access": "Office users, API keys and webhook subscriptions",
+      "caches": "Address and route caches"
+    },
+    "refill": "Afterwards the inbox is refilled with demo records that were read from recorded model output. They wait in the review queue and are never approved automatically.",
+    "confirmLabel": "Type RESET to confirm",
+    "confirmHint": "Capital letters, exactly RESET.",
+    "button": "Reset demo data",
+    "working": "Resetting...",
+    "doneTitle": "Demo reset done",
+    "summary": "{seeded} demo records seeded, {missing} skipped because no recording exists, {orders} orders available.",
+    "seededList": "Seeded: {names}",
+    "missingList": "No recording, skipped: {names}",
+    "openInbox": "Open the inbox",
+    "error": "The reset failed ({code}). Reload the page and try again.",
+    "errorRunning": "Another reset is still running. Wait a moment and try again.",
+    "errorForbidden": "Only admins can reset the demo."
   }
 }
