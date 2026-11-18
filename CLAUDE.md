@@ -114,7 +114,7 @@ It is built by the project team "Efficient Documentation Handling" (TIDE course,
 |---|---|---|---|---|
 | Node.js | **24 LTS** (24.22.x; v26 is also LTS now) | Runtime | Everything below needs >=22.12 (pg-boss 12, vitest 5). Prisma 7 needs `^20.19 \|\| ^22.12 \|\| >=24`. Set `NODE_VERSION=24` on Render and `.nvmrc`. | HIGH |
 | pnpm | 12.x (`corepack enable`, pin via `packageManager`) | Package manager | Fixed. Approve native builds (`pnpm approve-builds`) for `sharp`, `esbuild`, `@prisma/engines` if prompted. | MEDIUM |
-| Next.js | **16.4.4** | App Router, API routes | Turbopack is the default for `dev` AND `build`. `next lint` is removed (run `eslint .`). `middleware.ts` is renamed `proxy.ts` (Node runtime only). Request params/cookies are async. | HIGH |
+| Next.js | **16.4.6** | App Router, API routes | Turbopack is the default for `dev` AND `build`. `next lint` is removed (run `eslint .`). `middleware.ts` is renamed `proxy.ts` (Node runtime only). Request params/cookies are async. | HIGH |
 | React / react-dom | 19.3.1 | UI | Required by react-leaflet 5, Scalar. | HIGH |
 | TypeScript | **~5.9.3** (pin; do NOT take `latest` 7.0.2) | Language | npm `latest` is TS 7.0.2 (native port) but `typescript-eslint@8.72.1` peers `<6.1.0`. 6.0.3 also works with the toolchain; 5.9.3 is the zero-risk pick for a 2-week build. | MEDIUM |
 | Tailwind CSS | 4.3.3 + `@tailwindcss/postcss` 4.3.3 | Styling | CSS-first config (`@import "tailwindcss"`; `@theme` for the high-contrast tokens). Min 48 px targets via a `min-h-12` convention. | HIGH |
@@ -193,7 +193,7 @@ It is built by the project team "Efficient Documentation Handling" (TIDE course,
 |---|---|---|---|
 | Vitest | 5.0.5 (+ `@vitest/coverage-v8` 5.0.5) | Unit/integration | Needs Node ^22.12 or >=24. Rule engine, hash chain, matching, canonical JSON, webhook HMAC, countries-crossed on stored GeoJSON routes: all pure, no network. Integration tests: a separate Postgres DB (`cmr_test`) and `prisma migrate deploy` in global setup. |
 | Playwright | `@playwright/test` 1.64.1 | E2E | Install `chromium` and `webkit`. Projects: `Pixel 7` (Chromium) and `iPhone 14` (WebKit) for the NFR-02 matrix. Upload via `setInputFiles` on the file input (no camera needed). Offline test: `context.setOffline(true)`. Service-worker behavior in WebKit under Playwright is limited, so test the SW on Chromium only and the IndexedDB queue logic on both. Run against `next build && next start`, never `next dev`. |
-| ESLint | 10.14.0 + `eslint-config-next` 16.4.4 + `typescript-eslint` 8.72.1 | Lint | Flat config. Run `eslint .` (Next 16 removed `next lint` and no longer lints in `next build`). `eslint-config-next` peers eslint >=9. |
+| ESLint | 10.14.0 + `eslint-config-next` 16.4.6 + `typescript-eslint` 8.72.1 | Lint | Flat config. Run `eslint .` (Next 16 removed `next lint` and no longer lints in `next build`). `eslint-config-next` peers eslint >=9. |
 | Prettier | 3.9.10 | Format | |
 | `tsx` | 4.23.15 | Run `scripts/*.ts` | seed, eval, tamper demo, fixture generator, openapi:gen. |
 | `@types/node` | `^24` | Types | Match the Node major, not the npm `latest` (26.x). |
@@ -297,7 +297,7 @@ It is built by the project team "Efficient Documentation Handling" (TIDE course,
 ## Version Compatibility
 | Package A | Compatible with | Notes |
 |---|---|---|
-| next@16.4.4 | react@19.3.1, Node >=20.9 | Turbopack default; no `next lint`; `proxy.ts` replaces `middleware.ts` |
+| next@16.4.6 | react@19.3.1, Node >=20.9 | Turbopack default; no `next lint`; `proxy.ts` replaces `middleware.ts` |
 | @prisma/client@7.10.1 | prisma@7.10.1, @prisma/adapter-pg@7.10.1, TS >=5.4, Node ^20.19/^22.12/>=24 | Do not mix with `prisma@8.0.0-rc.*` |
 | pg-boss@12.38.0 | pg@^8.23.1, Node >=22.12, PG >=13 | Fresh schema on first boot of v12 (not an in-place upgrade from <=11) |
 | vitest@5.0.5 | Node ^22.12 / ^24 / >=26 | Not Node 20 |
