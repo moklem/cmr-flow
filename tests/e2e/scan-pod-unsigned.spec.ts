@@ -6,7 +6,7 @@ import { E2E_CLERK } from './office-users';
 // shows no hint after Send (the driver's own confirmation before Send is a claim, not evidence, SPEC 24.5); the server raises the blocking flag POD_INCOMPLETE from the
 // document alone, and a clerk cannot approve the record until the flag is resolved.
 test.describe('scan POD: unsigned box 24', () => {
-  test('receipt at once with no POD hint; NEEDS_REVIEW with POD_INCOMPLETE; approval is refused', async ({ page }) => {
+  test('@scenario2 receipt at once with no POD hint; NEEDS_REVIEW with POD_INCOMPLETE; approval is refused', async ({ page }) => {
     await reachPages(page);
     await addPhoto(page, 'pod-unsigned-100004.jpg', fixtureImage('pod-unsigned-100004'));
     const publicId = await sendAndGetReceipt(page);

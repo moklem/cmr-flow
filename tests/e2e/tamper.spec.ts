@@ -10,7 +10,7 @@ const E2E_DATABASE_URL = process.env.E2E_DATABASE_URL ?? 'postgresql://cmr:cmr@l
 // SPEC section 20, scenario 6: change one stored event behind the application's back and the
 // verify page must flip from passed to failed. The record is created through the API so this
 // spec does not depend on the capture UI.
-test('tampering with a stored event turns the verify page red', async ({ page, request }) => {
+test('@scenario6 tampering with a stored event turns the verify page red', async ({ page, request }) => {
   const { captureToken } = JSON.parse(readFileSync(path.resolve('tests/e2e/.state.json'), 'utf8')) as {
     captureToken: string;
   };

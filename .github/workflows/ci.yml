@@ -40,5 +40,11 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      # Chromium for the full suite and the Pixel 7 project, WebKit for the iPhone SE subset. Playwright's
+      # WebKit tracks a current engine, so real iOS 16 Safari (camera capture, 16 MP canvas cap, storage
+      # eviction) is covered by the device checklist of plan 03-12, not by CI.
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - name: Scenarios 1, 2, 5, 6 (SPEC 20)
+        run: pnpm exec playwright test --grep @scenario --project="Pixel 7"
+      - name: Full e2e (Pixel 7 and iPhone SE)
+        run: pnpm test:e2e

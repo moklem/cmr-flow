@@ -48,7 +48,7 @@ async function rejectToCleanUp(page: Page, cmrId: string) {
 }
 
 test.describe('office record page: fields, edit, versions, audit', () => {
-  test('edit then verify: the correction is a new version and the verify page still passes', async ({ page, request }) => {
+  test('@scenario5 edit then verify: the correction is a new version and the verify page still passes', async ({ page, request }) => {
     const rec = await createRecordInReview(request, 'pod-reservations-100008');
     const viewToken = await viewTokenOf(rec.id);
 

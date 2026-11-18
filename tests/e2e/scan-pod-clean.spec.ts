@@ -22,7 +22,7 @@ async function smallTargets(page: Page): Promise<string[]> {
 // that approves a pod-clean-100002 record (a second non-rejected record of the same order and
 // moment would be a DUPLICATE_SUSPECTED); office-review rejects its own clean record at the end.
 test.describe('scan POD: clean, approved by a clerk', () => {
-  test('photo, receipt at once, no confirm screen, no extraction data on the phone, clerk approves by hand', async ({
+  test('@scenario1 photo, receipt at once, no confirm screen, no extraction data on the phone, clerk approves by hand', async ({
     page,
   }) => {
     // The phone must never call the retired confirm route.

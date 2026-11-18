@@ -16,7 +16,39 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
   },
-  projects: [{ name: 'Pixel 7', use: { ...devices['Pixel 7'] } }],
+  projects: [
+    // Chromium on a Pixel 7: runs every spec.
+    { name: 'Pixel 7', use: { ...devices['Pixel 7'] } },
+    // WebKit on an iPhone SE (375x667): the driver-flow subset only. The service worker spec and the
+    // office specs stay Chromium only. Playwright's WebKit tracks a current engine; real iOS 16
+    // Safari is covered by the device checklist of plan 03-12, not by this project.
+    {
+      name: 'iPhone SE',
+      use: { ...devices['iPhone SE'] },
+      testMatch: [
+        /capture-flow\.spec/,
+        /a11y-driver\.spec/,
+        /field-de\.spec/,
+        /field-nl\.spec/,
+        /field-pl\.spec/,
+        /capture-offline\.spec/,
+        /arrival-capture\.spec/,
+        /attestation\.spec/,
+      ],
+      // Tests inside those files that only make sense on the Chromium project (checked on the first run,
+      // 29 of 34 passed, these five did not):
+      // - the two "office:" arrival tests and "shown to the clerk" log in to the desktop back office;
+      //   WebKit hydrates the login form after Playwright has filled it, so Log in stays disabled
+      //   (a test race on an office page, not a driver screen);
+      // - "all driver screens fit at Pixel 7 (412x915)" uses the device default viewport, which is
+      //   375x667 here; the 360x640 and 390x844 variants run on both projects;
+      // - "a lost response is retried" aborts a response after route.fetch(); Playwright's WebKit does
+      //   not surface that abort to the page like Chromium does (the receipt arrives with no error
+      //   banner). The queue and its retry are proven on Chromium; the first offline test and a real
+      //   airplane-mode check on a device (plan 03-12) cover the iPhone side.
+      grepInvert: /office: individual QR code|shown to the clerk|all driver screens fit at Pixel 7|a lost response is retried/,
+    },
+  ],
   webServer: {
     command: 'pnpm build && pnpm start',
     port: PORT,
@@ -28,6 +60,9 @@ export default defineConfig({
       EXTRACTION_MODE: 'mock',
       RUN_WORKERS: 'true',
       PORT: String(PORT),
+      // Only the demo-reset spec (plan 03-10) uses this. It is safe here because this same web server
+      // env pins DATABASE_URL to the `_e2e` database above; the hosted service gets the flag by hand.
+      ALLOW_DEMO_RESET: 'true',
       MOCK_LATENCY_MS: '300',
       // Offline guard (D-21): e2e never calls OpenRouteService with the developer's real key from .env;
       // an empty value makes the route provider chain use the recorded fixtures only.
