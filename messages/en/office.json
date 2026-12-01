@@ -63,7 +63,9 @@
       "created": "Created",
       "status": "Status",
       "flags": "Flags"
-    }
+    },
+    "autoApproved": "Automatic",
+    "autoApprovedScore": "Automatic, match {score} %"
   },
   "origin": {
     "PAPER": "Paper",
@@ -141,7 +143,11 @@
       "reservations": "Reservations",
       "signatures": "Signatures and box 24",
       "other": "Other"
-    }
+    },
+    "autoApproved": "Approved automatically",
+    "autoApprovedScore": "Approved automatically, match {score} %",
+    "autoApprovedNote": "The data matches the DSV order, so the system approved this record without a clerk. Editing a field or the order link reopens it for review.",
+    "decidedBySystemScore": "Approved automatically (match {score} %)"
   },
   "pages": {
     "heading": "Pages",

@@ -7,5 +7,7 @@
   "medianNone": "Heute noch keine Freigaben",
   "openReviews": "Offene Prüfungen",
   "openByFlag": "{count} mit diesem Hinweis",
-  "noFlag": "Kein Hinweis"
+  "noFlag": "Kein Hinweis",
+  "autoApprovedToday": "Heute automatisch freigegeben",
+  "autoApprovedHint": "von {total} heute freigegebenen"
 }

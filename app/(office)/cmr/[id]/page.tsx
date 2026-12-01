@@ -206,6 +206,9 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
         status={record.reviewStatus as ReviewStatusName}
         flagCodes={record.flagCodes}
         blocked={blocked}
+        autoApproved={
+          record.reviewStatus === 'APPROVED' && record.decidedBy === 'system' ? { matchScore: record.matchScore } : null
+        }
       />
       <DriverAttestation attestation={attestation} mismatch={mismatch} origin={record.origin} />
       <DriverContact contact={driverContact} />
@@ -229,7 +232,12 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
                 <div className="contents">
                   <dt className="font-semibold text-ink-muted">{t('record.decision')}</dt>
                   <dd>
-                    {record.decidedBy === 'office' ? t('record.decidedByOffice') : t('record.decidedBySystem')},{' '}
+                    {record.decidedBy === 'office'
+                      ? t('record.decidedByOffice')
+                      : record.matchScore === null
+                        ? t('record.decidedBySystem')
+                        : t('record.decidedBySystemScore', { score: Math.round(record.matchScore * 100) })}
+                    ,{' '}
                     {format.dateTime(record.decidedAt, { dateStyle: 'medium', timeStyle: 'short' })}
                   </dd>
                 </div>

@@ -7,5 +7,7 @@
   "medianNone": "No approvals yet today",
   "openReviews": "Open reviews",
   "openByFlag": "{count} with this flag",
-  "noFlag": "No flag"
+  "noFlag": "No flag",
+  "autoApprovedToday": "Approved automatically today",
+  "autoApprovedHint": "of {total} approved today"
 }

@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { FlagChip } from '@/components/office/FlagChip';
 import { RejectDialog } from '@/components/office/RejectDialog';
+import { Chip } from '@/components/ui/Chip';
 import { StatusChip, type ReviewStatusName } from '@/components/office/StatusChip';
 
 type Props = {
@@ -15,6 +16,8 @@ type Props = {
   flagCodes: string[];
   /** A block-severity flag is open: approving is disabled until it is resolved. */
   blocked: boolean;
+  /** Set when the system approved the record by the automatic rule: the match score, 0 to 1 (null = score unknown). */
+  autoApproved?: { matchScore: number | null } | null;
 };
 
 async function post(url: string, body: unknown): Promise<{ ok: boolean; status: number }> {
@@ -27,7 +30,7 @@ async function post(url: string, body: unknown): Promise<{ ok: boolean; status: 
 }
 
 /** Header of the record page (UI-SPEC O3): receipt, status, flags, Approve and Reject. */
-export function RecordHeader({ id, publicId, status, flagCodes, blocked }: Props) {
+export function RecordHeader({ id, publicId, status, flagCodes, blocked, autoApproved = null }: Props) {
   const t = useTranslations('office.record');
   const router = useRouter();
   const [rejectOpen, setRejectOpen] = useState(false);
@@ -79,6 +82,15 @@ export function RecordHeader({ id, publicId, status, flagCodes, blocked }: Props
           </h1>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <StatusChip status={status} />
+            {autoApproved && (
+              <span data-testid="auto-approved-chip">
+                <Chip tone="info">
+                  {autoApproved.matchScore === null
+                    ? t('autoApproved')
+                    : t('autoApprovedScore', { score: Math.round(autoApproved.matchScore * 100) })}
+                </Chip>
+              </span>
+            )}
             {flagCodes.map((c) => (
               <FlagChip key={c} code={c} />
             ))}
@@ -111,6 +123,11 @@ export function RecordHeader({ id, publicId, status, flagCodes, blocked }: Props
           )}
         </div>
       </div>
+      {autoApproved && (
+        <p className="mt-3 text-base text-ink-muted" data-testid="auto-approved-note">
+          {t('autoApprovedNote')}
+        </p>
+      )}
       <div aria-live="polite" role="status" className="mt-4 min-h-6">
         {toast && (
           <p className="inline-flex items-center gap-2 rounded-lg bg-ok-bg px-3 py-2 text-base font-semibold text-ok" data-testid="toast">

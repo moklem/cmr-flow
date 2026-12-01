@@ -133,7 +133,7 @@
       "access": "Office users, API keys and webhook subscriptions",
       "caches": "Address and route caches"
     },
-    "refill": "Afterwards the inbox is refilled with demo records that were read from recorded model output. They wait in the review queue and are never approved automatically.",
+    "refill": "Afterwards the inbox is refilled with demo records that were read from recorded model output. Records that match their DSV order are approved automatically (match of at least 80 %); the others wait in the review queue.",
     "confirmLabel": "Type RESET to confirm",
     "confirmHint": "Capital letters, exactly RESET.",
     "button": "Reset demo data",

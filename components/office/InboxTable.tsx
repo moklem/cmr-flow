@@ -58,6 +58,15 @@ export function InboxTable({ rows }: { rows: InboxRow[] }) {
               <td className={td}>
                 <div className="flex flex-wrap items-center gap-1">
                   <StatusChip status={r.reviewStatus as ReviewStatusName} />
+                  {r.reviewStatus === 'APPROVED' && r.decidedBy === 'system' && (
+                    <span data-testid="auto-approved-chip">
+                      <Chip tone="info">
+                        {r.matchScore === null
+                          ? t('autoApproved')
+                          : t('autoApprovedScore', { score: Math.round(r.matchScore * 100) })}
+                      </Chip>
+                    </span>
+                  )}
                   {r.noFlags && (
                     <span data-testid="no-flags-hint">
                       <Chip tone="info">{t('noFlagsHint')}</Chip>

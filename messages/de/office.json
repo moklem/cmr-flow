@@ -63,7 +63,9 @@
       "created": "Erstellt",
       "status": "Status",
       "flags": "Hinweise"
-    }
+    },
+    "autoApproved": "Automatisch",
+    "autoApprovedScore": "Automatisch, Übereinstimmung {score} %"
   },
   "origin": {
     "PAPER": "Papier",
@@ -141,7 +143,11 @@
       "reservations": "Vorbehalte",
       "signatures": "Unterschriften und Feld 24",
       "other": "Sonstiges"
-    }
+    },
+    "autoApproved": "Automatisch freigegeben",
+    "autoApprovedScore": "Automatisch freigegeben, Übereinstimmung {score} %",
+    "autoApprovedNote": "Die Daten stimmen mit dem DSV-Auftrag überein, deshalb hat das System diesen Datensatz ohne Sachbearbeiter freigegeben. Eine Änderung eines Feldes oder der Auftragszuordnung öffnet ihn wieder zur Prüfung.",
+    "decidedBySystemScore": "Automatisch freigegeben (Übereinstimmung {score} %)"
   },
   "pages": {
     "heading": "Seiten",

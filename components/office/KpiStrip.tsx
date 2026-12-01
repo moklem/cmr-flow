@@ -14,12 +14,19 @@ export async function KpiStrip({ kpis }: { kpis: Kpis }) {
   const value = 'mt-1 text-2xl font-semibold tabular-nums';
 
   return (
-    <section aria-label={t('sectionLabel')} className="mb-6 grid gap-4 md:grid-cols-3" data-testid="kpi-strip">
+    <section aria-label={t('sectionLabel')} className="mb-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4" data-testid="kpi-strip">
       <div className={block}>
         <p className={label}>{t('recordsToday')}</p>
         <p className={value} data-testid="kpi-records-today">
           {kpis.recordsToday}
         </p>
+      </div>
+      <div className={block}>
+        <p className={label}>{t('autoApprovedToday')}</p>
+        <p className={value} data-testid="kpi-auto-approved">
+          {kpis.autoApprovedToday}
+        </p>
+        <p className="mt-1 text-base text-ink-muted">{t('autoApprovedHint', { total: kpis.approvedToday })}</p>
       </div>
       <div className={block}>
         <p className={label}>{t('median')}</p>

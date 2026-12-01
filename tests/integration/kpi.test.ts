@@ -63,7 +63,9 @@ beforeAll(async () => {
 
   // Approved today: 10 min, 30 min, and one captured just before Berlin midnight (530 min).
   await approved(['LOW_CONFIDENCE'], '2031-05-15T06:00:00Z', '2031-05-15T06:10:00Z');
-  await approved([], '2031-05-15T06:00:00Z', '2031-05-15T06:30:00Z');
+  const bySystem = await approved([], '2031-05-15T06:00:00Z', '2031-05-15T06:30:00Z');
+  // One of today's approvals was made by the automatic rule (SPEC 24.15): only the decider column differs.
+  await db.$executeRaw`UPDATE "CmrRecord" SET "decidedBy" = 'system' WHERE id = ${bySystem}`;
   await approved([], '2031-05-14T21:30:00Z', '2031-05-15T06:20:00Z');
   // Approved yesterday: must not count.
   await approved([], '2031-05-14T08:00:00Z', '2031-05-14T08:05:00Z');
@@ -92,6 +94,8 @@ describe('loadKpis', () => {
 
   it('takes the median over records approved today only', () => {
     expect(after.approvedToday).toBe(3);
+    expect(after.autoApprovedToday).toBe(1);
+    expect(baseline.autoApprovedToday).toBe(0);
     expect(after.medianMinutes).toBe(30);
     expect(baseline.medianMinutes).toBeNull();
   });

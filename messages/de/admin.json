@@ -133,7 +133,7 @@
       "access": "Büronutzer, API-Schlüssel und Webhook-Abonnements",
       "caches": "Adress- und Routen-Zwischenspeicher"
     },
-    "refill": "Danach wird der Posteingang mit Demo-Datensätzen aus aufgezeichneter Modellausgabe gefüllt. Sie warten in der Prüfwarteschlange und werden nie automatisch freigegeben.",
+    "refill": "Danach wird der Posteingang mit Demo-Datensätzen aus aufgezeichneter Modellausgabe gefüllt. Datensätze, die zu ihrem DSV-Auftrag passen (Übereinstimmung ab 80 %), werden automatisch freigegeben; die übrigen warten in der Prüfwarteschlange.",
     "confirmLabel": "Zur Bestätigung RESET eingeben",
     "confirmHint": "Großbuchstaben, genau RESET.",
     "button": "Demo-Daten zurücksetzen",

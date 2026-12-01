@@ -154,7 +154,7 @@ describe('inbox query (FR-O-02)', () => {
     expect(rows.length).toBeGreaterThan(0);
     for (const r of rows) {
       expect(Object.keys(r).sort()).toEqual(
-        ['captureMoment', 'consigneeName', 'createdAt', 'deliveryCity', 'flagCodes', 'id', 'noFlags', 'orderRef', 'origin', 'publicId', 'reviewStatus', 'routeVerdict'].sort(),
+        ['captureMoment', 'consigneeName', 'createdAt', 'decidedBy', 'deliveryCity', 'flagCodes', 'id', 'matchScore', 'noFlags', 'orderRef', 'origin', 'publicId', 'reviewStatus', 'routeVerdict'].sort(),
       );
       expect(r).not.toHaveProperty('extraction');
     }

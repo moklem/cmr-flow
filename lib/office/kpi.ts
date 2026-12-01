@@ -35,6 +35,8 @@ export type Kpis = {
   recordsToday: number;
   medianMinutes: number | null;
   approvedToday: number;
+  /** Of those, approved by the system through the automatic rule (SPEC 24.15). */
+  autoApprovedToday: number;
   openTotal: number;
   noFlag: number;
   openByFlag: { code: string; count: number }[];
@@ -46,7 +48,7 @@ export async function loadKpis(db: PrismaClient = prisma, now: Date = new Date()
     db.cmrRecord.count({ where: { capturedAt: { gte: dayStart } } }),
     db.cmrRecord.findMany({
       where: { reviewStatus: 'APPROVED', decidedAt: { gte: dayStart } },
-      select: { capturedAt: true, decidedAt: true },
+      select: { capturedAt: true, decidedAt: true, decidedBy: true },
     }),
     db.cmrRecord.count({ where: { reviewStatus: 'NEEDS_REVIEW' } }),
     db.cmrRecord.count({ where: { reviewStatus: 'NEEDS_REVIEW', flagCodes: { isEmpty: true } } }),
@@ -59,11 +61,13 @@ export async function loadKpis(db: PrismaClient = prisma, now: Date = new Date()
       ORDER BY count DESC, f ASC`,
   ]);
   const decided = approved.flatMap((r) => (r.decidedAt ? [{ capturedAt: r.capturedAt, decidedAt: r.decidedAt }] : []));
+  const autoApprovedToday = approved.filter((r) => r.decidedAt && r.decidedBy === 'system').length;
   return {
     dayStart: dayStart.toISOString(),
     recordsToday,
     medianMinutes: medianMinutes(decided),
     approvedToday: decided.length,
+    autoApprovedToday,
     openTotal,
     noFlag,
     openByFlag: openByFlag.map((r) => ({ code: r.code, count: Number(r.count) })),

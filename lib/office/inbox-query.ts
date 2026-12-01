@@ -69,6 +69,9 @@ const INBOX_SELECT = {
   deliveryCity: true,
   createdAt: true,
   reviewStatus: true,
+  // Who approved (system = automatic rule, SPEC 24.15) and with which match score, for the status chip.
+  decidedBy: true,
+  matchScore: true,
   flagCodes: true,
   // Stored verdict column (not the routeCheck JSON), for the route chip (D-07).
   routeVerdict: true,
@@ -80,7 +83,7 @@ type InboxDbRow = Prisma.CmrRecordGetPayload<{ select: typeof INBOX_SELECT }>;
 export type InboxRow = Omit<InboxDbRow, 'pipelineState'> & {
   /**
    * Review item that was read completely and carries no flag at all. A calm hint for the clerk,
-   * never a decision: approval stays a clerk action (SPEC 24.4).
+   * never a decision: the system approves only by the automatic rule (SPEC 24.15).
    */
   noFlags: boolean;
 };
