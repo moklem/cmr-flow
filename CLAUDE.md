@@ -6,7 +6,7 @@ A working prototype of a **mobile web app plus back-office API** that turns road
 - **Module A: Create.** A digital CMR is pre-filled from a DSV order, completed and signed on the phone at pickup, shared by QR code, email or print, and signed by the consignee at delivery.
 - **Module B: Digitize** (the main scenario). A photo of a paper CMR is read by a vision AI model, validated, matched to the DSV order and flagged. **The key document is the signed CMR after delivery (proof of delivery, box 24)**, which triggers invoicing and subcontractor payment.
 - **Route checker.** It says whether a trip can run on the digital CMR alone or needs a paper print. It works from a real truck route, the countries crossed and a dated rules data file.
-- **Back office.** A review queue where a clerk approves every record, edits with an audit trail and a CSV export.
+- **Back office.** A review queue where a clerk decides every record the system does not approve automatically (match with the DSV order of at least 0.80 and no hard-stop flag, SPEC 24.15), edits with an audit trail and a CSV export.
 - **API.** REST plus signed webhooks so DSV's systems can pull records and receive events.
 
 Context: DSV (Danish logistics group) runs an asset-light road model. Transport is driven by **subcontracted hauliers**, so the person holding the phone is usually **not a DSV employee**. DSV also runs warehouses and a European terminal network. DSV currently uses no eCMR provider.
@@ -70,7 +70,7 @@ pnpm lint && pnpm typecheck
 
 **CMR Flow: CMR Digitalization App (student prototype for DSV)**
 
-A working prototype of a mobile web app plus back-office API that turns road-freight CMR consignment notes into checked, searchable records the moment DSV first handles them. Module A creates a digital CMR (eCMR-ready) from a DSV order. Module B reads a photo of a paper CMR with a vision AI model, validates it, matches it to the DSV order and flags problems. A route checker says whether a trip can run on the digital CMR alone. A back office handles review, human approval, edits and export, and a REST API with signed webhooks connects DSV's systems.
+A working prototype of a mobile web app plus back-office API that turns road-freight CMR consignment notes into checked, searchable records the moment DSV first handles them. Module A creates a digital CMR (eCMR-ready) from a DSV order. Module B reads a photo of a paper CMR with a vision AI model, validates it, matches it to the DSV order and flags problems. A route checker says whether a trip can run on the digital CMR alone. A back office handles review (automatic approval at an order match of at least 80 %, a clerk for the rest), edits and export, and a REST API with signed webhooks connects DSV's systems.
 
 It is built by the project team "Efficient Documentation Handling" (TIDE course, University of Antwerp) for case company DSV (Danish logistics group, asset-light road model with subcontracted hauliers). The person holding the phone is usually a subcontracted driver, not a DSV employee. The full requirements live in `docs/SPEC.md`.
 

@@ -2,7 +2,7 @@
 
 ## What This Is
 
-A working prototype of a mobile web app plus back-office API that turns road-freight CMR consignment notes into checked, searchable records the moment DSV first handles them. Module A creates a digital CMR (eCMR-ready) from a DSV order. Module B reads a photo of a paper CMR with a vision AI model, validates it, matches it to the DSV order and flags problems. A route checker says whether a trip can run on the digital CMR alone. A back office handles review, human approval, edits and export, and a REST API with signed webhooks connects DSV's systems.
+A working prototype of a mobile web app plus back-office API that turns road-freight CMR consignment notes into checked, searchable records the moment DSV first handles them. Module A creates a digital CMR (eCMR-ready) from a DSV order. Module B reads a photo of a paper CMR with a vision AI model, validates it, matches it to the DSV order and flags problems. A route checker says whether a trip can run on the digital CMR alone. A back office handles review (automatic approval at an order match of at least 80 %, a clerk for the rest), edits and export, and a REST API with signed webhooks connects DSV's systems.
 
 It is built by the project team "Efficient Documentation Handling" (TIDE course, University of Antwerp) for case company DSV (Danish logistics group, asset-light road model with subcontracted hauliers). The person holding the phone is usually a subcontracted driver, not a DSV employee. The full requirements live in `docs/SPEC.md`.
 
@@ -22,7 +22,7 @@ Requirement IDs refer to `docs/SPEC.md` (single source of truth); detailed REQ-I
 
 - [x] **Scaffold (M0):** Next.js + TypeScript strict + Tailwind PWA, Prisma/PostgreSQL, pg-boss, next-intl (EN/DE/NL/PL), Vitest, Playwright, CI, `render.yaml`, `.env.example`
 - [x] **Core domain (M1):** Prisma schema with immutability triggers, CMR zod schema (§8), canonical JSON + hash-chained audit (FR-T-01..06), data files, route rules engine as pure tested function, 10 seeded orders
-- [x] **Module B backend (M2):** upload endpoint, Postgres blob storage, extraction worker with mock mode, validation, order matching, flags, human approval in the back office (FR-B-09..15, 20, 21)
+- [x] **Module B backend (M2):** upload endpoint, Postgres blob storage, extraction worker with mock mode, validation, order matching, flags, approval in the back office by a clerk or, from 2026-12-01, automatically at a match of at least 0.80 (SPEC 24.15) (FR-B-09..15, 20, 21)
 - [x] **Module B frontend (M3):** capture, client-side quality checks and preprocessing, offline queue, per-photo check, pages and signature screen, receipt, driver contact (FR-B-01..08, 16..19)
 - [ ] **Back office (M4):** login, inbox, detail with versions and audit, approve/reject, orders, capture QR codes, KPIs, CSV export (FR-O-01..07)
 - [ ] **Route checker (M5):** ORS geocode and HGV route, Natural Earth countries crossed, overrides, map, verdict banner (FR-R-01..07)

@@ -119,7 +119,8 @@ Content-Type: application/json
 - What the driver sees: the terminal and gate at the top and one button, "Take a picture". After the
   CMR is signed the driver taps it, the camera opens, and the picture is read, checked against the
   order and put in the review queue, already linked to the order of the arrival. If the document
-  itself names another order, the document wins. A clerk approves every record, as always.
+  itself names another order, the document wins. The arrival's order link never approves a record
+  automatically: a clerk approves it (SPEC 24.15).
 - Errors: `401` without a valid key, `400` for a body that does not match, `422 EXPIRY_IN_PAST` when
   `expiresAt` is not in the future.
 
@@ -146,8 +147,8 @@ An order carries `podStatus`:
 | Value | Meaning |
 | --- | --- |
 | `NONE` | No delivery proof (box 24) has been captured for this order. |
-| `CAPTURED` | A delivery proof exists but no human has approved it yet. |
-| `APPROVED` | A human approved a delivery proof without blocking flags. Only this value should trigger invoicing and subcontractor payment. |
+| `CAPTURED` | A delivery proof exists but nobody (clerk or system) has approved it yet. |
+| `APPROVED` | A delivery proof without blocking flags was approved, by a clerk or automatically by the system (the order match was at least 0.80 and no hard-stop flag was set, SPEC 24.15). The webhook `cmr.approved` and the record's `decidedBy` (`office` or `system`) tell which. Only this value should trigger invoicing and subcontractor payment. |
 
 Only a record whose capture moment is a **delivery proof** moves the status. A pickup or terminal
 arrival capture, even when approved, never sets `APPROVED`, because the signed consignee receipt is

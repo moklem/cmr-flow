@@ -7,7 +7,7 @@ Placeholders to fill in after plan 03-11 and 03-12: locked model slug (`docs/EVA
 ## Setup before you start
 
 - Instance: the hosted Render service, warm, with the admin logged in on the laptop (office, EN) and one phone in the field (driver, EN or the driver's own language).
-- The inbox holds the pre-processed demo records (four records from recorded real model output, all in Needs review, none approved) after the reset button was pressed.
+- The inbox holds the pre-processed demo records (four records from recorded real model output; those that match their order are approved by the system, the rest are in Needs review) after the reset button was pressed.
 - One printed arrival sheet (terminal, gate, big QR code) for order 100002, and the printed invented CMR `pod-clean-100002` with a drawn box 24 signature, plus the printed `pod-reservations-100008`.
 - A request catcher URL registered as a webhook target (Admin, Integrations) and the demo API key (`SEED_API_KEY`) at hand for the `curl` step.
 
@@ -26,7 +26,7 @@ Click and show:
 2. Phone: scan the QR code, `/a/<token>` shows terminal, gate and order and one big button "Take a picture".
 3. The consignee signs box 24 on the paper. The driver taps the button, takes one picture, checks the photo (page count, blur warning), ticks that the document is readable and signed, and sends. The receipt appears at once.
 4. Say: nothing is trusted yet. The model reads the page in the background.
-5. Office: the inbox shows the record in Needs review within about a minute. Open it: image on the left, extracted fields with confidence on the right, matched to order 100002 by the printed reference, box 24 evidence shown. Approve it (a human always approves).
+5. Office: the inbox shows the record in Needs review within about a minute. Open it: image on the left, extracted fields with confidence on the right, matched to order 100002 by the printed reference, box 24 evidence shown. A clean record that matches its order is already approved by the system (chip "Approved automatically, match 100 %"); a clerk is only asked when the match is below 80 % or a hard-stop flag is set (set `AUTO_APPROVE_MIN_MATCH=2` on the instance to show the all-clerk flow instead, and approve it by hand).
 Say: the model may be slow or wrong, so the screen shows confidence per field and flags; unreadable means empty, never invented.
 
 ### 3. A POD with reservations (2 min)
@@ -58,7 +58,7 @@ Say: scanning is a verified digital copy of the paper CMR. The next step is Modu
 
 ## What we say honestly
 
-- The model is a free OpenRouter model (`<locked model slug, see docs/EVAL.md>`). Free endpoints may log prompts, therefore only invented documents are ever sent. It can be slow and it makes mistakes; that is why a human approves every record.
+- The model is a free OpenRouter model (`<locked model slug, see docs/EVAL.md>`). Free endpoints may log prompts, therefore only invented documents are ever sent. It can be slow and it makes mistakes; that is why a clerk still decides every record that matches its order below 80 % or carries a hard-stop flag (SPEC 24.15).
 - Hosting is Render Free: the service can have cold starts of about a minute and the free database expires after 30 days and has no backups.
 - NL and PL driver texts are machine-translated and have not been reviewed by a native speaker. The office is EN and DE only.
 - The route checker is advisory, based on a dated rules file.
@@ -80,7 +80,7 @@ Say: scanning is a verified digital copy of the paper CMR. The next step is Modu
 ## Fallback chain (use in this order)
 
 1. **Live model.** The normal path. If a live call stalls or fails, `EXTRACTION_FALLBACK=replay` answers from a recording where one exists.
-2. **Pre-processed inbox records.** The four seeded records (real recorded model output run through the normal parser and pipeline) are already in Needs review. Continue the story with them: open, approve, flags, API, verify. Limit: they show the model output, not the live capture.
+2. **Pre-processed inbox records.** The four seeded records (real recorded model output run through the normal parser and pipeline) are already in the inbox (approved automatically or in Needs review, depending on the match). Continue the story with them: open, approve, flags, API, verify. Limit: they show the model output, not the live capture.
 3. **Replay for fixture uploads only.** Set `EXTRACTION_MODE=replay` (or rely on the fallback): upload the fixture image files from the laptop instead of a camera photo. Replay matches by explicit scenario, file name stem, exact sha256, then a perceptual hash. A camera photo of a printed page cannot be matched to a recording; a miss fails visibly and never invents values. Limit: only the demo fixtures work.
 4. **Mock mode.** Set `EXTRACTION_MODE=mock` in the Render dashboard and redeploy (about 1 to 3 minutes, plus a cold start). The mock returns canned results by scenario and must be called out as such. Last resort only.
 
