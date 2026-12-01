@@ -200,16 +200,18 @@ describe('POST /api/internal/office/demo-reset: the reset', () => {
     const records = await db.cmrRecord.findMany({ include: { files: true } });
     expect(records).toHaveLength(1);
     const rec = records[0]!;
-    expect(rec.reviewStatus).toBe('NEEDS_REVIEW');
-    expect(rec.decidedBy).toBeNull();
-    expect(rec.decidedAt).toBeNull();
+    // the seeded record goes through the normal decision step (SPEC 24.15): a clean match is approved by the system
+    expect(rec.reviewStatus).toBe('APPROVED');
+    expect(rec.decidedBy).toBe('system');
+    expect(rec.decidedAt).not.toBeNull();
     expect(rec.orderRef).toBe('DSV-RD-2026-100002');
     expect((rec.extraction as { replay?: boolean }).replay).toBe(true);
     expect(rec.files.length).toBeGreaterThan(0);
     const profile = await db.actorProfile.findFirstOrThrow({ where: { label: 'Demo driver' } });
     expect(profile.kind).toBe('field_user');
-    // no approve event: the system never decides (SPEC 24.4)
-    expect(await db.auditEvent.count({ where: { cmrId: rec.id, type: { in: ['approved', 'rejected'] } } })).toBe(0);
+    // one system approval event, never a clerk decision or a rejection
+    expect(await db.auditEvent.count({ where: { cmrId: rec.id, type: 'approved' } })).toBe(1);
+    expect(await db.auditEvent.count({ where: { cmrId: rec.id, type: 'rejected' } })).toBe(0);
 
     // everything else survived
     expect(await db.apiKey.count()).toBeGreaterThanOrEqual(keysBefore);

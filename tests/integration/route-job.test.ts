@@ -42,6 +42,8 @@ process.env.APP_BASE_URL = 'http://localhost:3000';
 process.env.MOCK_LATENCY_MS = '0';
 process.env.EXTRACTION_MODE = 'mock';
 process.env.CONFIRM_THRESHOLD = '0.85';
+// These tests exercise the clerk flow: automatic approval is switched off here (SPEC 24.15 is in auto-approve.test.ts).
+process.env.AUTO_APPROVE_MIN_MATCH = '2';
 const ORIGIN = 'http://localhost:3000';
 
 const db = createPrismaClient(TEST_URL, 10);

@@ -65,6 +65,10 @@ services:
         value: "1500"
       - key: CONFIRM_THRESHOLD
         value: "0.85"
+      # Automatic approval (SPEC 24.15): match confidence of at least this value approves a record
+      # without a clerk. Above 1 (for example "2") switches it off for a demo.
+      - key: AUTO_APPROVE_MIN_MATCH
+        value: "0.8"
       - key: DSV_ORDER_REF_REGEX
         value: DSV-RD-\d{4}-\d{6}
       # Render appends the real client address to x-forwarded-for: trust exactly one hop.

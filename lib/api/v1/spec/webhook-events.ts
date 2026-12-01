@@ -40,16 +40,17 @@ const extras: Record<(typeof FIRING_EVENT_TYPES)[number], z.ZodRawShape> = {
   'cmr.flagged': {
     newFlags: z.array(z.object({ code: z.string(), severity: z.enum(['warn', 'block']) })),
   },
-  'cmr.approved': { decidedBy: z.string(), decidedAt: isoDateTime },
+  // decidedBy is 'office' (a clerk or an API client) or 'system' (automatic approval, SPEC 24.15, with the match score).
+  'cmr.approved': { decidedBy: z.string(), decidedAt: isoDateTime, matchScore: z.number().optional() },
   'cmr.rejected': { decidedBy: z.string(), decidedAt: isoDateTime, reason: z.string() },
 };
 
 const summaries: Record<(typeof FIRING_EVENT_TYPES)[number], string> = {
   'cmr.captured': 'A photo of a paper CMR was received',
   'cmr.extracted': 'The AI reading of a record finished',
-  'cmr.needs_review': 'A record is waiting for a human decision',
+  'cmr.needs_review': 'A record is waiting for a human decision (match below the automatic approval threshold, a hard-stop flag, or reopened)',
   'cmr.flagged': 'New warning or blocking flags appeared on a record',
-  'cmr.approved': 'A record was approved',
+  'cmr.approved': 'A record was approved, by a clerk or automatically by the system (decidedBy)',
   'cmr.rejected': 'A record was rejected',
 };
 

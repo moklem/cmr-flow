@@ -80,6 +80,10 @@ const schema = z
 
     DSV_ORDER_REF_REGEX: z.string().default('DSV-RD-\\d{4}-\\d{6}'),
     CONFIRM_THRESHOLD: num(0.85),
+    // SPEC 24.15: minimum order match confidence (0 to 1) at which the system approves a record
+    // automatically. Default 0.8. A value above 1 (for example 2) switches automatic approval off,
+    // so every record goes to a clerk (demo switch).
+    AUTO_APPROVE_MIN_MATCH: z.preprocess(emptyToUndefined, z.coerce.number().finite().min(0).default(0.8)),
 
     BACKOFFICE_USERS: z.string().default(''),
     SESSION_SECRET: z.preprocess(emptyToUndefined, z.string().optional()),

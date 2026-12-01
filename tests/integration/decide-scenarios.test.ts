@@ -18,6 +18,8 @@ process.env.DATABASE_URL = TEST_URL;
 process.env.MOCK_LATENCY_MS = '0';
 process.env.EXTRACTION_MODE = 'mock';
 process.env.CONFIRM_THRESHOLD = '0.85';
+// These tests exercise the clerk flow: automatic approval is switched off here (SPEC 24.15 is in auto-approve.test.ts).
+process.env.AUTO_APPROVE_MIN_MATCH = '2';
 const db = createPrismaClient(TEST_URL, 10);
 const client = new MockExtractionClient();
 
@@ -73,7 +75,7 @@ afterAll(async () => {
 describe('D-17 scenarios through the real pipeline (mock extraction)', () => {
   let clean: Awaited<ReturnType<typeof run>>;
 
-  it('pod-clean-100002 -> NEEDS_REVIEW (never auto-approved), MATCHED by exact ref, one cmr.needs_review row', async () => {
+  it('pod-clean-100002 -> NEEDS_REVIEW (automatic approval switched off here), MATCHED by exact ref, one cmr.needs_review row', async () => {
     clean = await run('pod-clean-100002', 101);
     const row = clean.row;
     expect(row.reviewStatus).toBe('NEEDS_REVIEW');
@@ -250,25 +252,37 @@ describe('re-evaluation inside the kernel (office edits reuse decideInTx)', () =
     await expectValidChain(base.id);
   });
 
-  it('a legacy record approved by the system (before 2026-11-03) is reverted by the next re-evaluation', async () => {
+  it('a record approved by the system is reopened by an office edit that changes a value (SPEC 24.9, 24.15)', async () => {
     const base = await run('pod-clean-100002', 122);
-    // Simulate the old behaviour: the projection says APPROVED by the system.
+    // Simulate the system approval (the automatic rule is switched off in this file).
     await db.$executeRawUnsafe(
       `UPDATE "CmrRecord" SET "reviewStatus" = 'APPROVED', "decidedBy" = 'system', "decidedAt" = now() WHERE id = '${base.id}'`,
     );
     await reevaluate(base.id, clerk, (d) => {
       d.goods[0]!.packages = { value: 15, confidence: 1, source: 'office' };
     }, 'office_edit');
-    const reverted = await load(base.id);
-    expect(reverted.reviewStatus).toBe('NEEDS_REVIEW');
-    expect(reverted.decidedBy).toBeNull();
-    expect(reverted.decidedAt).toBeNull();
+    const reopened = await load(base.id);
+    expect(reopened.reviewStatus).toBe('NEEDS_REVIEW');
+    expect(reopened.decidedBy).toBeNull();
+    expect(reopened.decidedAt).toBeNull();
     const evs = await eventsOf(base.id);
-    const added = evs.filter((e) => e.type === 'flag_added').at(-1)!;
-    expect(added.payload).toMatchObject({ reason: 'system_approval_reverted' });
-    expect(added.actor).toMatchObject({ kind: 'system' });
+    const ev = evs.filter((e) => e.type === 'reopened').at(-1)!;
+    expect(ev.payload).toMatchObject({ previousDecision: 'APPROVED', previousDecidedBy: 'system' });
     expect(evs.filter((e) => e.type === 'approved')).toHaveLength(0);
     await expectValidChain(base.id);
+  });
+
+  it('a system approval stays when a re-evaluation changes nothing that matters', async () => {
+    const base = await run('pod-clean-100002', 123);
+    // Earlier records of the same order would make the re-evaluation a suspected duplicate (a hard stop).
+    await db.$executeRawUnsafe(`UPDATE "CmrRecord" SET "reviewStatus" = 'REJECTED' WHERE id <> '${base.id}'`);
+    await db.$executeRawUnsafe(
+      `UPDATE "CmrRecord" SET "reviewStatus" = 'APPROVED', "decidedBy" = 'system', "decidedAt" = now() WHERE id = '${base.id}'`,
+    );
+    await reevaluate(base.id, clerk, () => undefined, 'office_edit');
+    const row = await load(base.id);
+    expect(row).toMatchObject({ reviewStatus: 'APPROVED', decidedBy: 'system' });
+    expect((await eventsOf(base.id)).filter((e) => e.type === 'reopened')).toHaveLength(0);
   });
 
   describe('a clerk decision after re-evaluation (SPEC 24.9)', () => {

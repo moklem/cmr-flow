@@ -4,7 +4,8 @@
  * extraction runs through the replay client on the model's recorded raw output and then through the
  * normal parser, validators and order matching. Nothing is invented: a stem without a recording (or
  * without its fixture image) is skipped and reported as missing, and a recording the parser cannot use
- * never becomes a record. Records land in NEEDS_REVIEW and are never approved by the system (SPEC 24.4).
+ * never becomes a record. The normal decision step applies (SPEC 24.15): a record that matches its order with at least the
+ * automatic approval threshold is approved by the system, the others land in NEEDS_REVIEW.
  */
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';

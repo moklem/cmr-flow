@@ -1,10 +1,11 @@
 import { arrivalOrderRef } from '@/lib/arrivals/logic';
-import type { MutateCtx, MutationPlan, ProjectionPatch, VersionReason } from '@/lib/cmr/kernel-types';
+import type { AutoApprovalClaim, MutateCtx, MutationPlan, ProjectionPatch, VersionReason } from '@/lib/cmr/kernel-types';
 import { versionDiff } from '@/lib/cmr/diff';
 import { keyValues } from '@/lib/cmr/fields';
 import { cmrFieldsSchema, type CmrFields } from '@/lib/cmr/schema';
 import { loadIsoCountries } from '@/lib/data/loaders';
 import { env } from '@/lib/env';
+import { decideAutoApproval, hardStopsIn, type MatchBasis } from '@/lib/validation/auto-approve';
 import { calibrateConfidence } from '@/lib/validation/calibrate';
 import { compareWithOrder } from '@/lib/validation/compare';
 import { evaluate } from '@/lib/validation/evaluate';
@@ -28,11 +29,16 @@ import { FLAG_SEVERITY, type Flag, type FlagCode } from '@/lib/validation/types'
  *
  *   validate -> match (or clerk-chosen order) -> compare -> calibrate -> duplicate check -> evaluate
  *
- * Approval is ALWAYS a clerk action (SPEC 24.4): this step never approves. It refreshes flags and
- * match data and leaves the record in NEEDS_REVIEW. A clerk decision is sticky (T-01-43): a REJECT
- * is never touched, and an approval is only kept while the data it covered is unchanged. When a
- * stored field value changes, the order link or match changes, or a blocking flag appears, an
- * APPROVED record is reopened to NEEDS_REVIEW with a `reopened` event and `cmr.needs_review` (SPEC 24.9).
+ * Approval (SPEC 24.15, user decision 2026-12-01). At the FIRST reading of a record (reason
+ * 'extracted') the system approves it when the document matches exactly one DSV order with a match
+ * confidence of at least env AUTO_APPROVE_MIN_MATCH (default 0.8) and no hard-stop flag is set
+ * (lib/validation/auto-approve.ts). The kernel re-checks that rule before it accepts the plan.
+ * Everything else is left in NEEDS_REVIEW for a clerk. An office edit or a manual order link never
+ * approves: a person touched it, a person approves it. A decision is sticky (T-01-43): a REJECT is
+ * never touched, and an approval, by a clerk or by the system, is only kept while the data it
+ * covered is unchanged. When a stored field value changes, the order link or match changes, or a
+ * blocking flag (for a system approval: any hard-stop flag) appears, an APPROVED record is reopened
+ * to NEEDS_REVIEW with a `reopened` event and `cmr.needs_review` (SPEC 24.9).
  */
 
 export type DecideInput = {
@@ -58,6 +64,8 @@ export type DecideOutput = {
   webhooks: { event: string; data: unknown }[];
   flags: Flag[];
   match: MatchResult;
+  /** Set when this decision approves the record by the automatic rule; the caller puts it into the plan. */
+  autoApproval?: AutoApprovalClaim;
 };
 
 const DAY_MS = 86_400_000;
@@ -133,18 +141,26 @@ export async function decideInTx(ctx: MutateCtx, input: DecideInput): Promise<De
   // 3. match
   const manual = input.manualOrderId ? orders.find((o) => o.id === input.manualOrderId) : undefined;
   const hintOrder = hintKey ? orders.find((o) => compact(o.dsvOrderId) === hintKey) : undefined;
-  const match: MatchResult = manual
-    ? {
-        status: 'MATCHED',
-        score: 1,
-        exactRef: false,
-        orderId: manual.id,
-        candidates: [{ orderId: manual.id, dsvOrderId: manual.dsvOrderId, score: 1 }],
-      }
-    : applyArrivalHint(
-        matchOrder(toMatchInput(validated.data), orders, { captureDate: record.capturedAt, refPattern: pattern }),
-        hintOrder,
-      );
+  let match: MatchResult;
+  // Who named the order: the document alone, the arrival's QR link, or a clerk (see MatchBasis).
+  let basis: MatchBasis = 'document';
+  if (manual) {
+    match = {
+      status: 'MATCHED',
+      score: 1,
+      exactRef: false,
+      orderId: manual.id,
+      candidates: [{ orderId: manual.id, dsvOrderId: manual.dsvOrderId, score: 1 }],
+    };
+    basis = 'clerk';
+  } else {
+    const documentMatch = matchOrder(toMatchInput(validated.data), orders, {
+      captureDate: record.capturedAt,
+      refPattern: pattern,
+    });
+    match = applyArrivalHint(documentMatch, hintOrder);
+    if (match !== documentMatch) basis = 'arrival';
+  }
   const chosen = match.orderId ? orders.find((o) => o.id === match.orderId) : undefined;
 
   // 4. compare + calibrate
@@ -191,7 +207,7 @@ export async function decideInTx(ctx: MutateCtx, input: DecideInput): Promise<De
       : null;
   const duplicateOf = byHash?.publicId ?? byOrder?.publicId ?? null;
 
-  // 6. flags (no approval decision: approval is a clerk action)
+  // 6. flags
   const result = evaluate({
     data,
     ruleIssues: validated.issues,
@@ -239,7 +255,17 @@ export async function decideInTx(ctx: MutateCtx, input: DecideInput): Promise<De
     });
   }
 
+  // 7b. automatic approval (SPEC 24.15): only at the first reading, only on a document match.
+  const autoDecision = decideAutoApproval({
+    match,
+    basis,
+    flagCodes: projection.flagCodes ?? [],
+    threshold: env.AUTO_APPROVE_MIN_MATCH,
+  });
+  const autoApprove = input.reason === 'extracted' && record.reviewStatus === 'PROCESSING' && autoDecision.approve;
+
   const webhooks: { event: string; data: unknown }[] = [];
+  let claim: AutoApprovalClaim | undefined;
   const hook = (event: string, status: 'NEEDS_REVIEW') =>
     webhooks.push({
       event,
@@ -253,21 +279,58 @@ export async function decideInTx(ctx: MutateCtx, input: DecideInput): Promise<De
       },
     });
 
-  // A clerk's APPROVAL describes the data and the order link it was given on. When one of those
-  // changes, or a blocking flag shows up, the approval no longer holds (SPEC 24.9): the record goes
-  // back to NEEDS_REVIEW and a clerk approves again. A REJECT stays, and so does an approval that
-  // only gets its flags refreshed (no value changed, same order, no blocking flag).
-  const blockingCodes = (projection.flagCodes ?? []).filter((c) => FLAG_SEVERITY[c as FlagCode] === 'block');
+  // An APPROVAL (a clerk's or the system's) describes the data and the order link it was given on.
+  // When one of those changes, or a blocking flag shows up, the approval no longer holds (SPEC
+  // 24.9): the record goes back to NEEDS_REVIEW and a clerk approves again. For a system approval
+  // every hard-stop flag counts as blocking (SPEC 24.15). A REJECT stays, and so does an approval
+  // that only gets its flags refreshed (no value changed, same order, no blocking flag).
+  const approvedBy = record.reviewStatus === 'APPROVED' ? record.decidedBy : null;
+  const blockingCodes =
+    approvedBy === 'system'
+      ? hardStopsIn(projection.flagCodes ?? [])
+      : (projection.flagCodes ?? []).filter((c) => FLAG_SEVERITY[c as FlagCode] === 'block');
   const reopenReasons: string[] = [];
-  if (record.decidedBy === 'office' && record.reviewStatus === 'APPROVED') {
+  if (approvedBy === 'office' || approvedBy === 'system') {
     if (valuesChanged(ctx.current?.data, input.data)) reopenReasons.push('data_changed');
     if (record.orderId !== match.orderId || record.matchStatus !== match.status) reopenReasons.push('order_changed');
     if (blockingCodes.length > 0) reopenReasons.push('blocking_flag');
   }
   const reopen = reopenReasons.length > 0;
 
-  if (record.decidedBy === 'office' && !reopen) {
-    // Sticky clerk decision: flags and match data refresh, the decision stays.
+  if ((record.decidedBy === 'office' || approvedBy === 'system') && !reopen) {
+    // Sticky decision: flags and match data refresh, the decision stays.
+  } else if (autoApprove) {
+    // SPEC 24.15: the system approves. Same transaction: `approved` event (hash-chained, recorded
+    // under the system actor), projection, cmr.approved. The kernel re-checks the rule.
+    projection.reviewStatus = 'APPROVED';
+    projection.decidedBy = 'system';
+    projection.decidedAt = ctx.now;
+    projection.rejectReason = null;
+    events.push({
+      type: 'approved',
+      payload: {
+        by: 'system',
+        rule: 'match_confidence',
+        matchScore: autoDecision.confidence,
+        threshold: autoDecision.threshold,
+        exactRef: match.exactRef,
+        orderId: match.orderId,
+        flagCodes: projection.flagCodes ?? [],
+      },
+      asSystem: true,
+    });
+    webhooks.push({
+      event: 'cmr.approved',
+      data: {
+        cmrId: record.id,
+        publicId: record.publicId,
+        reviewStatus: 'APPROVED',
+        decidedBy: 'system',
+        decidedAt: ctx.now.toISOString(),
+        matchScore: autoDecision.confidence,
+      },
+    });
+    claim = { rule: 'match_confidence', matchScore: autoDecision.confidence, threshold: autoDecision.threshold };
   } else {
     projection.reviewStatus = 'NEEDS_REVIEW';
     projection.decidedBy = null;
@@ -279,12 +342,13 @@ export async function decideInTx(ctx: MutateCtx, input: DecideInput): Promise<De
           reasons: reopenReasons,
           blockingCodes,
           previousDecision: 'APPROVED',
+          previousDecidedBy: approvedBy,
           previousDecidedAt: record.decidedAt ? record.decidedAt.toISOString() : null,
           trigger: input.reason,
         },
       });
     } else if (record.reviewStatus === 'APPROVED') {
-      // Only legacy records approved by the system before 2026-11-03 get here: revert them.
+      // Only legacy approvals without a decider get here: revert them.
       events.push({
         type: 'flag_added',
         payload: {
@@ -328,5 +392,6 @@ export async function decideInTx(ctx: MutateCtx, input: DecideInput): Promise<De
     webhooks,
     flags: result.flags,
     match,
+    ...(claim ? { autoApproval: claim } : {}),
   };
 }

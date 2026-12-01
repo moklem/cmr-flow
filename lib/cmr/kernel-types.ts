@@ -44,19 +44,35 @@ export type MutateCtx = {
   now: Date;
 };
 
+/**
+ * Claim that a plan approves a record through the automatic approval rule (SPEC 24.15). Only
+ * decideInTx builds it. The kernel does not trust it: it re-checks the rule against the projection
+ * (lib/cmr/auto-approve-guard.ts) before a non-office actor may approve.
+ */
+export type AutoApprovalClaim = {
+  rule: 'match_confidence';
+  /** The match confidence that was tested. */
+  matchScore: number;
+  /** The threshold that was applied (env AUTO_APPROVE_MIN_MATCH). */
+  threshold: number;
+};
+
 /** What a mutation wants to happen. The kernel performs it atomically. */
 export type MutationPlan = {
   version?: { data: unknown; reason: VersionReason };
   /**
    * `asSystem` makes the kernel record that event under the system actor, even when the mutation
    * runs on behalf of a field user (for example the revert of a legacy system approval). It never
-   * lets a non-office actor approve: the kernel guard in mutate() refuses that (SPEC 24.4).
+   * lets a non-office actor approve on its own: the kernel guard in mutate() refuses that unless the
+   * plan carries a valid `autoApproval` claim that passes the automatic approval rule (SPEC 24.15).
    * Only server code builds plans; it is never part of any request body (T-01-44).
    */
   events: { type: string; payload: unknown; asSystem?: true }[];
   projection?: ProjectionPatch;
   webhooks?: { event: string; data: unknown }[];
   jobs?: { queue: QueueName; data: object; options?: SendOptions }[];
+  /** Set only by decideInTx when the plan approves by the automatic rule (SPEC 24.15). */
+  autoApproval?: AutoApprovalClaim;
 };
 
 export type MutateResult = {

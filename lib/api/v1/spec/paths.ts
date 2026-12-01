@@ -36,7 +36,7 @@ export function registerPaths(): void {
     path: '/orders/{dsvOrderId}',
     summary: 'Read an order with its proof-of-delivery status',
     description:
-      '`podStatus` is NONE until a delivery proof (box 24) is captured, CAPTURED while it waits for review and APPROVED once a human approved it. Only APPROVED should trigger invoicing and subcontractor payment.',
+      '`podStatus` is NONE until a delivery proof (box 24) is captured, CAPTURED while it waits for review and APPROVED once a clerk, or the automatic approval rule (order match of at least 0.80, no hard-stop flag), approved it. Only APPROVED should trigger invoicing and subcontractor payment.',
     tags: ['Orders'],
     security: bearer,
     request: { params: orderParamsSchema },

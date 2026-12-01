@@ -40,7 +40,8 @@ export function buildExtractedVersion(wire: Wire, parseStatus: 'ok' | 'partial')
 /**
  * Step 5b: what happens to the record after extraction. Runs INSIDE the mutate callback (same
  * transaction, same eventKey): validators, order match, comparison, duplicate check, flags
- * and the NEEDS_REVIEW projection (approval is always a clerk decision, SPEC 24.4). The model call has already
+ * and the review projection: NEEDS_REVIEW, or APPROVED by the system when the automatic approval
+ * rule holds (SPEC 24.15). The model call has already
  * happened; nothing here does I/O beyond reads through the transaction. The returned data is the calibrated version to write.
  */
 export function decideAfterExtraction(
@@ -214,6 +215,7 @@ export async function runExtraction(cmrId: string, opts: RunExtractionOptions = 
         // cmr.extracted for the first reading, then the decision's own events (needs_review).
         // failExtraction stays needs_review only (D-22).
         webhooks: [{ event: 'cmr.extracted', data: { parseStatus, flags: decision.flags } }, ...decision.webhooks],
+        ...(decision.autoApproval ? { autoApproval: decision.autoApproval } : {}),
       };
     },
     { eventKey: 'extracted:' + cmrId },

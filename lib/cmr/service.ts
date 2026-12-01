@@ -14,7 +14,9 @@ import type { CaptureMoment } from '@/generated/prisma/enums';
 import { Prisma, type PrismaClient } from '@/generated/prisma/client';
 import { ApiError } from '@/lib/api/errors';
 import type { MutateCtx, MutateResult, MutationPlan, ProjectionPatch } from '@/lib/cmr/kernel-types';
+import { autoApprovalViolation } from '@/lib/cmr/auto-approve-guard';
 import { lockOrdersTx, recomputePodStatusTx } from '@/lib/cmr/pod-recompute';
+import { env } from '@/lib/env';
 import { getBoss } from '@/lib/jobs/boss';
 import { QUEUES } from '@/lib/jobs/queues';
 import { storage, type TxClient } from '@/lib/storage';
@@ -443,17 +445,23 @@ export async function mutate(
           throw new Error('a mutation must append at least one event');
         }
 
-        // SPEC 24.4 and 24.11: approval is always an authorised decision. Only an office user or an
-        // authenticated API client (a key issued by the back office, D-13) may move a record to
-        // APPROVED, append an 'approved' event or emit cmr.approved; the system (extraction,
-        // re-evaluation) and field users never can. Nothing has been written yet when this throws.
+        // SPEC 24.4, 24.11 and 24.15: approval is an authorised decision. An office user or an
+        // authenticated API client (a key issued by the back office, D-13) may approve. The system
+        // may approve only through the automatic approval rule, which this re-checks against the
+        // plan itself (auto-approve-guard.ts); field users never can. Nothing has been written yet
+        // when this throws.
         if (actorInput.kind !== 'office_user' && actorInput.kind !== 'api_client') {
           const approves =
             (plan.projection?.reviewStatus === 'APPROVED' && record.reviewStatus !== 'APPROVED') ||
             plan.events.some((e) => e.type === 'approved') ||
             (plan.webhooks ?? []).some((w) => w.event === 'cmr.approved');
           if (approves) {
-            throw new Error('only an office user or an authenticated API client may approve a record (SPEC 24.4 and 24.11)');
+            const why = autoApprovalViolation(plan, actorInput, record, env.AUTO_APPROVE_MIN_MATCH);
+            if (why) {
+              throw new Error(
+                `only an office user or an authenticated API client may approve a record, except through the automatic approval rule (SPEC 24.4, 24.11, 24.15): ${why}`,
+              );
+            }
           }
         }
 
