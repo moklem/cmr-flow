@@ -12,8 +12,8 @@ export type ReviewRecord = { id: string; publicId: string; statusToken: string }
  * Creates a record through the public capture API (mock extraction mode) and waits until the
  * worker has finished the extraction. The mock scenario only picks the canned extraction; the
  * review status itself is decided by the real pipeline, so this helper never writes to the
- * database. Every finished extraction ends in NEEDS_REVIEW (approval is always a clerk action,
- * SPEC 24.4), whatever the scenario: `pod-unsigned-100004` (blocking POD_INCOMPLETE),
+ * database. With automatic approval switched off in the e2e server (AUTO_APPROVE_MIN_MATCH=2, see
+ * playwright.config.ts; SPEC 24.15) every finished extraction ends in NEEDS_REVIEW, whatever the scenario: `pod-unsigned-100004` (blocking POD_INCOMPLETE),
  * `pod-reservations-100008` (warn flags only) or `pod-clean-100002` (no flags).
  */
 export async function createRecordInReview(

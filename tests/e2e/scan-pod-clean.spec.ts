@@ -18,10 +18,12 @@ async function smallTargets(page: Page): Promise<string[]> {
 
 // SPEC section 20, scenario 1 (SPEC 24.4): a clean signed POD photographed through the real UI
 // gets its receipt at once, is read in the background, matched by its printed order reference and
-// then waits in the Needs review queue until a clerk approves it by hand. This is the only spec
+// then waits in the Needs review queue until a clerk approves it by hand. The shared e2e server runs
+// with automatic approval switched off (AUTO_APPROVE_MIN_MATCH=2, playwright.config.ts); the automatic
+// path (SPEC 24.15) is auto-approve.spec.ts, run with `pnpm test:e2e:auto`. This is the only spec
 // that approves a pod-clean-100002 record (a second non-rejected record of the same order and
 // moment would be a DUPLICATE_SUSPECTED); office-review rejects its own clean record at the end.
-test.describe('scan POD: clean, approved by a clerk', () => {
+test.describe('scan POD: clean, approved by a clerk (automatic approval switched off)', () => {
   test('@scenario1 photo, receipt at once, no confirm screen, no extraction data on the phone, clerk approves by hand', async ({
     page,
   }) => {

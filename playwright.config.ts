@@ -3,11 +3,17 @@ import 'dotenv/config';
 import { E2E_API_KEY, E2E_BACKOFFICE_USERS } from './tests/e2e/office-users';
 
 const PORT = 3100;
+// SPEC 24.15: the shared e2e server runs with automatic approval switched off (AUTO_APPROVE_MIN_MATCH=2),
+// because most specs exercise the clerk flow. `pnpm test:e2e:auto` sets E2E_AUTO_APPROVE=1: the server then
+// runs with the default threshold (0.8) and only tests/e2e/auto-approve.spec.ts runs.
+const AUTO_APPROVE = process.env.E2E_AUTO_APPROVE === '1';
 const E2E_DATABASE_URL =
   process.env.E2E_DATABASE_URL ?? 'postgresql://cmr:cmr@localhost:5433/cmr_e2e';
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  testMatch: AUTO_APPROVE ? /auto-approve\.spec\.ts/ : undefined,
+  testIgnore: AUTO_APPROVE ? undefined : /auto-approve\.spec\.ts/,
   globalSetup: './tests/e2e/global-setup.ts',
   // All specs share the one E2E database, so run strictly serially.
   workers: 1,
@@ -69,6 +75,7 @@ export default defineConfig({
       BACKOFFICE_USERS: E2E_BACKOFFICE_USERS,
       SEED_API_KEY: E2E_API_KEY,
       MOCK_LATENCY_MS: '300',
+      AUTO_APPROVE_MIN_MATCH: AUTO_APPROVE ? '0.8' : '2',
       // Offline guard (D-21): e2e never calls OpenRouteService with the developer's real key from .env;
       // an empty value makes the route provider chain use the recorded fixtures only.
       ORS_API_KEY: '',

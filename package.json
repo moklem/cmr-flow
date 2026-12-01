@@ -22,6 +22,7 @@
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:e2e": "playwright test",
+    "test:e2e:auto": "tsx scripts/e2e-auto.ts",
     "eval:extract": "tsx scripts/eval-extraction.ts",
     "eval:gate": "tsx scripts/eval-extraction.ts --gate",
     "record:extraction": "tsx scripts/eval-extraction.ts --record",
