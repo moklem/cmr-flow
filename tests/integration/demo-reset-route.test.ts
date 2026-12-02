@@ -189,7 +189,7 @@ describe('POST /api/internal/office/demo-reset: the reset', () => {
     const body = JSON.parse(text) as { ok: boolean; seeded: string[]; missing: string[]; orders: number };
     expect(Object.keys(body).sort()).toEqual(['missing', 'ok', 'orders', 'seeded']);
     expect(body.ok).toBe(true);
-    expect(body.orders).toBe(10);
+    expect(body.orders).toBe(11);
     // the test set holds one recording: one record is seeded, the rest is reported, never invented
     expect(body.seeded).toEqual(['pod-clean-100002']);
     expect(body.seeded.length + body.missing.length).toBe(list.length);

@@ -7,6 +7,7 @@ import { newToken } from '@/lib/cmr/ids';
 import { createPrismaClient } from '@/lib/db';
 import type { PrismaClient } from '@/generated/prisma/client';
 import { seedOrders } from './seed-data/orders';
+import { pitchOrders } from './seed-data/pitch-orders';
 
 // Idempotent seed (FND-06): upserts only; it never deletes or truncates (the immutability
 // triggers reject it and the history tables must survive a re-seed, RESEARCH Pitfall 4).
@@ -60,7 +61,7 @@ export async function runSeed(
   const now = opts.now ?? new Date();
 
   // 1. orders
-  const orders = seedOrders(now);
+  const orders = [...seedOrders(now), ...pitchOrders(now)];
   for (const o of orders) {
     const { dsvOrderId, ...rest } = o;
     await db.order.upsert({ where: { dsvOrderId }, create: { dsvOrderId, ...rest }, update: rest });

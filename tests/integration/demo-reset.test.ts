@@ -75,7 +75,7 @@ describe('demo reset', () => {
 
     expect(await count('CmrRecord')).toBe(before);
     expect(await db.cmrRecord.findUnique({ where: { id: record.id } })).not.toBeNull();
-    expect(seeded.orders).toBe(10);
+    expect(seeded.orders).toBe(11);
   });
 
   it('removes records, history and queued jobs, keeps orders and capture links, re-enables the triggers', async () => {

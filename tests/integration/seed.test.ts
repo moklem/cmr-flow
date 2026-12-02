@@ -8,6 +8,7 @@ import { createCmr, mutate } from '@/lib/cmr/service';
 import { getBoss } from '@/lib/jobs/boss';
 import { createPrismaClient } from '@/lib/db';
 import { parseBackofficeUsers, runSeed, hashApiKey } from '@/prisma/seed';
+import { PITCH_ORDER_ID } from '@/prisma/seed-data/pitch-orders';
 import { PLATE_PATTERN } from '@/lib/validation/rules';
 import { captureInput, TEST_URL } from './helpers';
 
@@ -27,12 +28,12 @@ afterAll(async () => {
 });
 
 describe('seed (FND-06)', () => {
-  it('is idempotent: running it twice leaves 10 orders, 2 users, 1 key and one Demo dock link', async () => {
+  it('is idempotent: running it twice leaves 11 orders (the ten SPEC §19 orders and the pitch order), 2 users, 1 key and one Demo dock link', async () => {
     const first = await runSeed(db, ENV, { now: NOW });
     const second = await runSeed(db, ENV, { now: NOW });
 
-    expect(first.orders).toBe(10);
-    expect(await db.order.count({ where: { dsvOrderId: { startsWith: 'DSV-RD-2026-' } } })).toBe(10);
+    expect(first.orders).toBe(11);
+    expect(await db.order.count({ where: { dsvOrderId: { startsWith: 'DSV-RD-2026-' } } })).toBe(11);
     expect(await db.officeUser.count()).toBe(2);
     expect(await db.apiKey.count()).toBe(1);
     expect(await db.captureLink.count({ where: { label: 'Demo dock' } })).toBe(1);
@@ -50,7 +51,7 @@ describe('seed (FND-06)', () => {
   it('seeds the SPEC §19 orders with the fixed dates and specials', async () => {
     const orders = await db.order.findMany({ where: { dsvOrderId: { startsWith: 'DSV-RD-2026-' } }, orderBy: { dsvOrderId: 'asc' } });
     expect(orders.map((o) => o.dsvOrderId)).toEqual(
-      Array.from({ length: 10 }, (_, i) => `DSV-RD-2026-1000${String(i + 1).padStart(2, '0')}`),
+      Array.from({ length: 11 }, (_, i) => `DSV-RD-2026-1000${String(i + 1).padStart(2, '0')}`),
     );
     const by = (n: number) => orders.find((o) => o.dsvOrderId === `DSV-RD-2026-1000${String(n).padStart(2, '0')}`)!;
 
@@ -76,6 +77,8 @@ describe('seed (FND-06)', () => {
     for (const o of orders) {
       expect(PLATE_PATTERN.test(o.tractorPlate ?? ''), o.dsvOrderId).toBe(true);
       expect(PLATE_PATTERN.test(o.trailerPlate ?? ''), o.dsvOrderId).toBe(true);
+      // The pitch order is the documented exception to principle 7 (real shipper, quick task 261202-pit).
+      if (o.dsvOrderId === PITCH_ORDER_ID) continue;
       expect((o.sender as { name: string }).name).toMatch(/Test/);
       expect((o.consignee as { name: string }).name).toMatch(/Test/);
     }
