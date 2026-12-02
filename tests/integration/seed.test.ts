@@ -8,7 +8,7 @@ import { createCmr, mutate } from '@/lib/cmr/service';
 import { getBoss } from '@/lib/jobs/boss';
 import { createPrismaClient } from '@/lib/db';
 import { parseBackofficeUsers, runSeed, hashApiKey } from '@/prisma/seed';
-import { PITCH_ORDER_ID } from '@/prisma/seed-data/pitch-orders';
+import { PITCH_LINK_LABEL, PITCH_ORDER_ID } from '@/prisma/seed-data/pitch-orders';
 import { PLATE_PATTERN } from '@/lib/validation/rules';
 import { captureInput, TEST_URL } from './helpers';
 
@@ -82,6 +82,22 @@ describe('seed (FND-06)', () => {
       expect((o.sender as { name: string }).name).toMatch(/Test/);
       expect((o.consignee as { name: string }).name).toMatch(/Test/);
     }
+  });
+
+  it('creates and renews the pitch capture link from PITCH_CAPTURE_TOKEN (and rejects a weak token)', async () => {
+    const token = 'pitchLinkToken0123456789abcdefABCDEF-_xyz';
+    const first = await runSeed(db, { ...ENV, PITCH_CAPTURE_TOKEN: token }, { now: NOW });
+    expect(first.pitchLink?.url).toBe(`https://cmr.example.test/s/${token}`);
+    await db.captureLink.update({ where: { token }, data: { revokedAt: new Date() } });
+    await runSeed(db, { ...ENV, PITCH_CAPTURE_TOKEN: token }, { now: NOW });
+    const link = await db.captureLink.findUniqueOrThrow({ where: { token } });
+    expect(link.label).toBe(PITCH_LINK_LABEL);
+    expect(link.orderHint).toBe(PITCH_ORDER_ID);
+    expect(link.revokedAt).toBeNull();
+    expect(link.expiresAt?.toISOString()).toBe(new Date(NOW.getTime() + 90 * 24 * 60 * 60 * 1000).toISOString());
+    expect(await db.captureLink.count({ where: { label: PITCH_LINK_LABEL } })).toBe(1);
+    await expect(runSeed(db, { ...ENV, PITCH_CAPTURE_TOKEN: 'too-short' }, { now: NOW })).rejects.toThrow(/PITCH_CAPTURE_TOKEN/);
+    expect((await runSeed(db, ENV, { now: NOW })).pitchLink).toBeUndefined();
   });
 
   it('stores scrypt hashes for office users and verifyPassword works (also with ":" in the password)', async () => {

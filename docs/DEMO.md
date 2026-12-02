@@ -62,12 +62,12 @@ The room plays one delivery: 10 crates of non-alcoholic drinks from A.I.R. Disti
 
 **What is mocked, say it on stage.** The instance runs `EXTRACTION_MODE=mock` with `MOCK_FORCE_SCENARIO=pitch-air-distillations`: whatever photo is sent, the "reading" returns the prepared CMR data (no model is called, records show provider `mock`). Matching, flags, the automatic approval, the audit chain and the route check are the real code.
 
-**Render settings** (dashboard, then redeploy; `render.yaml` documents them but the service was created by hand): `EXTRACTION_MODE=mock`, `MOCK_FORCE_SCENARIO=pitch-air-distillations`, `MOCK_LATENCY_MS=800`, `RATE_LIMIT_MULTIPLIER=10`, `DEMO_SEED_RECORDS=false`, `ALLOW_DEMO_RESET=true`.
+**Render settings** (dashboard, then redeploy; `render.yaml` documents them but the service was created by hand): `EXTRACTION_MODE=mock`, `MOCK_FORCE_SCENARIO=pitch-air-distillations`, `MOCK_LATENCY_MS=800`, `RATE_LIMIT_MULTIPLIER=10`, `DEMO_SEED_RECORDS=false`, `PITCH_CAPTURE_TOKEN=<32+ random URL-safe characters, secret>`, `ALLOW_DEMO_RESET=true`.
 
 **Before the run**
 1. Warm the service (`/api/health`, expect `workers: true`, `mode: mock`), then Admin, Demo reset, type `RESET`: the inbox is empty and the order list holds `DSV-RD-2026-100011`.
 2. Print `pitch/cmr-air-distillations.pdf` (A4, box 24 is signed and stamped; the order reference is the dashed sticker in box 18). A few copies, or show it on a screen.
-3. Show the QR code of the **Demo dock capture link** (Admin, Capture QR codes, print or show on the projector). Use this link, not an arrival QR: an arrival pre-links the order but is never approved automatically (SPEC 24.15).
+3. Show the **pitch QR code** (`pitch/qr-delivery-sarajevo.png`, or the A4 sheet `pitch/qr-delivery-sarajevo.pdf`). It is a capture link labelled "Delivery to Sarajevo" with the order hint `DSV-RD-2026-100011`, created by the seed from the secret `PITCH_CAPTURE_TOKEN` (Render environment), so it exists without anyone logging in; Admin, Capture QR codes lists it as well. Not an arrival QR: an arrival pre-links the order but is never approved automatically (SPEC 24.15). The QR file holds the token, so do not publish it beyond the room.
 4. Optional safety net: run `pnpm load:capture -- --url <service> --token <demo dock token> --allow-remote --count 30` the day before, then reset again. It proves the instance takes 30 simultaneous uploads (locally: all accepted in 3.8 s, all processed in about 35 s).
 
 **What the room sees**

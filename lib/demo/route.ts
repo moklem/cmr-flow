@@ -55,6 +55,7 @@ export function defaultDemoResetDeps(): DemoResetDeps {
         SEED_API_KEY: process.env.SEED_API_KEY,
         APP_BASE_URL: env.APP_BASE_URL,
         CAPTURE_LINK_DAYS: process.env.CAPTURE_LINK_DAYS,
+        PITCH_CAPTURE_TOKEN: process.env.PITCH_CAPTURE_TOKEN,
       }),
     seedRecords: async (seed) =>
       env.DEMO_SEED_RECORDS

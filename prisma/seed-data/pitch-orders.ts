@@ -8,6 +8,9 @@ import type { SeedOrder } from './orders';
 
 export const PITCH_ORDER_ID = 'DSV-RD-2026-100011';
 
+/** Label of the pitch capture link: shown on the printed QR sheet and on every record it produces. */
+export const PITCH_LINK_LABEL = 'Delivery to Sarajevo';
+
 /** The driver who acts out the delivery (printed in box 23 of the pitch CMR). */
 export const PITCH_DRIVER_NAME = 'Moritz Klement';
 

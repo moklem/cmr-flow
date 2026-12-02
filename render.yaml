@@ -68,6 +68,9 @@ services:
       - key: MOCK_FORCE_SCENARIO
         value: pitch-air-distillations
       # A room full of phones behind one Wi-Fi IP: 10 times the per-IP limits (uploads 300/min).
+      # Secret token of the pitch capture link (sync: false, typed into the dashboard; never commit it).
+      - key: PITCH_CAPTURE_TOKEN
+        sync: false
       - key: RATE_LIMIT_MULTIPLIER
         value: "10"
       - key: CONFIRM_THRESHOLD

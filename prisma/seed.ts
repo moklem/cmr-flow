@@ -7,7 +7,7 @@ import { newToken } from '@/lib/cmr/ids';
 import { createPrismaClient } from '@/lib/db';
 import type { PrismaClient } from '@/generated/prisma/client';
 import { seedOrders } from './seed-data/orders';
-import { pitchOrders } from './seed-data/pitch-orders';
+import { PITCH_LINK_LABEL, PITCH_ORDER_ID, pitchOrders } from './seed-data/pitch-orders';
 
 // Idempotent seed (FND-06): upserts only; it never deletes or truncates (the immutability
 // triggers reject it and the history tables must survive a re-seed, RESEARCH Pitfall 4).
@@ -19,6 +19,12 @@ export type SeedEnv = {
   APP_BASE_URL?: string;
   /** Lifetime of the Demo dock link in days, renewed on every seed (default 90, D-20). */
   CAPTURE_LINK_DAYS?: string | number;
+  /**
+   * Secret token (32 to 200 URL-safe characters) of the pitch capture link. When set, the seed creates
+   * or renews a link with this exact token, labelled for the pitch delivery, so the QR code can be
+   * printed before anyone logs in (SPEC 24.16). Unset = no pitch link.
+   */
+  PITCH_CAPTURE_TOKEN?: string;
 };
 
 export type SeedResult = {
@@ -27,6 +33,8 @@ export type SeedResult = {
   apiKey: { created: boolean; generatedPlaintext?: string };
   users: { username: string; role: 'clerk' | 'admin'; created: boolean; rehashed: boolean }[];
   captureLink: { token: string; url: string; created: boolean };
+  /** The pitch capture link, when PITCH_CAPTURE_TOKEN is set. */
+  pitchLink?: { url: string };
 };
 
 type Role = 'clerk' | 'admin';
@@ -127,11 +135,25 @@ export async function runSeed(
     link = await db.captureLink.update({ where: { token: link.token }, data: { revokedAt: null, expiresAt: demoExpiry } });
   }
 
+  // 5. pitch capture link (SPEC 24.16): a fixed token from the environment, so the QR code exists before
+  // the first login. Renewed on every seed like the Demo dock, never unlimited.
+  let pitchLink: SeedResult['pitchLink'];
+  const pitchToken = env.PITCH_CAPTURE_TOKEN?.trim();
+  if (pitchToken) {
+    if (!/^[A-Za-z0-9_-]{32,200}$/.test(pitchToken)) {
+      throw new Error('PITCH_CAPTURE_TOKEN must be 32 to 200 characters of A-Z, a-z, 0-9, - and _');
+    }
+    const data = { label: PITCH_LINK_LABEL, orderHint: PITCH_ORDER_ID, revokedAt: null, expiresAt: demoExpiry };
+    await db.captureLink.upsert({ where: { token: pitchToken }, create: { token: pitchToken, ...data }, update: data });
+    pitchLink = { url: `${base}/s/${pitchToken}` };
+  }
+
   return {
     orders: orders.length,
     apiKey,
     users,
     captureLink: { token: link.token, url: `${base}/s/${link.token}`, created: linkCreated },
+    ...(pitchLink ? { pitchLink } : {}),
   };
 }
 
@@ -145,6 +167,7 @@ async function main(): Promise<void> {
       SEED_API_KEY: process.env.SEED_API_KEY,
       APP_BASE_URL: process.env.APP_BASE_URL,
       CAPTURE_LINK_DAYS: process.env.CAPTURE_LINK_DAYS,
+      PITCH_CAPTURE_TOKEN: process.env.PITCH_CAPTURE_TOKEN,
     });
     console.log(`Seeded ${result.orders} orders.`);
     if (result.apiKey.generatedPlaintext) {
@@ -160,6 +183,7 @@ async function main(): Promise<void> {
       console.log(`Office user ${u.username} (${u.role}): ${state}`);
     }
     console.log(`Demo capture link: ${result.captureLink.url}`);
+    if (result.pitchLink) console.log(`Pitch capture link: ${result.pitchLink.url}`);
   } finally {
     await db.$disconnect();
   }
