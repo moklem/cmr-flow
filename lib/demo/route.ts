@@ -56,7 +56,10 @@ export function defaultDemoResetDeps(): DemoResetDeps {
         APP_BASE_URL: env.APP_BASE_URL,
         CAPTURE_LINK_DAYS: process.env.CAPTURE_LINK_DAYS,
       }),
-    seedRecords: async (seed) => seedDemoRecords(await loadDemoRecordList(), { captureLinkToken: seed.captureLink.token }),
+    seedRecords: async (seed) =>
+      env.DEMO_SEED_RECORDS
+        ? seedDemoRecords(await loadDemoRecordList(), { captureLinkToken: seed.captureLink.token })
+        : { seeded: [], missing: [] },
   };
 }
 

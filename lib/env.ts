@@ -50,6 +50,20 @@ const schema = z
     // true = include the upstream error detail in the stored extraction failure (debugging only, never on the public demo).
     EXTRACTION_DEBUG_ERRORS: bool(false),
     MOCK_LATENCY_MS: num(1500),
+    // Pitch switch (quick task 261202-pit). Mock mode only: every upload gets this fixture scenario
+    // (fixtures/cmr-images/<name>.expected.json) whatever image was sent, so a room full of phones all
+    // produce the prepared pitch record. Ignored in live and replay mode. Unset = scenario by file name.
+    MOCK_FORCE_SCENARIO: z.preprocess(
+      emptyToUndefined,
+      z
+        .string()
+        .regex(/^[a-z0-9][a-z0-9_-]{0,79}$/)
+        .optional(),
+    ),
+    // Multiplies the per-IP limits of the capture upload (30/min) and the public lookups (token pages 120,
+    // status poll 300, files 60 per minute). A room full of phones on one Wi-Fi shares one IP, so the
+    // pitch instance raises it (quick task 261202-pit). Default 1 = the limits as documented.
+    RATE_LIMIT_MULTIPLIER: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(100).default(1)),
     // Replay mode (D-07): recorded model answers from fixtures/recordings/<set>/. Set = directory name,
     // default is the sanitised EXTRACTION_MODEL, else 'default'. Letters, digits, dot, underscore, hyphen only.
     EXTRACTION_REPLAY_SET: z.preprocess(
@@ -109,6 +123,9 @@ const schema = z
       z.coerce.number().int().min(1).default(90),
     ),
     ALLOW_DEMO_RESET: bool(false),
+    // false = the demo reset leaves the inbox EMPTY instead of seeding the pre-processed records
+    // (pitch of 2026-12-09, SPEC 24.16). Default true (the normal demo).
+    DEMO_SEED_RECORDS: bool(true),
 
     // Route checker. Absent ORS_API_KEY means the provider chain goes straight to recorded fixtures
     // and countries_only. EU_TRANSIT_OK is SPEC 11.3 rule R3. RULES_STALE_DAYS overrides

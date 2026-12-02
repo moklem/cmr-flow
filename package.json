@@ -28,6 +28,8 @@
     "record:extraction": "tsx scripts/eval-extraction.ts --record",
     "report:latency": "tsx scripts/report-latency.ts",
     "fixtures:make": "tsx scripts/make-fixture-cmrs.ts",
+    "fixtures:pitch": "tsx scripts/make-fixture-cmrs.ts --pitch",
+    "load:capture": "tsx scripts/load-test-capture.ts",
     "tamper:demo": "tsx scripts/tamper-demo.ts",
     "check:model": "tsx scripts/check-model.ts",
     "routes:record": "tsx scripts/record-routes.ts",

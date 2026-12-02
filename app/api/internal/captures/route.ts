@@ -8,6 +8,7 @@ import { attestationWireSchema } from '@/lib/cmr/attestation';
 import { createCmr } from '@/lib/cmr/service';
 import { acceptMockScenario } from '@/lib/extraction';
 import { prisma } from '@/lib/db';
+import { env } from '@/lib/env';
 import { toArrivalMeta } from '@/lib/arrivals/logic';
 import { resolveCaptureCredential } from '@/lib/office/arrivals';
 import { log, summarizeError } from '@/lib/log';
@@ -25,10 +26,10 @@ const MOMENTS: Record<'delivery_pod' | 'pickup' | 'terminal_arrival', CaptureMom
 /** Header that carries the capture link token, so it can be checked before the body is read. */
 const CAPTURE_TOKEN_HEADER = 'x-capture-token';
 
-// 30 uploads per minute per client IP. A phone retries with 5 s, 15 s, 45 s ... backoff, so a real
-// device stays far below this; a flood is answered before anything is read. Without a trusted
-// client address (local dev, tests) there is no IP bucket (lib/api/client-ip.ts).
-const limiter = createRateLimiter({ limit: 30, windowMs: 60_000 });
+// 30 uploads per minute per client IP (times RATE_LIMIT_MULTIPLIER, 1 by default). A phone retries with 5 s, 15 s,
+// 45 s ... backoff, so a real device stays far below this; a flood is answered before anything is
+// read. Without a trusted client address (local dev, tests) there is no IP bucket (lib/api/client-ip.ts).
+const limiter = createRateLimiter({ limit: 30 * env.RATE_LIMIT_MULTIPLIER, windowMs: 60_000 });
 
 const optionalText = (max: number) => z.string().trim().min(1).max(max).optional();
 

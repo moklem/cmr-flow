@@ -63,6 +63,13 @@ services:
         value: auto
       - key: MOCK_LATENCY_MS
         value: "1500"
+      # Pitch of 2026-12-09 (SPEC 24.16): in mock mode every upload returns the prepared pitch CMR
+      # (order DSV-RD-2026-100011) and no model is called. Remove it to get scenario-by-file-name again.
+      - key: MOCK_FORCE_SCENARIO
+        value: pitch-air-distillations
+      # A room full of phones behind one Wi-Fi IP: 10 times the per-IP limits (uploads 300/min).
+      - key: RATE_LIMIT_MULTIPLIER
+        value: "10"
       - key: CONFIRM_THRESHOLD
         value: "0.85"
       # Automatic approval (SPEC 24.15): match confidence of at least this value approves a record
@@ -87,6 +94,10 @@ services:
       # Set this back to "false" after the final presentation on 2026-12-09 and redeploy.
       - key: ALLOW_DEMO_RESET
         value: "true"
+      # Pitch of 2026-12-09: the reset leaves the inbox empty (no pre-processed records); only what the
+      # audience sends appears. Remove it (default true) for the normal demo with the four seeded records.
+      - key: DEMO_SEED_RECORDS
+        value: "false"
       - key: MAIL_FROM
         value: "CMR Flow <onboarding@resend.dev>"
       - key: ORS_API_KEY

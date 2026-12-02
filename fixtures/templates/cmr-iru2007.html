@@ -148,7 +148,7 @@
 
   html += '<div class="row" style="border-bottom:0; height:386px">' +
     cell('width:28%; height:100%', '22', "Signature and stamp of the sender / Unterschrift Absender", sig('senderSignaturePresent', 11)) +
-    cell('width:28%; height:100%', '23', "Signature and stamp of the carrier / Unterschrift Frachtfuehrer", sig('carrierSignaturePresent', 23)) +
+    cell('width:28%; height:100%', '23', "Signature and stamp of the carrier / Unterschrift Frachtfuehrer", (val('carrierSignerName') ? '<div class="typed" style="font-size:18px;margin-top:4px">' + esc(val('carrierSignerName')) + '</div>' : '') + sig('carrierSignaturePresent', 23)) +
     cell('width:44%; height:100%', '24', "Goods received / Gut empfangen. Place, date, times, reservations, signature and stamp of the consignee",
       '<div style="display:flex;gap:18px"><div><div class="lab">Place</div>' + txt('consigneeReceiptPlace') + '</div><div><div class="lab">Date</div>' + txt('consigneeReceiptDate') + '</div><div><div class="lab">Times</div>' + txt('consigneeArrivalTime') + '</div></div>' +
       (val('consigneeReservationsText') ? '<div class="lab" style="margin-top:6px">Reservations</div><div class="hw" style="font-size:30px">' + esc(val('consigneeReservationsText')) + '</div>' : '') +

@@ -1,0 +1,134 @@
+{
+  "referenceDate": "2026-12-02",
+  "documentType": "cmr",
+  "handwritten": [
+    "consigneeReceiptPlace",
+    "consigneeReceiptDate",
+    "consigneeArrivalTime",
+    "consigneeReservationsText",
+    "carrierReservationsText",
+    "consigneeSignaturePresent",
+    "consigneeStampPresent",
+    "consigneeReservationsPresent",
+    "carrierReservationsPresent"
+  ],
+  "wire": {
+    "senderName": "A.I.R. Distillations",
+    "senderAddress": "HtweeO, Adolf Greinerstraat 12",
+    "senderPostcode": "2660",
+    "senderCity": "Antwerpen",
+    "senderCountry": "BE",
+    "consigneeName": {
+      "v": "Restoran Dva Jasmina d.o.o.",
+      "c": 0.95
+    },
+    "consigneeAddress": "Ferhadija 10",
+    "consigneePostcode": "71000",
+    "consigneeCity": "Sarajevo",
+    "consigneeCountry": "BA",
+    "carrierName": "Moritz GmbH & Co. KG",
+    "carrierAddress": "Industriestrasse 1",
+    "carrierPostcode": "80331",
+    "carrierCity": "München",
+    "carrierCountry": "DE",
+    "takingOverAddress": null,
+    "takingOverPostcode": "2660",
+    "takingOverCity": "Antwerpen",
+    "takingOverCountry": "BE",
+    "takingOverDate": "2026-12-01",
+    "takingOverArrivalTime": null,
+    "takingOverDepartureTime": null,
+    "deliveryAddress": "Ferhadija 10",
+    "deliveryPostcode": "71000",
+    "deliveryCity": {
+      "v": "Sarajevo",
+      "c": 0.95
+    },
+    "deliveryCountry": {
+      "v": "BA",
+      "c": 0.96
+    },
+    "deliveryOpeningHours": null,
+    "establishedPlace": "Antwerpen",
+    "establishedDate": "2026-12-01",
+    "senderInstructions": null,
+    "documentsHandedOver": [
+      "delivery note"
+    ],
+    "agreements": null,
+    "paymentsPayer": "sender",
+    "paymentsText": "Carriage paid",
+    "codAmount": null,
+    "codCurrency": null,
+    "tractorPlate": "M-MK 1011",
+    "trailerPlate": "M-MK 2011",
+    "customsDocNo": null,
+    "dsvOrderRef": {
+      "v": "DSV-RD-2026-100011",
+      "c": 0.93
+    },
+    "carrierReservationsPresent": {
+      "v": false,
+      "c": 0.9
+    },
+    "carrierReservationsText": null,
+    "carrierReservationsCountersigned": null,
+    "consigneeReservationsPresent": {
+      "v": false,
+      "c": 0.9
+    },
+    "consigneeReservationsText": null,
+    "consigneeReservationsTextEn": null,
+    "senderSignaturePresent": {
+      "v": true,
+      "c": 0.92
+    },
+    "senderStampPresent": null,
+    "senderSignerName": null,
+    "senderSignedAt": "2026-12-01",
+    "carrierSignaturePresent": {
+      "v": true,
+      "c": 0.92
+    },
+    "carrierStampPresent": null,
+    "carrierSignerName": "Moritz Klement",
+    "carrierSignedAt": "2026-12-01",
+    "consigneeSignaturePresent": {
+      "v": true,
+      "c": 0.9
+    },
+    "consigneeStampPresent": {
+      "v": true,
+      "c": 0.88
+    },
+    "consigneeSignerName": null,
+    "consigneeSignedAt": null,
+    "consigneeReceiptPlace": "Sarajevo",
+    "consigneeReceiptDate": {
+      "v": "2026-12-02",
+      "c": 0.9
+    },
+    "consigneeArrivalTime": "12:15",
+    "consigneeDepartureTime": null,
+    "documentType": "cmr",
+    "formLayout": "IRU2007",
+    "cmrPrintedNumber": "AIR-0011",
+    "languageDetected": "en",
+    "documentTypeConfidence": 0.97,
+    "goods": [
+      {
+        "marks": "AIR 1-10",
+        "packages": 10,
+        "packing": "crates",
+        "nature": "Non-alcoholic drinks (bottled botanical distillates)",
+        "grossWeightText": "150 kg",
+        "grossWeightKg": 150,
+        "volumeM3": 0.6,
+        "unNumber": null,
+        "adrClass": null
+      }
+    ],
+    "goodsConfidence": 0.92,
+    "pageNotes": []
+  }
+}

@@ -10,6 +10,11 @@ import { TOOL_NAME } from '@/lib/extraction/prompt';
 // fixtures/cmr-images/<stem>.expected.json, so the very same parser runs in mock and live mode.
 
 export const FIXTURE_DIR = path.join(process.cwd(), 'fixtures', 'cmr-images');
+/**
+ * Pitch scenarios (MOCK_FORCE_SCENARIO) live apart from the eval fixtures: they name a real company, so
+ * they must never be picked up by `pnpm eval:extract`, which sends fixture images to a (free) model.
+ */
+export const PITCH_FIXTURE_DIR = path.join(process.cwd(), 'fixtures', 'pitch');
 export const GENERIC_SCENARIO = 'generic';
 
 /** Scenario names come from the client, so they may only be plain stems (no path characters). */
@@ -83,15 +88,25 @@ export class MockExtractionClient implements ExtractionClient {
 
   async extract(req: ExtractionRequest): Promise<ExtractionResponse> {
     const started = Date.now();
-    const stem = await resolveScenario(req);
+    // MOCK_FORCE_SCENARIO (pitch): the same prepared record for every upload, whatever the image shows.
+    // The fixture must exist; a typo fails loudly below instead of silently falling back to "generic".
+    const stem = env.MOCK_FORCE_SCENARIO ?? (await resolveScenario(req));
     await sleep(env.MOCK_LATENCY_MS, req.signal);
 
-    const verbatim = await readJson(path.join(FIXTURE_DIR, `${stem}.mock.json`));
+    const dirs = env.MOCK_FORCE_SCENARIO ? [PITCH_FIXTURE_DIR, FIXTURE_DIR] : [FIXTURE_DIR];
+    const find = async (suffix: string): Promise<unknown | null> => {
+      for (const dir of dirs) {
+        const found = await readJson(path.join(dir, `${stem}.${suffix}.json`));
+        if (found !== null) return found;
+      }
+      return null;
+    };
+    const verbatim = await find('mock');
     let raw: unknown;
     if (verbatim !== null) {
       raw = verbatim;
     } else {
-      const expected = (await readJson(path.join(FIXTURE_DIR, `${stem}.expected.json`))) as {
+      const expected = (await find('expected')) as {
         wire: unknown;
       } | null;
       if (!expected) throw new Error(`mock fixture for scenario "${stem}" is missing`);

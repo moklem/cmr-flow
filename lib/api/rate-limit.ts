@@ -4,6 +4,7 @@
 
 import { ApiError } from '@/lib/api/errors';
 import { clientIp } from '@/lib/api/client-ip';
+import { env } from '@/lib/env';
 
 export type RateLimitResult = { allowed: boolean; retryAfterSeconds: number };
 
@@ -70,16 +71,23 @@ const PUBLIC_WINDOW_MS = 60_000;
 
 export type PublicLookupBucket = 'lookup' | 'status' | 'file';
 
-export function createPublicLimiters(now?: () => number): Record<PublicLookupBucket, RateLimiter> {
+/** `multiplier` scales every bucket (RATE_LIMIT_MULTIPLIER, for a pitch room behind one IP); default 1. */
+export function createPublicLimiters(now?: () => number, multiplier = 1): Record<PublicLookupBucket, RateLimiter> {
   const opts = { windowMs: PUBLIC_WINDOW_MS, ...(now ? { now } : {}) };
   return {
-    lookup: createRateLimiter({ limit: PUBLIC_LOOKUP_LIMIT, ...opts }),
-    status: createRateLimiter({ limit: PUBLIC_STATUS_LIMIT, ...opts }),
-    file: createRateLimiter({ limit: PUBLIC_FILE_LIMIT, ...opts }),
+    lookup: createRateLimiter({ limit: PUBLIC_LOOKUP_LIMIT * multiplier, ...opts }),
+    status: createRateLimiter({ limit: PUBLIC_STATUS_LIMIT * multiplier, ...opts }),
+    file: createRateLimiter({ limit: PUBLIC_FILE_LIMIT * multiplier, ...opts }),
   };
 }
 
-const publicLimiters = createPublicLimiters();
+let publicLimiters: Record<PublicLookupBucket, RateLimiter> | undefined;
+
+/** The process-wide limiters, created on first use so the environment is only read at runtime. */
+function getPublicLimiters(): Record<PublicLookupBucket, RateLimiter> {
+  publicLimiters ??= createPublicLimiters(undefined, env.RATE_LIMIT_MULTIPLIER);
+  return publicLimiters;
+}
 
 /**
  * Counts one public lookup against the client IP's budget of this bucket and throws
@@ -90,7 +98,7 @@ const publicLimiters = createPublicLimiters();
 export function enforcePublicLookupLimit(
   request: Request,
   bucket: PublicLookupBucket,
-  limiters: Record<PublicLookupBucket, RateLimiter> = publicLimiters,
+  limiters: Record<PublicLookupBucket, RateLimiter> = getPublicLimiters(),
   /** Trusted proxy hops; default env.TRUSTED_PROXY_HOPS. Tests pass it so no environment is needed. */
   hops?: number,
 ): void {

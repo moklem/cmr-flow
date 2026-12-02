@@ -13,6 +13,11 @@
  * sent to a model (docs/PRIVACY.md).
  *
  *   pnpm fixtures:make
+ *
+ * Pitch mode (quick task 261202-pit): `pnpm fixtures:pitch` renders ONLY the printable pitch CMR
+ * (pitch/cmr-air-distillations.png and .pdf, clean, no noise) and the mock data
+ * fixtures/pitch/pitch-air-distillations.expected.json for MOCK_FORCE_SCENARIO. It does not touch the
+ * eval fixtures above: the pitch CMR names a real company, so it stays out of fixtures/cmr-images.
  */
 import 'dotenv/config';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -25,6 +30,7 @@ import { toWire, type Wire } from '@/lib/cmr/wire';
 import { resolveDateTokens } from '@/lib/extraction/dates';
 import { TOOL_NAME } from '@/lib/extraction/prompt';
 import { seedOrders, type SeedOrder } from '@/prisma/seed-data/orders';
+import { PITCH_DRIVER_NAME, PITCH_ORDER_ID, pitchOrders } from '@/prisma/seed-data/pitch-orders';
 
 const REFERENCE_DATE = '2026-11-02';
 const REF_NOW = new Date(`${REFERENCE_DATE}T10:00:00Z`);
@@ -333,7 +339,76 @@ async function degrade(png: Buffer, s: Scenario): Promise<Buffer> {
     .toBuffer();
 }
 
+
+// --- pitch CMR (quick task 261202-pit) ---------------------------------------------------------
+
+const PITCH_STEM = 'pitch-air-distillations';
+/** Absolute dates on purpose: the paper and the extracted record show the same days (window is -120..+7 days of capture). */
+const PITCH_PICKUP = '2026-12-01';
+const PITCH_DELIVERY = '2026-12-02';
+
+function pitchWire(): Wire {
+  const o = pitchOrders(REF_NOW).find((x) => x.dsvOrderId === PITCH_ORDER_ID);
+  if (!o) throw new Error('pitch order missing');
+  return {
+    ...podWire(o),
+    cmrPrintedNumber: 'AIR-0011',
+    takingOverDate: PITCH_PICKUP,
+    establishedDate: PITCH_PICKUP,
+    senderSignedAt: PITCH_PICKUP,
+    carrierSignedAt: PITCH_PICKUP,
+    carrierSignerName: PITCH_DRIVER_NAME,
+    consigneeReceiptDate: key(PITCH_DELIVERY, 0.9),
+    consigneeArrivalTime: '12:15',
+  };
+}
+
+async function renderPitch(): Promise<void> {
+  const wire = pitchWire();
+  const outDir = path.resolve('fixtures', 'pitch');
+  const printDir = path.resolve('pitch');
+  await mkdir(outDir, { recursive: true });
+  await mkdir(printDir, { recursive: true });
+
+  const expected = { referenceDate: PITCH_DELIVERY, documentType: 'cmr', handwritten: HANDWRITTEN, wire };
+  await writeFile(path.join(outDir, `${PITCH_STEM}.expected.json`), JSON.stringify(expected, null, 2) + '\n');
+
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 2 });
+    const page = await context.newPage();
+    await page.addInitScript(
+      (data) => {
+        (window as unknown as { __DATA__: unknown }).__DATA__ = data;
+      },
+      { wire, layout: 'IRU2007', hw: HANDWRITTEN },
+    );
+    await page.goto(pathToFileURL(path.join(TEMPLATES, 'cmr-iru2007.html')).href);
+    await page.evaluate(() => document.fonts.ready);
+    const png = await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: WIDTH, height: HEIGHT } });
+    await writeFile(path.join(printDir, 'cmr-air-distillations.png'), png);
+
+    // A4 PDF for printing: the page image fills the sheet (Chromium prints it, no PDF library needed).
+    const sheet = await context.newPage();
+    await sheet.setContent(
+      `<style>@page{size:A4;margin:0}html,body{margin:0}img{display:block;width:210mm;height:297mm}</style>` +
+        `<img src="data:image/png;base64,${png.toString('base64')}">`,
+    );
+    await writeFile(
+      path.join(printDir, 'cmr-air-distillations.pdf'),
+      await sheet.pdf({ format: 'A4', printBackground: true, margin: { top: '0', right: '0', bottom: '0', left: '0' } }),
+    );
+  } finally {
+    await browser.close();
+  }
+  console.log(`wrote fixtures/pitch/${PITCH_STEM}.expected.json, pitch/cmr-air-distillations.png and .pdf`);
+}
+
 async function main(): Promise<void> {
+  if (process.argv.includes('--pitch')) {
+    await renderPitch();
+    return;
+  }
   await mkdir(OUT, { recursive: true });
   const browser = await chromium.launch();
   try {
