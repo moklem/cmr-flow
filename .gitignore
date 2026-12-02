@@ -13,3 +13,6 @@ tests/e2e/.state.json
 fixtures/eval-report.json
 phone-photos-incoming/
 .eval-ledger.json
+
+# Pitch QR codes hold the secret capture token (scripts/make-pitch-qr.ts)
+pitch/qr-*
