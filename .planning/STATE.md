@@ -138,6 +138,7 @@ Items acknowledged and carried forward from previous milestone close:
 | 261104-j72 | Driver contact after Send: email or phone, typed twice, saved once, changeable, office sees it | 2026-11-04 | c72584d | [261104-j72-driver-contact-banner-after-send-email-o](./quick/261104-j72-driver-contact-banner-after-send-email-o/) |
 | 261110-q7a | Arrival at terminal: individual QR code per truck visit (driver page /a/<token>, Arrivals page, POST /api/v1/arrivals, order pre-linked) | 2026-11-10 | bb3119c | [261110-q7a-arrival-at-terminal-qr-workflow](./quick/261110-q7a-arrival-at-terminal-qr-workflow/) |
 | 261201-aa1 | Automatic approval at an order match of at least 0.80 (AUTO_APPROVE_MIN_MATCH), hard stops go to a clerk (SPEC 24.15) | 2026-12-01 | 1b7d527 | [261201-aa1-auto-approve-at-80-percent-order-match](./quick/261201-aa1-auto-approve-at-80-percent-order-match/) |
+| 261202-pit | Pitch delivery A.I.R. Distillations to Sarajevo: order 100011, forced mock scenario, printable CMR, rate limit multiplier, empty-inbox reset, load test (SPEC 24.16) | 2026-12-02 | 0052c6a | [261202-pit-pitch-air-distillations-demo](./quick/261202-pit-pitch-air-distillations-demo/) |
 
 ## Session Continuity
 

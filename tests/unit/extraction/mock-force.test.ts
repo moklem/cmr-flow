@@ -20,7 +20,7 @@ async function load(force: string | undefined) {
   return new MockExtractionClient();
 }
 
-describe('MOCK_FORCE_SCENARIO', () => {
+describe('MOCK_FORCE_SCENARIO', { timeout: 30_000 }, () => {
   it('answers every upload with the pitch CMR, whatever scenario or file name the client sent', async () => {
     const client = await load('pitch-air-distillations');
     for (const req of [

@@ -56,6 +56,27 @@ Say: the result is advisory. The rules are data files with a checked-on date and
 
 Say: scanning is a verified digital copy of the paper CMR. The next step is Module A, creating the digital CMR (eCMR-ready) from the DSV order, which is not built yet.
 
+## Pitch-day act-out: the A.I.R. Distillations delivery (dry run 2026-12-03, pitch 2026-12-09)
+
+The room plays one delivery: 10 crates of non-alcoholic drinks from A.I.R. Distillations (Antwerpen) to a restaurant in Sarajevo, driver Moritz Klement of Moritz GmbH & Co. KG (order `DSV-RD-2026-100011`, SPEC 24.16). Everybody scans the same capture-link QR code and sends a photo of the printed CMR at the same time.
+
+**What is mocked, say it on stage.** The instance runs `EXTRACTION_MODE=mock` with `MOCK_FORCE_SCENARIO=pitch-air-distillations`: whatever photo is sent, the "reading" returns the prepared CMR data (no model is called, records show provider `mock`). Matching, flags, the automatic approval, the audit chain and the route check are the real code.
+
+**Render settings** (dashboard, then redeploy; `render.yaml` documents them but the service was created by hand): `EXTRACTION_MODE=mock`, `MOCK_FORCE_SCENARIO=pitch-air-distillations`, `MOCK_LATENCY_MS=800`, `RATE_LIMIT_MULTIPLIER=10`, `DEMO_SEED_RECORDS=false`, `ALLOW_DEMO_RESET=true`.
+
+**Before the run**
+1. Warm the service (`/api/health`, expect `workers: true`, `mode: mock`), then Admin, Demo reset, type `RESET`: the inbox is empty and the order list holds `DSV-RD-2026-100011`.
+2. Print `pitch/cmr-air-distillations.pdf` (A4, box 24 is signed and stamped; the order reference is the dashed sticker in box 18). A few copies, or show it on a screen.
+3. Show the QR code of the **Demo dock capture link** (Admin, Capture QR codes, print or show on the projector). Use this link, not an arrival QR: an arrival pre-links the order but is never approved automatically (SPEC 24.15).
+4. Optional safety net: run `pnpm load:capture -- --url <service> --token <demo dock token> --allow-remote --count 30` the day before, then reset again. It proves the instance takes 30 simultaneous uploads (locally: all accepted in 3.8 s, all processed in about 35 s).
+
+**What the room sees**
+- Phones: scan, take a picture of the printed CMR, tick, send, receipt.
+- Back office (Records, refresh): records appear for order `DSV-RD-2026-100011`, consignee in Sarajevo. The earliest clean record is **approved automatically** (match 100 %). Every further record for the same order and moment is flagged **Possible duplicate** and waits for a clerk: in a burst a few early ones can be approved. That is the duplicate check working, say so; approve or reject a few by hand, the audit trail follows.
+- Route tab: the trip Antwerpen to Sarajevo says **print required**, because Bosnia and Herzegovina is not a party to the e-CMR Protocol in the dated rules file (advisory).
+
+**If many phones fail:** a 429 or an error on the phone means the per-IP limits (everyone behind one Wi-Fi shares an IP); the phone queue retries on its own. Raise `RATE_LIMIT_MULTIPLIER`. After the pitch set `ALLOW_DEMO_RESET` back to `false`.
+
 ## What we say honestly
 
 - The model is a free OpenRouter model (`<locked model slug, see docs/EVAL.md>`). Free endpoints may log prompts, therefore only invented documents are ever sent. It can be slow and it makes mistakes; that is why a clerk still decides every record that matches its order below 80 % or carries a hard-stop flag (SPEC 24.15).

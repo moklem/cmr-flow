@@ -30,7 +30,7 @@ Context: DSV (Danish logistics group) runs an asset-light road model. Transport 
 4. **Rules are data.** e-CMR party lists, EU members and route rules live in `data/*.json` with `checkedOn` dates and sources. Do not hard-code countries in logic.
 5. **Be honest about legal status.** Call a scanned paper CMR a **"verified digital copy"**. Call the Module A output a **"digital CMR (eCMR-ready)"**. Never label anything a legally equivalent eCMR or a certified eFTI platform. Route checker output is **advisory**.
 6. **Mobile-first, harsh conditions.** Old Android and iOS Safari, sunlight, gloves, bad signal. Touch targets ≥ 48 px, high contrast, offline capture queue.
-7. **No real personal data in the repo.** Fixtures and seeds use invented companies, people and plates.
+7. **No real personal data in the repo.** Fixtures and seeds use invented companies, people and plates. **One documented exception (user decision 2026-12-02, SPEC 24.16):** the pitch order `DSV-RD-2026-100011` names the real shipper A.I.R. Distillations (public business address) and the acting driver Moritz Klement (a team member); its consignee, plates and goods are invented. These files never go to a model: they live in `prisma/seed-data/pitch-orders.ts` and `fixtures/pitch/`, not in `fixtures/cmr-images/`.
 
 ## Domain cheat-sheet
 - A CMR has 24 boxes (IRU 2007 model). **Box numbers differ between form layouts** (IRU 2007 vs. the older 24-box template, where reservations are box 18, not box 8). Internally, map fields **by meaning and Convention article**, not by printed number. See SPEC §8.

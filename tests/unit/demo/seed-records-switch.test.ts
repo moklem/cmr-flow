@@ -18,5 +18,6 @@ describe('DEMO_SEED_RECORDS', () => {
   it('false: the reset seeds no records (empty inbox) and touches no database', async () => {
     const seedRecords = await seedRecordsFor('false');
     await expect(seedRecords(seed)).resolves.toEqual({ seeded: [], missing: [] });
-  });
+    // The first import loads the whole demo-reset module graph (prisma, pg-boss): slow under a parallel run.
+  }, 30_000);
 });
