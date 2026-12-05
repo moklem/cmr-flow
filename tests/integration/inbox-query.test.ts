@@ -95,13 +95,15 @@ describe('inbox query (FR-O-02)', () => {
     expect(paper.rows).toHaveLength(4);
   });
 
-  it('free text matches receipt number, order reference and consignee, case-insensitively', async () => {
+  it('free text matches receipt number, order reference, consignee and city, case-insensitively', async () => {
     const byConsignee = await queryInbox(parseInboxFilters({ status: 'ALL', q: `${tag.toLowerCase()} alpha` }), db);
     expect(byConsignee.rows.map((r) => r.id)).toEqual([ids.review!.id]);
     const byOrder = await queryInbox(parseInboxFilters({ status: 'ALL', q: 'dsv-rd-2026-100002' }), db);
     expect(byOrder.rows.map((r) => r.id)).toContain(ids.approved!.id);
     const byReceipt = await queryInbox(parseInboxFilters({ status: 'ALL', q: ids.review2!.publicId }), db);
     expect(byReceipt.rows.map((r) => r.id)).toEqual([ids.review2!.id]);
+    const byCity = await queryInbox(parseInboxFilters({ status: 'ALL', q: 'POZNAŃ', take: '200' }), db);
+    expect(byCity.rows.map((r) => r.id)).toContain(ids.review!.id);
   });
 
   it('date range is inclusive of the end day', async () => {
@@ -154,17 +156,10 @@ describe('inbox query (FR-O-02)', () => {
     expect(rows.length).toBeGreaterThan(0);
     for (const r of rows) {
       expect(Object.keys(r).sort()).toEqual(
-        ['captureMoment', 'consigneeName', 'createdAt', 'decidedBy', 'deliveryCity', 'flagCodes', 'id', 'matchScore', 'noFlags', 'orderRef', 'origin', 'publicId', 'reviewStatus', 'routeVerdict'].sort(),
+        ['captureMoment', 'consigneeName', 'createdAt', 'decidedBy', 'deliveryCity', 'flagCodes', 'id', 'matchScore', 'noFlags', 'orderRef', 'origin', 'publicId', 'reviewStatus'].sort(),
       );
       expect(r).not.toHaveProperty('extraction');
     }
   });
 
-  it('rows carry the stored routeVerdict column, null when no check ran (D-07)', async () => {
-    await db.cmrRecord.update({ where: { id: ids.review!.id }, data: { routeVerdict: 'PRINT_REQUIRED' } });
-    const { rows } = await queryInbox(parseInboxFilters({ status: 'ALL', q: tag }), db);
-    const byId = Object.fromEntries(rows.map((r) => [r.id, r.routeVerdict]));
-    expect(byId[ids.review!.id]).toBe('PRINT_REQUIRED');
-    expect(byId[ids.review2!.id]).toBeNull();
-  });
 });

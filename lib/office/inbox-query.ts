@@ -73,8 +73,6 @@ const INBOX_SELECT = {
   decidedBy: true,
   matchScore: true,
   flagCodes: true,
-  // Stored verdict column (not the routeCheck JSON), for the route chip (D-07).
-  routeVerdict: true,
   // For the non-binding "No flags" hint only.
   pipelineState: true,
 } satisfies Prisma.CmrRecordSelect;
@@ -108,6 +106,7 @@ function buildWhere(f: InboxFilters): Prisma.CmrRecordWhereInput {
       { publicId: { contains: f.q, mode: 'insensitive' } },
       { orderRef: { contains: f.q, mode: 'insensitive' } },
       { consigneeName: { contains: f.q, mode: 'insensitive' } },
+      { deliveryCity: { contains: f.q, mode: 'insensitive' } },
     ];
   }
   return where;

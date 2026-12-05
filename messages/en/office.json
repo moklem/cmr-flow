@@ -42,7 +42,7 @@
     "from": "From",
     "to": "To",
     "searchLabel": "Search",
-    "searchPlaceholder": "Search receipt, order, consignee",
+    "searchPlaceholder": "Search receipt, order, consignee, city",
     "clear": "Clear filters",
     "noFlagsHint": "No flags, ready to check",
     "emptyHeading": "No records need review",

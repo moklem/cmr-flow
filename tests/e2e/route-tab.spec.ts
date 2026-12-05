@@ -126,12 +126,6 @@ test.describe('route check tab', () => {
     await expect(page.getByTestId('audit-row').filter({ hasText: 'Transit countries overridden' }).first()).toBeVisible();
     await expect(page.getByTestId('audit-row').filter({ hasText: 'Route checked' }).first()).toBeVisible();
 
-    // The inbox shows the verdict chips of both records.
-    await page.goto('/inbox?status=ALL');
-    const rowA = page.getByTestId('inbox-row').filter({ has: page.getByRole('link', { name: recA.publicId }) });
-    const rowB = page.getByTestId('inbox-row').filter({ has: page.getByRole('link', { name: recB.publicId }) });
-    await expect(rowA.getByTestId('route-chip')).toHaveText('Print required');
-    await expect(rowB.getByTestId('route-chip')).toHaveText('Digital OK');
 
     // German: the advisory sentence and tab name follow the viewer's language.
     await page.context().addCookies([{ name: 'NEXT_LOCALE', value: 'de', url: ORIGIN }]);

@@ -42,7 +42,7 @@
     "from": "Von",
     "to": "Bis",
     "searchLabel": "Suche",
-    "searchPlaceholder": "Beleg, Auftrag, Empfänger suchen",
+    "searchPlaceholder": "Beleg, Auftrag, Empfänger, Ort suchen",
     "clear": "Filter zurücksetzen",
     "noFlagsHint": "Keine Hinweise, bereit zur Prüfung",
     "emptyHeading": "Keine Datensätze zu prüfen",
