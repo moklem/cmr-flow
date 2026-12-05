@@ -62,13 +62,15 @@ The room plays one delivery: 10 crates of non-alcoholic drinks from A.I.R. Disti
 
 **What is mocked, say it on stage.** The instance runs `EXTRACTION_MODE=mock` with `MOCK_FORCE_SCENARIO=pitch-air-distillations`: whatever photo is sent, the "reading" returns the prepared CMR data (no model is called, records show provider `mock`). Matching, flags, the automatic approval, the audit chain and the route check are the real code.
 
-**Render settings** (dashboard, then redeploy; `render.yaml` documents them but the service was created by hand): `EXTRACTION_MODE=mock`, `MOCK_FORCE_SCENARIO=pitch-air-distillations`, `MOCK_LATENCY_MS=800`, `RATE_LIMIT_MULTIPLIER=10`, `DEMO_SEED_RECORDS=false`, `PITCH_CAPTURE_TOKEN=<32+ random URL-safe characters, secret>`, `ALLOW_DEMO_RESET=true`.
+**Render settings** (dashboard, then redeploy; `render.yaml` documents them but the service was created by hand): `EXTRACTION_MODE=mock`, `MOCK_FORCE_SCENARIO=pitch-air-distillations`, `MOCK_LATENCY_MS=800`, `RATE_LIMIT_MULTIPLIER=10`, `DEMO_SEED_RECORDS=false`, `DEMO_ARCHIVE_RECORDS=true`, `PITCH_CAPTURE_TOKEN=<32+ random URL-safe characters, secret>`, `ALLOW_DEMO_RESET=true`.
 
 **Before the run**
-1. Warm the service (`/api/health`, expect `workers: true`, `mode: mock`), then Admin, Demo reset, type `RESET`: the inbox is empty and the order list holds `DSV-RD-2026-100011`.
+1. Warm the service (`/api/health`, expect `workers: true`, `mode: mock`), then Admin, Demo reset, type `RESET` (takes about half a minute): the records list holds the 16 archive records of the past four weeks (SPEC 24.17) and the order list holds `DSV-RD-2026-100011`. The review queue shows the 3 open ones; Status "All" shows all 16.
 2. Print `pitch/cmr-air-distillations.pdf` (A4, box 24 is signed and stamped; the order reference is the dashed sticker in box 18). A few copies, or show it on a screen.
 3. Show the **pitch QR code** (`pitch/qr-delivery-sarajevo.png`, or the A4 sheet `pitch/qr-delivery-sarajevo.pdf`). It is a capture link labelled "Delivery to Sarajevo" with the order hint `DSV-RD-2026-100011`, created by the seed from the secret `PITCH_CAPTURE_TOKEN` (Render environment), so it exists without anyone logging in; Admin, Capture QR codes lists it as well. Not an arrival QR: an arrival pre-links the order but is never approved automatically (SPEC 24.15). The QR file holds the token, so do not publish it beyond the room.
 4. Optional safety net: run `pnpm load:capture -- --url <service> --token <demo dock token> --allow-remote --count 30` the day before, then reset again. It proves the instance takes 30 simultaneous uploads (locally: all accepted in 3.8 s, all processed in about 35 s).
+
+**Search and audit (before or after the live capture).** Records, Status "All", then type in the search box: a city (`Wrocław`, `Lyon`, `Wien`), a consignee (`Csepel`), an order (`100208`) or a receipt number. Filters: flag `Delivery reservations`, moment `Pickup`, a date range. Open `DSV-RD-2026-100208` (weight corrected by a clerk) or `-100209` (approved automatically, then the clerk corrected the order reference, which reopened it, and approved again): the Versions and Audit trail tabs show each step, and the chain is valid. `-100206` is the rejected one. Say it: these records are invented, read by the mock, dated back by the seed, and their photos are sample images, not the consignment.
 
 **What the room sees**
 - Phones: scan, take a picture of the printed CMR, tick, send, receipt.

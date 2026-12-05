@@ -319,3 +319,14 @@ Preparation for the dry run of 2026-12-03 (pitch 2026-12-09). The room acts out 
 - Tests: `pnpm test` 126 files, 1438 tests passed (unit and integration, Docker Postgres); order-count assertions moved from 10 to 11 in `seed`, `demo-reset` and `demo-reset-route`; new `mock-force.test.ts` and `seed-records-switch.test.ts`. `pnpm lint` and `pnpm typecheck` clean.
 - Not done here: the hosted Render instance and its database were not touched (needs the dashboard settings in `docs/DEMO.md` and a demo reset by the admin); the load test was not run against Render; the e2e (Playwright) suite was not re-run.
 - Open: with a burst the duplicate check can approve a few early records (it only sees records whose extraction has finished); the 4 pre-processed demo records only come back when `DEMO_SEED_RECORDS` is true.
+
+## 2026-12-05: pitch archive records for search and audit, route column removed (SPEC 24.17, quick task 261205-arc)
+
+User request for the pitch of 2026-12-09: records already in the database to show search while they are audited; the route column leaves the records list.
+
+- `prisma/seed-data/archive-records.ts`: 16 invented deliveries over the last 27 days (orders `DSV-RD-2026-100201` to `-100216`, "Test" company names, 12 countries, different plates, goods and drivers). `lib/demo/seed-archive.ts` builds them through the product's own code (createCmr, extraction pipeline, decision step, office approve/reject/edit); only the reading (mock client, `mock/pitch-archive`) and the timestamps (seed-only clock `withSeedClock`) are staged. Photos are the generic fixture images with a "Sample image, not this consignment" strip (unique bytes, so no duplicate flags).
+- Outcome: 9 approved automatically (one with reservations at loading), 3 approved by a clerk (delivery reservations with a note; weight corrected; order reference corrected after an automatic approval, which reopened it), 1 rejected (box 24 not signed), 3 open (delivery reservations, missing signature, weight mismatch). All 16 hash chains verify.
+- `DEMO_ARCHIVE_RECORDS=true` makes the admin demo reset build them (default false; `render.yaml` sets true for the pitch); `pnpm pitch:archive` does it locally (needs `pnpm db:seed`, idempotent). `createCmr` got `enqueue: false` for this seeder.
+- Records list: route verdict column and `RouteChip` removed (verdict stays on the Route tab and in the API); the free-text search also matches the delivery city (placeholder EN and DE updated).
+- Tests: new `tests/unit/demo/seed-archive.test.ts` and `tests/integration/seed-archive.test.ts`; `inbox-query.test.ts` (city search, no routeVerdict), e2e `kpi-inbox` and `route-tab` no longer expect the route chip in the list.
+- Not done here: the hosted Render instance (set `DEMO_ARCHIVE_RECORDS=true` in the dashboard, redeploy, then Demo reset); the Playwright suite was not re-run.
