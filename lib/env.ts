@@ -126,6 +126,9 @@ const schema = z
     // false = the demo reset leaves the inbox EMPTY instead of seeding the pre-processed records
     // (pitch of 2026-12-09, SPEC 24.16). Default true (the normal demo).
     DEMO_SEED_RECORDS: bool(true),
+    // true = the demo reset also builds the pitch archive: 16 invented, already decided records over the
+    // past four weeks, for showing search and the audit trail (SPEC 24.17). Default false.
+    DEMO_ARCHIVE_RECORDS: bool(false),
 
     // Route checker. Absent ORS_API_KEY means the provider chain goes straight to recorded fixtures
     // and countries_only. EU_TRANSIT_OK is SPEC 11.3 rule R3. RULES_STALE_DAYS overrides

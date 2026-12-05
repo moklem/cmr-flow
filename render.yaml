@@ -101,6 +101,10 @@ services:
       # audience sends appears. Remove it (default true) for the normal demo with the four seeded records.
       - key: DEMO_SEED_RECORDS
         value: "false"
+      # Pitch: the reset builds 16 invented, already decided records of the past four weeks, for showing
+      # search and the audit trail (SPEC 24.17). Remove it after the pitch.
+      - key: DEMO_ARCHIVE_RECORDS
+        value: "true"
       - key: MAIL_FROM
         value: "CMR Flow <onboarding@resend.dev>"
       - key: ORS_API_KEY

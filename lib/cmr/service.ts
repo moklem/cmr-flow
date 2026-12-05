@@ -195,7 +195,12 @@ async function writeOutboxTx(
  */
 export async function createCmr(
   input: CreateCaptureInput,
-  opts: { db?: PrismaClient; notify?: (ids: string[]) => void | Promise<void> } = {},
+  opts: {
+    db?: PrismaClient;
+    notify?: (ids: string[]) => void | Promise<void>;
+    /** false: no extract job (the pitch archive seeder reads the record itself). Default true. */
+    enqueue?: boolean;
+  } = {},
 ): Promise<CreateCmrResult> {
   const db = opts.db ?? prisma;
 
@@ -229,6 +234,8 @@ export async function createCmr(
             reviewStatus: 'PROCESSING',
             pipelineState: 'RECEIVED',
             capturedAt,
+            // Same instant as the hashed capture time (normally the wall clock; the pitch archive's seed clock).
+            createdAt: capturedAt,
             headSeq: 0,
             headHash: GENESIS,
             meta: toPlainJson({
@@ -311,8 +318,10 @@ export async function createCmr(
         // Only a new record enqueues (a replay returned above). pg-boss is a process singleton that
         // instrumentation.ts starts at boot, so this normally resolves at once; if it cannot start,
         // the error rolls this transaction back and nothing is stored (WR-06).
-        const boss = await getBoss();
-        await boss.send(QUEUES.extract, { cmrId: rec.id }, { db: fromPrisma(tx), singletonKey: rec.id });
+        if (opts.enqueue !== false) {
+          const boss = await getBoss();
+          await boss.send(QUEUES.extract, { cmrId: rec.id }, { db: fromPrisma(tx), singletonKey: rec.id });
+        }
 
         return { created: true, record: { id: rec.id, publicId, statusToken, viewToken }, deliveryIds };
       }, TX_OPTIONS);
@@ -425,7 +434,7 @@ export async function mutate(
           ? { versionNo: currentRow.versionNo, data: currentRow.data as JsonValue }
           : null;
 
-        const plan = await fn({ tx, record, current, now: new Date() });
+        const plan = await fn({ tx, record, current, now: new Date(nowIso()) });
         if (!plan) {
           return {
             replayed: false,

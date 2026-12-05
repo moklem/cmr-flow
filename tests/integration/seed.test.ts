@@ -33,7 +33,8 @@ describe('seed (FND-06)', () => {
     const second = await runSeed(db, ENV, { now: NOW });
 
     expect(first.orders).toBe(11);
-    expect(await db.order.count({ where: { dsvOrderId: { startsWith: 'DSV-RD-2026-' } } })).toBe(11);
+    // 1000xx: the pitch archive's orders (1002xx, SPEC 24.17) are not part of the seed.
+    expect(await db.order.count({ where: { dsvOrderId: { startsWith: 'DSV-RD-2026-1000' } } })).toBe(11);
     expect(await db.officeUser.count()).toBe(2);
     expect(await db.apiKey.count()).toBe(1);
     expect(await db.captureLink.count({ where: { label: 'Demo dock' } })).toBe(1);
@@ -49,7 +50,7 @@ describe('seed (FND-06)', () => {
   });
 
   it('seeds the SPEC §19 orders with the fixed dates and specials', async () => {
-    const orders = await db.order.findMany({ where: { dsvOrderId: { startsWith: 'DSV-RD-2026-' } }, orderBy: { dsvOrderId: 'asc' } });
+    const orders = await db.order.findMany({ where: { dsvOrderId: { startsWith: 'DSV-RD-2026-1000' } }, orderBy: { dsvOrderId: 'asc' } });
     expect(orders.map((o) => o.dsvOrderId)).toEqual(
       Array.from({ length: 11 }, (_, i) => `DSV-RD-2026-1000${String(i + 1).padStart(2, '0')}`),
     );
