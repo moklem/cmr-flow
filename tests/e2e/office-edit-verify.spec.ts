@@ -70,6 +70,10 @@ test.describe('office record page: fields, edit, versions, audit', () => {
     await page.getByRole('tab', { name: 'Flags' }).click();
     await expect(page.getByText('A value differs from the order: Packages (total).')).toBeVisible();
     await expect(page.getByText('goods.packagesTotal')).toHaveCount(0);
+    // The flag shows the field it is about, with the value read and the value on the order.
+    const flagged = page.locator('[data-testid="flag-field-row"][data-path="goods.packagesTotal"]');
+    await expect(flagged.getByTestId('field-value')).toHaveText('9');
+    await expect(page.getByTestId('flag-order-value')).toHaveText('On the order: 10');
     await page.getByRole('tab', { name: 'Fields' }).click();
 
     // Discard keeps the stored value.

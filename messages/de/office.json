@@ -243,6 +243,7 @@
   "flagsTab": {
     "field": "Feld: {field}",
     "fields": "Felder: {fields}",
+    "orderValue": "Laut Auftrag: {value}",
     "unknownFlag": "Unbekannter Hinweis"
   },
   "versions": {

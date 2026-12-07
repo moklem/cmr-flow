@@ -243,6 +243,7 @@
   "flagsTab": {
     "field": "Field: {field}",
     "fields": "Fields: {fields}",
+    "orderValue": "On the order: {value}",
     "unknownFlag": "Unknown flag"
   },
   "versions": {

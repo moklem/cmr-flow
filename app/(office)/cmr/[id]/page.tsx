@@ -184,7 +184,24 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
       id: 'flags',
       label: t('record.tabs.flags'),
       count: flags.length,
-      panel: <FlagsTab flags={flags} />,
+      panel: (
+        <FlagsTab
+          cmrId={record.id}
+          flags={flags}
+          data={data}
+          canEdit={editable}
+          orderValues={
+            linkedLike
+              ? {
+                  'consignee.name': linkedLike.consigneeName,
+                  'delivery.place.city': linkedLike.deliveryCity,
+                  'goods.packagesTotal': linkedLike.packagesTotal,
+                  'goods.weightTotalKg': linkedLike.weightTotalKg,
+                }
+              : {}
+          }
+        />
+      ),
     },
     {
       id: 'route',

@@ -330,3 +330,9 @@ User request for the pitch of 2026-12-09: records already in the database to sho
 - Records list: route verdict column and `RouteChip` removed (verdict stays on the Route tab and in the API); the free-text search also matches the delivery city (placeholder EN and DE updated).
 - Tests: new `tests/unit/demo/seed-archive.test.ts` and `tests/integration/seed-archive.test.ts`; `inbox-query.test.ts` (city search, no routeVerdict), e2e `kpi-inbox` and `route-tab` no longer expect the route chip in the list.
 - Not done here: the hosted Render instance (set `DEMO_ARCHIVE_RECORDS=true` in the dashboard, redeploy, then Demo reset); the Playwright suite was not re-run.
+
+## 2026-12-07: the Flags tab shows the flagged fields
+
+- Each flag on the record page now lists the fields it is about, with value, confidence, source and the edit pencil: reservations (noted, text, countersignature or English translation), box 24 (signature, stamp, date), "differs from order" (plus the value on the order), low confidence (every shaky field), order not found or only suggested (the printed order reference). Flags about the whole document (duplicate, photo quality, reading failed or partial, not a CMR) have no field.
+- `lib/validation/flag-fields.ts` (pure, derived from the stored flag, so existing records get it too); `FlagsTab` is now a client component; `FieldRow` takes a `scope` so the second rendering has its own ids.
+- Verified: typecheck, lint, 1017 unit tests, e2e `office-edit-verify` and `office-review` on Pixel 7 (10 passed), two archive records checked in the browser.

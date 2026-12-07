@@ -19,6 +19,8 @@ type Props = {
   tone: Tone;
   canEdit: boolean;
   onSaved: (message: string) => void;
+  /** Set when the same field is rendered a second time (Flags tab): keeps ids and test ids apart. */
+  scope?: string;
 };
 
 const TONE_STYLE: Record<Tone, { Icon: typeof Check; text: string }> = {
@@ -64,7 +66,7 @@ function parseDraft(def: FieldDef, draft: string): Parsed {
  * icon + percentage, source, and an edit pencil. Saving posts to the edit route; the server answers
  * with the new version number, never an invented value (an empty field says "Not found").
  */
-export function FieldRow({ cmrId, def, path, label, field, tone, canEdit, onSaved }: Props) {
+export function FieldRow({ cmrId, def, path, label, field, tone, canEdit, onSaved, scope }: Props) {
   const t = useTranslations('office.grid');
   const tRecord = useTranslations('office.record');
   const router = useRouter();
@@ -72,7 +74,7 @@ export function FieldRow({ cmrId, def, path, label, field, tone, canEdit, onSave
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const inputId = `edit-${path}`;
+  const inputId = scope ? `edit-${scope}-${path}` : `edit-${path}`;
 
   const style = TONE_STYLE[tone];
   const pct = Math.round(field.confidence * 100);
@@ -161,7 +163,7 @@ export function FieldRow({ cmrId, def, path, label, field, tone, canEdit, onSave
 
   return (
     <>
-      <tr className="border-b border-line-soft align-top" data-testid="field-row" data-path={path}>
+      <tr className="border-b border-line-soft align-top" data-testid={scope ? 'flag-field-row' : 'field-row'} data-path={path}>
         <th scope="row" className="w-1/3 py-2 pr-3 text-left text-base font-normal">
           <span className="block">{label}</span>
           {def.iruBox && <span className="block text-base text-ink-muted">{t('box', { box: def.iruBox })}</span>}
