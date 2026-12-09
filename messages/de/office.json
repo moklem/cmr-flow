@@ -10,6 +10,17 @@
     "signedInAs": "Angemeldet als {name}",
     "logout": "Abmelden"
   },
+  "search": {
+    "label": "Alle Datensätze durchsuchen",
+    "placeholder": "Alle Datensätze durchsuchen: Beleg, Auftrag, Empfänger, Ort, Kennzeichen … (Taste / zum Fokussieren)",
+    "results": "Suchergebnisse",
+    "minChars": "Mindestens {n} Zeichen eingeben.",
+    "loading": "Suche läuft …",
+    "error": "Die Suche ist fehlgeschlagen. Bitte erneut versuchen.",
+    "none": "Kein Datensatz zu „{q}“ gefunden.",
+    "showAll": "Alle Ergebnisse in den Datensätzen anzeigen",
+    "showAllMore": "Weitere Treffer: alle Ergebnisse in den Datensätzen anzeigen"
+  },
   "login": {
     "heading": "Bei CMR Flow anmelden",
     "username": "Benutzername",

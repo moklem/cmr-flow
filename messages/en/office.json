@@ -10,6 +10,17 @@
     "signedInAs": "Signed in as {name}",
     "logout": "Log out"
   },
+  "search": {
+    "label": "Search all records",
+    "placeholder": "Search all records: receipt, order, consignee, city, plate … (press / to focus)",
+    "results": "Search results",
+    "minChars": "Type at least {n} characters.",
+    "loading": "Searching …",
+    "error": "The search failed. Try again.",
+    "none": "No record found for “{q}”.",
+    "showAll": "Show all results in Records",
+    "showAllMore": "More matches: show all results in Records"
+  },
   "login": {
     "heading": "Log in to CMR Flow",
     "username": "Username",

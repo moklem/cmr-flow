@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import type { Prisma, PrismaClient } from '@/generated/prisma/client';
+import { findMatchingRecordIds } from '@/lib/office/global-search';
 import { FLAG_SEVERITY, type FlagCode } from '@/lib/validation/types';
 
 export const INBOX_STATUSES = ['NEEDS_REVIEW', 'APPROVED', 'REJECTED', 'PROCESSING', 'ALL'] as const;
@@ -8,6 +9,7 @@ export const INBOX_ORIGINS = ['PAPER', 'DIGITAL'] as const;
 export const INBOX_MOMENTS = ['DELIVERY_POD', 'PICKUP', 'TERMINAL_ARRIVAL'] as const;
 export const DEFAULT_TAKE = 50;
 export const MAX_TAKE = 200;
+const SEARCH_SCAN_LIMIT = 1000;
 
 const FLAG_CODES = Object.keys(FLAG_SEVERITY) as [FlagCode, ...FlagCode[]];
 const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -101,14 +103,6 @@ function buildWhere(f: InboxFilters): Prisma.CmrRecordWhereInput {
     }
     where.createdAt = range;
   }
-  if (f.q) {
-    where.OR = [
-      { publicId: { contains: f.q, mode: 'insensitive' } },
-      { orderRef: { contains: f.q, mode: 'insensitive' } },
-      { consigneeName: { contains: f.q, mode: 'insensitive' } },
-      { deliveryCity: { contains: f.q, mode: 'insensitive' } },
-    ];
-  }
   return where;
 }
 
@@ -116,8 +110,12 @@ export async function queryInbox(
   filters: InboxFilters,
   db: PrismaClient = prisma,
 ): Promise<{ rows: InboxRow[]; hasMore: boolean }> {
+  const where = buildWhere(filters);
+  // The search text is the same records-wide search as the header box (receipt, order, consignee,
+  // city, plates, every value read from the CMR); the other filters then narrow it down.
+  if (filters.q) where.id = { in: await findMatchingRecordIds(filters.q, SEARCH_SCAN_LIMIT, db) };
   const rows = await db.cmrRecord.findMany({
-    where: buildWhere(filters),
+    where,
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     take: filters.take + 1,
     select: INBOX_SELECT,
