@@ -1,8 +1,8 @@
 {
   "heading": "Heute",
   "sectionLabel": "Kennzahlen für heute",
-  "recordsToday": "Heute erfasste Datensätze",
-  "median": "Median bis zur Freigabe",
+  "recordsToday": "Heute erfasst",
+  "median": "Median Freigabezeit",
   "minutes": "{n} Min.",
   "medianNone": "Heute noch keine Freigaben",
   "openReviews": "Offene Prüfungen",

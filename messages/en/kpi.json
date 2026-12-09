@@ -1,13 +1,13 @@
 {
   "heading": "Today",
   "sectionLabel": "Key figures for today",
-  "recordsToday": "Records captured today",
-  "median": "Median time to approval",
+  "recordsToday": "Captured today",
+  "median": "Median approval time",
   "minutes": "{n} min",
   "medianNone": "No approvals yet today",
   "openReviews": "Open reviews",
   "openByFlag": "{count} with this flag",
   "noFlag": "No flag",
-  "autoApprovedToday": "Approved automatically today",
+  "autoApprovedToday": "Auto-approved today",
   "autoApprovedHint": "of {total} approved today"
 }
