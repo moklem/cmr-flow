@@ -16,3 +16,6 @@ phone-photos-incoming/
 
 # Pitch QR codes hold the secret capture token (scripts/make-pitch-qr.ts)
 pitch/qr-*
+
+# Course material: local only, not ours to publish
+Extra Info/

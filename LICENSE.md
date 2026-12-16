@@ -1,6 +1,6 @@
 Required Notice: Copyright 2026 the CMR Flow project team "Efficient Documentation Handling" (https://github.com/moklem/cmr-flow)
 
-This license covers the work of the project team in this repository. Third-party material in it (for example fonts, map data, course material, and documents in `Extra Info/`) stays with its owners and under their own terms.
+This license covers the work of the project team in this repository. Third-party material in it (for example fonts, map data, and course material) stays with its owners and under their own terms.
 
 Commercial use requires a separate written permission from the licensor.
 
