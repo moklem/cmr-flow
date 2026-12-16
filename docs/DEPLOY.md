@@ -48,9 +48,10 @@ Key dates: first test run **2026-12-02**, final presentation **2026-12-09**.
 
 ## 2. How the deploy works
 
-- **Build:** `corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm build`
+- **Build:** `corepack pnpm install --frozen-lockfile --prod=false && corepack pnpm build`
   (`prisma generate && next build`). `--prod=false` keeps the dev dependencies that the build needs
-  even if Render sets `NODE_ENV=production` during the build.
+  even if Render sets `NODE_ENV=production` during the build. Do not use `corepack enable` here:
+  `/usr/bin` is read-only on Render and the build fails with `EROFS ... unlink '/usr/bin/pnpm'`.
 - **Start:** `pnpm prisma migrate deploy && pnpm db:seed && pnpm start`. Render Free has no
   pre-deploy step, so migrations run in the start command. The seed is idempotent (upserts only):
   10 invented orders, API key `demo`, office users from `BACKOFFICE_USERS`, the Demo dock link.

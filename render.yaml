@@ -16,7 +16,8 @@ services:
     runtime: node
     plan: free
     region: frankfurt
-    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm build
+    # `corepack pnpm`, not `corepack enable`: Render's /usr/bin is read-only, so enable fails (EROFS).
+    buildCommand: corepack pnpm install --frozen-lockfile --prod=false && corepack pnpm build
     startCommand: pnpm prisma migrate deploy && pnpm db:seed && pnpm start
     healthCheckPath: /api/health
     envVars:
